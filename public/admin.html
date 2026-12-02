@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Panel - FF Arena</title>
+  <title>Nash Scrims - Admin</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-    body { background: #0f172a; color: #fff; padding: 15px; max-width: 600px; margin: auto; }
-    .header { background: #e11d48; padding: 15px; text-align: center; font-size: 20px; font-weight: bold; border-radius: 8px; margin-bottom: 15px; }
-    .card { background: #1e293b; border-radius: 10px; padding: 15px; margin-bottom: 15px; border: 1px solid #334155; }
+    body { background: #090b10; color: #fff; padding: 15px; max-width: 600px; margin: auto; }
+    .header { background: linear-gradient(135deg, #f59e0b, #ea580c); padding: 15px; text-align: center; font-size: 20px; font-weight: bold; border-radius: 10px; margin-bottom: 15px; }
+    .card { background: #131722; border-radius: 10px; padding: 15px; margin-bottom: 15px; border: 1px solid #1e293b; }
     input, select, button { width: 100%; padding: 10px; margin-top: 8px; border-radius: 6px; border: none; font-size: 14px; }
-    input, select { background: #0f172a; color: #fff; border: 1px solid #475569; }
+    input, select { background: #1e2433; color: #fff; border: 1px solid #334155; }
     button { background: #3b82f6; color: white; font-weight: bold; cursor: pointer; }
     .btn-green { background: #10b981; }
     .btn-red { background: #ef4444; }
@@ -18,11 +18,19 @@
   </style>
 </head>
 <body>
-  <div class="header">👑 OWNER ADMIN PANEL</div>
+  <div class="header">NASH SCRIMS - OWNER PANEL</div>
 
   <div class="card">
-    <h3>➕ Naya Match Banayein</h3>
-    <input type="text" id="mTitle" placeholder="Match Title (e.g. Bermuda Squad War)">
+    <h3>App Settings (Apni UPI ID & Password)</h3>
+    <input type="text" id="setUpi" placeholder="Apni Asli UPI ID daalein (e.g. name@ybl)">
+    <input type="text" id="setPass" placeholder="Naya Admin Password">
+    <input type="number" id="setBonus" placeholder="New User Signup Bonus (e.g. 0)">
+    <button class="btn-green" onclick="saveSettings()">Settings Save Karein</button>
+  </div>
+
+  <div class="card">
+    <h3>Naya Match Banayein (Auto Timer ke saath)</h3>
+    <input type="text" id="mTitle" placeholder="Match Title (e.g. Bermuda Pro Solo)">
     <select id="mType"><option>Solo</option><option>Duo</option><option>Squad</option><option>Clash Squad</option></select>
     <div class="row">
       <input type="number" id="mEntry" placeholder="Entry Fee (₹)">
@@ -30,98 +38,92 @@
     </div>
     <div class="row">
       <input type="number" id="mKill" placeholder="Per Kill (₹)">
-      <input type="text" id="mTime" placeholder="Time (e.g. 9:00 PM)">
+      <input type="datetime-local" id="mTime">
     </div>
     <button class="btn-green" onclick="createMatch()">Match Publish Karein</button>
   </div>
 
   <div class="card">
-    <h3>🔑 Room ID & Password Update</h3>
+    <h3>Room ID, Status & Winner Result Update</h3>
     <select id="matchSelect"></select>
-    <input type="text" id="rId" placeholder="Custom Room ID daalein">
-    <input type="text" id="rPass" placeholder="Room Password daalein">
-    <button onclick="updateRoom()">Room Details Update Karein</button>
+    <input type="text" id="rId" placeholder="Room ID (Khali chhodein agar nahi badalna)">
+    <input type="text" id="rPass" placeholder="Room Password">
+    <select id="mStatus">
+      <option value="">-- Match Status Badlein --</option>
+      <option value="Upcoming">Upcoming</option>
+      <option value="Started">Started (Live)</option>
+      <option value="Finished">Finished (Result Tab mein bhejein)</option>
+    </select>
+    <input type="text" id="mWinner" placeholder="Winner Details (e.g. #1 Ravindra - 8 Kills)">
+    <button onclick="updateMatch()">Update Match</button>
   </div>
 
   <div class="card">
-    <h3>💸 Pending Deposit / Withdraw Requests</h3>
-    <div id="pendingTxns" style="margin-top:10px; font-size:14px;"></div>
+    <h3>Winner ko Prize Money Bhejein</h3>
+    <select id="userSelect"></select>
+    <input type="number" id="prizeAmt" placeholder="Winning Amount (₹)">
+    <button class="btn-green" onclick="sendPrize()">Wallet mein Prize Add Karein</button>
   </div>
 
   <div class="card">
-    <h3>👥 Registered Players List</h3>
-    <div id="usersList" style="margin-top:10px; font-size:13px;"></div>
+    <h3>Pending Deposit (Screenshot) & Withdraw</h3>
+    <div id="pendingTxns" style="margin-top:10px; font-size:13px;"></div>
   </div>
   <script>
-    const adminPass = prompt("Admin Password daalein (Default: 1234):");
-    if (adminPass !== "1234") {
-      document.body.innerHTML = "<h2 style='text-align:center; margin-top:50px;'>❌ Galat Password! Access Denied.</h2>";
-    } else {
-      loadAdminData();
-    }
+    (async () => {
+      const pass = prompt("Admin Password daalein:");
+      const res = await fetch('/api/admin/login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ password: pass }) });
+      if (!res.ok) document.body.innerHTML = "<h2 style='text-align:center; margin-top:50px;'>Access Denied!</h2>";
+      else loadAdmin();
+    })();
 
-    async function loadAdminData() {
+    async function loadAdmin() {
       const res = await fetch('/api/admin/all-data');
       const data = await res.json();
+      document.getElementById('setUpi').value = data.settings.upiId;
+      document.getElementById('matchSelect').innerHTML = data.matches.map(m => `<option value="${m.id}">${m.title} (${m.status}) - Joined: ${m.joinedUsers.length}</option>`).join('');
+      document.getElementById('userSelect').innerHTML = data.users.map(u => `<option value="${u.id}">${u.name} | UID: ${u.ffUid} (₹${u.wallet})</option>`).join('');
 
-      // Match Dropdown
-      document.getElementById('matchSelect').innerHTML = data.matches.map(m => 
-        `<option value="${m.id}">${m.title} (${m.id}) - Joined: ${m.joinedUsers.length}</option>`
-      ).join('');
-
-      // Pending Transactions
       const pending = data.transactions.filter(t => t.status === 'Pending');
       document.getElementById('pendingTxns').innerHTML = pending.map(t => `
         <div style="border-bottom:1px solid #334155; padding:10px 0;">
-          <b>${t.type} - ₹${t.amount}</b> (User ID: ${t.userId})<br>
-          <small style="color:#fbbf24;">UTR/UPI: ${t.details}</small>
+          <b>${t.type} - ₹${t.amount}</b> (User: ${t.userId})<br>
+          <small style="color:#fbbf24;">UTR/UPI: ${t.details}</small><br>
+          ${t.screenshot ? `<a href="${t.screenshot}" target="_blank" style="color:#60a5fa; font-size:12px;">[View Payment Screenshot]</a>` : ''}
           <div class="row">
             <button class="btn-green" onclick="handleTxn('${t.id}', 'Approved')">Approve</button>
             <button class="btn-red" onclick="handleTxn('${t.id}', 'Rejected')">Reject</button>
           </div>
-        </div>
-      `).join('') || '<p style="color:#94a3b8;">Koi pending request nahi hai.</p>';
+        </div>`).join('') || '<p style="color:#64748b;">No pending requests.</p>';
+    }
 
-      // Users List
-      document.getElementById('usersList').innerHTML = data.users.map(u => `
-        <div style="border-bottom:1px solid #334155; padding:6px 0;">
-          <b>${u.name}</b> | UID: ${u.ffUid} (${u.ffName}) | Wallet: <b style="color:#10b981;">₹${u.wallet}</b>
-        </div>
-      `).join('') || '<p>No users yet.</p>';
+    async function saveSettings() {
+      const body = { upiId: document.getElementById('setUpi').value, adminPass: document.getElementById('setPass').value, welcomeBonus: document.getElementById('setBonus').value };
+      const res = await fetch('/api/admin/settings', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
+      alert((await res.json()).message);
     }
 
     async function createMatch() {
-      const body = {
-        title: document.getElementById('mTitle').value,
-        type: document.getElementById('mType').value,
-        entryFee: document.getElementById('mEntry').value,
-        prizePool: document.getElementById('mPrize').value,
-        perKill: document.getElementById('mKill').value,
-        time: document.getElementById('mTime').value
-      };
-      if (!body.title || !body.entryFee) return alert('Saari details bharein!');
+      const body = { title: document.getElementById('mTitle').value, type: document.getElementById('mType').value, entryFee: document.getElementById('mEntry').value, prizePool: document.getElementById('mPrize').value, perKill: document.getElementById('mKill').value, startTime: document.getElementById('mTime').value };
       const res = await fetch('/api/admin/create-match', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
-      const result = await res.json();
-      alert(result.message);
-      loadAdminData();
+      alert((await res.json()).message); loadAdmin();
     }
 
-    async function updateRoom() {
-      const body = {
-        matchId: document.getElementById('matchSelect').value,
-        roomId: document.getElementById('rId').value,
-        roomPass: document.getElementById('rPass').value
-      };
-      const res = await fetch('/api/admin/update-room', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
-      const result = await res.json();
-      alert(result.message);
+    async function updateMatch() {
+      const body = { matchId: document.getElementById('matchSelect').value, roomId: document.getElementById('rId').value, roomPass: document.getElementById('rPass').value, status: document.getElementById('mStatus').value, winnerInfo: document.getElementById('mWinner').value };
+      const res = await fetch('/api/admin/update-match', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
+      alert((await res.json()).message); loadAdmin();
+    }
+
+    async function sendPrize() {
+      const body = { userId: document.getElementById('userSelect').value, amount: document.getElementById('prizeAmt').value };
+      const res = await fetch('/api/admin/add-prize', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
+      alert((await res.json()).message); loadAdmin();
     }
 
     async function handleTxn(txnId, action) {
       const res = await fetch('/api/admin/approve-txn', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ txnId, action }) });
-      const result = await res.json();
-      alert(result.message);
-      loadAdminData();
+      alert((await res.json()).message); loadAdmin();
     }
   </script>
 </body>

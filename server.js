@@ -3,33 +3,60 @@ const bodyParser = require('body-parser');
 const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
+const multer = require('multer');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 const DB_FILE = path.join(__dirname, 'database.json');
+
+// Upload setup
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, 'public/uploads/'),
+  filename: (req, file, cb) => cb(null, Date.now() + path.extname(file.originalname))
+});
+const upload = multer({ storage });
 
 app.use(cors());
 app.use(bodyParser.json());
 app.use(express.static('public'));
 
-// Database read aur write karne ke helper functions
 function readDB() {
-  return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+  if (!fs.existsSync(DB_FILE)) {
+    fs.writeFileSync(DB_FILE, JSON.stringify({ users: [], matches: [], transactions: [], settings: { upiId: "yourname@upi", adminPass: "1234", welcomeBonus: 0 } }, null, 2));
+  }
+  const data = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+  if (!data.settings) data.settings = { upiId: "yourname@upi", adminPass: "1234", welcomeBonus: 0 };
+  return data;
 }
 
 function writeDB(data) {
   fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
 }
 
-// 1. User Sign Up
-app.post('/api/signup', (req, res) => {
-  const { name, phone, ffUid, ffName, password } = req.body;
+const otpStore = {};
+
+// 1. Send OTP
+app.post('/api/send-otp', (req, res) => {
+  const { phone } = req.body;
+  if (!phone || phone.length !== 10) return res.status(400).json({ message: '10 digit ka sahi mobile number daalein!' });
   const db = readDB();
+  if (db.users.find(u => u.phone === phone)) return res.status(400).json({ message: 'Ye mobile number pehle se registered hai!' });
 
-  if (db.users.find(u => u.phone === phone)) {
-    return res.status(400).json({ message: 'Ye mobile number pehle se registered hai!' });
+  const otp = Math.floor(1000 + Math.random() * 9000).toString();
+  otpStore[phone] = otp;
+  // Note: Yahan baad mein Fast2SMS API laga sakte hain
+  res.json({ message: `OTP bhej diya gaya hai! (Test OTP: ${otp})`, demoOtp: otp });
+});
+
+// 2. Verify OTP & Sign Up
+app.post('/api/signup', (req, res) => {
+  const { name, phone, otp, ffUid, ffName, password } = req.body;
+  if (!otpStore[phone] || otpStore[phone] !== otp) {
+    return res.status(400).json({ message: 'Galat OTP! Kripya sahi OTP daalein.' });
   }
+  delete otpStore[phone];
 
+  const db = readDB();
   const newUser = {
     id: 'U' + Date.now(),
     name,
@@ -37,81 +64,89 @@ app.post('/api/signup', (req, res) => {
     ffUid,
     ffName,
     password,
-    wallet: 50, // Welcome bonus 50 coins
-    winnings: 0
+    wallet: db.settings.welcomeBonus || 0
   };
-
   db.users.push(newUser);
   writeDB(db);
-  res.json({ message: 'Account ban gaya! ₹50 Welcome Bonus mila hai.', user: newUser });
+  res.json({ message: 'Account successfully ban gaya!', user: newUser });
 });
 
-// 2. User Login
+// 3. Login
 app.post('/api/login', (req, res) => {
   const { phone, password } = req.body;
   const db = readDB();
   const user = db.users.find(u => u.phone === phone && u.password === password);
-
-  if (!user) {
-    return res.status(401).json({ message: 'Galat mobile number ya password!' });
-  }
+  if (!user) return res.status(401).json({ message: 'Galat mobile number ya password!' });
   res.json({ message: 'Login successful!', user });
 });
-
-// 3. Saare Matches Dekhna
+// 4. Get Matches (Auto Status Check by Time)
 app.get('/api/matches', (req, res) => {
   const db = readDB();
-  res.json(db.matches);
+  const now = Date.now();
+  let updated = false;
+
+  db.matches.forEach(m => {
+    if (m.status === 'Upcoming' && m.startTimestamp && now >= m.startTimestamp) {
+      m.status = 'Started';
+      updated = true;
+    }
+  });
+  if (updated) writeDB(db);
+  res.json({ matches: db.matches, upiId: db.settings.upiId });
 });
 
-// 4. Match Join Karna
+// 5. Join Match
 app.post('/api/join-match', (req, res) => {
   const { userId, matchId } = req.body;
   const db = readDB();
-
   const user = db.users.find(u => u.id === userId);
   const match = db.matches.find(m => m.id === matchId);
 
-  if (!user || !match) return res.status(404).json({ message: 'User ya Match nahi mila!' });
+  if (!user || !match) return res.status(404).json({ message: 'Match nahi mila!' });
+  if (match.status === 'Finished') return res.status(400).json({ message: 'Match khatam ho chuka hai!' });
   if (match.joinedUsers.includes(userId)) return res.status(400).json({ message: 'Aap pehle hi join kar chuke hain!' });
   if (user.wallet < match.entryFee) return res.status(400).json({ message: 'Wallet mein balance kam hai!' });
 
   user.wallet -= match.entryFee;
   match.joinedUsers.push(userId);
-
-  db.transactions.push({
-    id: 'T' + Date.now(),
-    userId,
-    type: 'Match Join',
-    amount: -match.entryFee,
-    status: 'Success',
-    date: new Date().toLocaleString()
-  });
-
+  db.transactions.push({ id: 'T' + Date.now(), userId, type: 'Match Join', amount: -match.entryFee, status: 'Success', date: new Date().toLocaleString() });
   writeDB(db);
-  res.json({ message: 'Match successfully join ho gaya!', user, match });
+  res.json({ message: 'Match successfully join ho gaya!', user });
 });
 
-// 5. Add Money / Withdraw Request
-app.post('/api/wallet-request', (req, res) => {
-  const { userId, type, amount, upiOrUtr } = req.body;
+// 6. Deposit with Screenshot & UTR
+app.post('/api/deposit', upload.single('screenshot'), (req, res) => {
+  const { userId, amount, utr } = req.body;
   const db = readDB();
+  const screenshotUrl = req.file ? `/uploads/${req.file.filename}` : '';
 
   db.transactions.push({
     id: 'T' + Date.now(),
     userId,
-    type, // 'Deposit' ya 'Withdraw'
+    type: 'Deposit',
     amount: Number(amount),
-    details: upiOrUtr,
+    details: utr,
+    screenshot: screenshotUrl,
     status: 'Pending',
     date: new Date().toLocaleString()
   });
-
   writeDB(db);
-  res.json({ message: `${type} request bhej di gayi hai! Admin verify karega.` });
+  res.json({ message: 'Payment proof submit ho gaya! 2-5 min mein verify ho jayega.' });
 });
 
-// 6. User Profile aur Transactions
+// 7. Withdraw Request
+app.post('/api/withdraw', (req, res) => {
+  const { userId, amount, upi } = req.body;
+  const db = readDB();
+  const user = db.users.find(u => u.id === userId);
+  if (!user || user.wallet < Number(amount)) return res.status(400).json({ message: 'Wallet mein enough balance nahi hai!' });
+
+  db.transactions.push({ id: 'T' + Date.now(), userId, type: 'Withdraw', amount: Number(amount), details: upi, status: 'Pending', date: new Date().toLocaleString() });
+  writeDB(db);
+  res.json({ message: 'Withdraw request bhej di gayi hai!' });
+});
+
+// 8. User Data
 app.get('/api/user/:id', (req, res) => {
   const db = readDB();
   const user = db.users.find(u => u.id === req.params.id);
@@ -120,57 +155,78 @@ app.get('/api/user/:id', (req, res) => {
 });
 
 // ================= ADMIN APIs =================
-
-// Admin: Naya Match Banayein
-app.post('/api/admin/create-match', (req, res) => {
-  const { title, type, entryFee, prizePool, perKill, time } = req.body;
+app.post('/api/admin/login', (req, res) => {
   const db = readDB();
+  if (req.body.password === db.settings.adminPass) res.json({ success: true });
+  else res.status(401).json({ success: false });
+});
 
-  const newMatch = {
+app.post('/api/admin/settings', (req, res) => {
+  const { upiId, adminPass, welcomeBonus } = req.body;
+  const db = readDB();
+  if (upiId) db.settings.upiId = upiId;
+  if (adminPass) db.settings.adminPass = adminPass;
+  if (welcomeBonus !== undefined) db.settings.welcomeBonus = Number(welcomeBonus);
+  writeDB(db);
+  res.json({ message: 'Settings update ho gayi!' });
+});
+
+app.post('/api/admin/create-match', (req, res) => {
+  const { title, type, entryFee, prizePool, perKill, startTime } = req.body;
+  const db = readDB();
+  const ts = startTime ? new Date(startTime).getTime() : null;
+  const formattedTime = startTime ? new Date(startTime).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : 'Soon';
+
+  db.matches.push({
     id: 'M' + Math.floor(100 + Math.random() * 900),
-    title,
-    type,
+    title, type,
     entryFee: Number(entryFee),
     prizePool: Number(prizePool),
     perKill: Number(perKill),
-    time,
+    time: formattedTime,
+    startTimestamp: ts,
     roomId: 'Waiting...',
     roomPass: 'Waiting...',
+    winnerInfo: '',
     joinedUsers: [],
-    status: 'Open'
-  };
-
-  db.matches.push(newMatch);
+    status: 'Upcoming'
+  });
   writeDB(db);
-  res.json({ message: 'Naya match create ho gaya!', match: newMatch });
+  res.json({ message: 'Naya match create ho gaya!' });
 });
 
-// Admin: Room ID aur Password Update Karein
-app.post('/api/admin/update-room', (req, res) => {
-  const { matchId, roomId, roomPass } = req.body;
+app.post('/api/admin/update-match', (req, res) => {
+  const { matchId, roomId, roomPass, status, winnerInfo } = req.body;
   const db = readDB();
   const match = db.matches.find(m => m.id === matchId);
-
   if (!match) return res.status(404).json({ message: 'Match nahi mila!' });
-  match.roomId = roomId;
-  match.roomPass = roomPass;
-
+  if (roomId) match.roomId = roomId;
+  if (roomPass) match.roomPass = roomPass;
+  if (status) match.status = status;
+  if (winnerInfo !== undefined) match.winnerInfo = winnerInfo;
   writeDB(db);
-  res.json({ message: 'Room ID aur Password update ho gaya!' });
+  res.json({ message: 'Match details update ho gayi!' });
 });
 
-// Admin: Saare Data (Users, Transactions) Dekhein
-app.get('/api/admin/all-data', (req, res) => {
+app.post('/api/admin/add-prize', (req, res) => {
+  const { userId, amount } = req.body;
   const db = readDB();
-  res.json(db);
+  const user = db.users.find(u => u.id === userId);
+  if (!user) return res.status(404).json({ message: 'Player nahi mila!' });
+  user.wallet += Number(amount);
+  db.transactions.push({ id: 'T' + Date.now(), userId, type: 'Match Winning', amount: Number(amount), status: 'Success', date: new Date().toLocaleString() });
+  writeDB(db);
+  res.json({ message: `₹${amount} prize add ho gaya!` });
 });
 
-// Admin: Deposit/Withdraw Approve Karein
+app.get('/api/admin/all-data', (req, res) => {
+  res.json(readDB());
+});
+
 app.post('/api/admin/approve-txn', (req, res) => {
-  const { txnId, action } = req.body; // 'Approved' ya 'Rejected'
+  const { txnId, action } = req.body;
   const db = readDB();
   const txn = db.transactions.find(t => t.id === txnId);
-
   if (!txn || txn.status !== 'Pending') return res.status(400).json({ message: 'Invalid transaction' });
 
   const user = db.users.find(u => u.id === txn.userId);
@@ -181,12 +237,9 @@ app.post('/api/admin/approve-txn', (req, res) => {
       else return res.status(400).json({ message: 'User ke paas enough balance nahi hai!' });
     }
   }
-
   txn.status = action;
   writeDB(db);
   res.json({ message: `Transaction ${action} ho gaya!` });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server chalu ho gaya hai: http://localhost:${PORT}`);
-});
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
