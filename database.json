@@ -1,0 +1,64 @@
+{
+  "users": [
+    {
+      "id": "U1796189469972",
+      "name": "Ravindra ",
+      "phone": "9912345678",
+      "ffUid": "000111222333",
+      "ffName": "Asdfghjkl00000",
+      "password": "zxcvbnm00000",
+      "wallet": 20,
+      "winnings": 0
+    }
+  ],
+  "matches": [
+    {
+      "id": "M101",
+      "title": "Bermuda Solo Rush",
+      "type": "Solo",
+      "entryFee": 20,
+      "prizePool": 500,
+      "perKill": 10,
+      "time": "Today, 8:00 PM",
+      "roomId": "1828373737",
+      "roomPass": "8767",
+      "joinedUsers": [
+        "U1796189469972"
+      ],
+      "status": "Open"
+    },
+    {
+      "id": "M280",
+      "title": "Lone Wolf",
+      "type": "Solo",
+      "entryFee": 10,
+      "prizePool": 20,
+      "perKill": 2,
+      "time": "3:00",
+      "roomId": "Waiting...",
+      "roomPass": "Waiting...",
+      "joinedUsers": [
+        "U1796189469972"
+      ],
+      "status": "Open"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "T1796189486644",
+      "userId": "U1796189469972",
+      "type": "Match Join",
+      "amount": -20,
+      "status": "Success",
+      "date": "12/2/2026, 11:01:26 AM"
+    },
+    {
+      "id": "T1796189963234",
+      "userId": "U1796189469972",
+      "type": "Match Join",
+      "amount": -10,
+      "status": "Success",
+      "date": "12/2/2026, 11:09:23 AM"
+    }
+  ]
+}

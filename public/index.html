@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FF Tournament Arena</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #121212; color: #fff; padding-bottom: 70px; }
+    .header { background: #ff5722; padding: 15px; text-align: center; font-size: 20px; font-weight: bold; }
+    .container { padding: 15px; max-width: 500px; margin: auto; }
+    .card { background: #1e1e1e; border-radius: 10px; padding: 15px; margin-bottom: 15px; border: 1px solid #333; }
+    input, button { width: 100%; padding: 12px; margin-top: 10px; border-radius: 6px; border: none; font-size: 15px; }
+    input { background: #2c2c2c; color: #fff; border: 1px solid #444; }
+    button { background: #ff5722; color: white; font-weight: bold; cursor: pointer; }
+    .btn-green { background: #28a745; }
+    .btn-blue { background: #007bff; }
+    .hidden { display: none; }
+    .badge { background: #ff9800; color: #000; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+    .grid { display: flex; justify-content: space-between; margin: 10px 0; font-size: 14px; color: #ccc; }
+    .room-box { background: #263238; padding: 10px; border-radius: 6px; margin-top: 10px; border-left: 4px solid #00e676; }
+    .nav { position: fixed; bottom: 0; width: 100%; background: #1e1e1e; display: flex; border-top: 1px solid #333; }
+    .nav div { flex: 1; text-align: center; padding: 15px; cursor: pointer; font-weight: bold; }
+    .nav div.active { color: #ff5722; border-top: 2px solid #ff5722; }
+  </style>
+</head>
+<body>
+  <div class="header">FF TOURNAMENT ARENA</div>
+
+  <div id="authSection" class="container">
+    <div class="card" id="loginBox">
+      <h2>Player Login</h2>
+      <input type="number" id="loginPhone" placeholder="Mobile Number">
+      <input type="password" id="loginPass" placeholder="Password">
+      <button onclick="login()">Login Karein</button>
+      <p style="margin-top:15px; text-align:center;">Account nahi hai? <a href="#" style="color:#ff5722;" onclick="toggleAuth()">Sign Up Karein</a></p>
+    </div>
+
+    <div class="card hidden" id="signupBox">
+      <h2>Naya Account Banayein</h2>
+      <input type="text" id="regName" placeholder="Aapka Naam">
+      <input type="number" id="regPhone" placeholder="Mobile Number">
+      <input type="number" id="regUid" placeholder="Free Fire UID">
+      <input type="text" id="regFfName" placeholder="Free Fire In-Game Name">
+      <input type="password" id="regPass" placeholder="Password Banayein">
+      <button onclick="signup()">Register Karein (₹50 Bonus)</button>
+      <p style="margin-top:15px; text-align:center;">Pehle se account hai? <a href="#" style="color:#ff5722;" onclick="toggleAuth()">Login Karein</a></p>
+    </div>
+  </div>
+
+  <div id="appSection" class="container hidden">
+    <div id="matchesTab">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div><h3 id="welcomeUser">Hi, Player</h3><small style="color:#aaa;" id="userUidDisplay">UID: 000000</small></div>
+        <div style="text-align:right;"><small>Wallet</small><h2 style="color:#00e676;">₹<span id="walletBal">0</span></h2></div>
+      </div>
+      <h3 style="margin-bottom:10px;">Live & Upcoming Matches</h3>
+      <div id="matchList"></div>
+    </div>
+
+    <div id="walletTab" class="hidden">
+      <div class="card">
+        <h3>Add Money (UPI Deposit)</h3>
+        <div style="background:#2c2c2c; padding:10px; margin-top:8px; border-radius:5px; text-align:center; font-weight:bold; color:#ff9800;">UPI ID: yourname@upi</div>
+        <input type="number" id="depAmount" placeholder="Amount (₹)">
+        <input type="text" id="depUtr" placeholder="12-Digit UPI UTR Number">
+        <button class="btn-green" onclick="walletReq('Deposit')">Add Money Request Bhejein</button>
+      </div>
+      <div class="card">
+        <h3>Withdraw Winnings</h3>
+        <input type="number" id="withAmount" placeholder="Withdraw Amount (₹)">
+        <input type="text" id="withUpi" placeholder="Apna UPI ID daalein">
+        <button class="btn-blue" onclick="walletReq('Withdraw')">Withdraw Request Bhejein</button>
+      </div>
+      <div class="card">
+        <h3>Transaction History</h3>
+        <div id="txnList" style="margin-top:10px; font-size:14px;"></div>
+      </div>
+    </div>
+
+    <div id="profileTab" class="hidden">
+      <div class="card">
+        <h3>Player Profile</h3>
+        <p style="margin-top:10px;"><b>Name:</b> <span id="profName"></span></p>
+        <p style="margin-top:5px;"><b>Mobile:</b> <span id="profPhone"></span></p>
+        <p style="margin-top:5px;"><b>FF UID:</b> <span id="profUid"></span></p>
+        <p style="margin-top:5px;"><b>IGN:</b> <span id="profIgn"></span></p>
+        <button style="background:#dc3545; margin-top:20px;" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="bottomNav" class="nav hidden">
+    <div class="active" onclick="switchTab('matches', this)">Matches</div>
+    <div onclick="switchTab('wallet', this)">Wallet</div>
+    <div onclick="switchTab('profile', this)">Profile</div>
+  </div>
+  <script>
+    let currentUser = JSON.parse(localStorage.getItem('ffUser')) || null;
+    if (currentUser) showApp();
+
+    function toggleAuth() {
+      document.getElementById('loginBox').classList.toggle('hidden');
+      document.getElementById('signupBox').classList.toggle('hidden');
+    }
+
+    async function signup() {
+      const data = {
+        name: document.getElementById('regName').value,
+        phone: document.getElementById('regPhone').value,
+        ffUid: document.getElementById('regUid').value,
+        ffName: document.getElementById('regFfName').value,
+        password: document.getElementById('regPass').value
+      };
+      if (!data.phone || !data.password || !data.ffUid) return alert('Saari details bharein!');
+      const res = await fetch('/api/signup', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+      const result = await res.json();
+      alert(result.message);
+      if (res.ok) { currentUser = result.user; localStorage.setItem('ffUser', JSON.stringify(currentUser)); showApp(); }
+    }
+
+    async function login() {
+      const phone = document.getElementById('loginPhone').value;
+      const password = document.getElementById('loginPass').value;
+      const res = await fetch('/api/login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ phone, password }) });
+      const result = await res.json();
+      if (res.ok) { currentUser = result.user; localStorage.setItem('ffUser', JSON.stringify(currentUser)); showApp(); }
+      else alert(result.message);
+    }
+
+    function logout() { localStorage.removeItem('ffUser'); location.reload(); }
+
+    function showApp() {
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('appSection').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+      refreshUserData(); loadMatches();
+    }
+
+    async function refreshUserData() {
+      const res = await fetch(`/api/user/${currentUser.id}`);
+      const data = await res.json();
+      if (data.user) {
+        currentUser = data.user;
+        localStorage.setItem('ffUser', JSON.stringify(currentUser));
+        document.getElementById('welcomeUser').innerText = 'Hi, ' + currentUser.name;
+        document.getElementById('userUidDisplay').innerText = 'UID: ' + currentUser.ffUid + ' (' + currentUser.ffName + ')';
+        document.getElementById('walletBal').innerText = currentUser.wallet;
+        document.getElementById('profName').innerText = currentUser.name;
+        document.getElementById('profPhone').innerText = currentUser.phone;
+        document.getElementById('profUid').innerText = currentUser.ffUid;
+        document.getElementById('profIgn').innerText = currentUser.ffName;
+        document.getElementById('txnList').innerHTML = data.transactions.reverse().map(t => `
+          <div style="border-bottom:1px solid #333; padding:8px 0; display:flex; justify-content:space-between;">
+            <div><b>${t.type}</b><br><small style="color:#888;">${t.date}</small></div>
+            <div style="text-align:right;"><b>₹${t.amount}</b><br><small style="color:${t.status==='Approved'||t.status==='Success'?'#00e676':'#ff9800'}">${t.status}</small></div>
+          </div>`).join('') || '<p style="color:#888;">Koi transaction nahi hai.</p>';
+      }
+    }
+
+    async function loadMatches() {
+      const res = await fetch('/api/matches');
+      const matches = await res.json();
+      document.getElementById('matchList').innerHTML = matches.map(m => {
+        const isJoined = m.joinedUsers.includes(currentUser.id);
+        return `<div class="card">
+          <div style="display:flex; justify-content:space-between;"><h4>${m.title}</h4><span class="badge">${m.type}</span></div>
+          <p style="font-size:12px; color:#aaa; margin-top:4px;">Time: ${m.time} | Players: ${m.joinedUsers.length}/48</p>
+          <div class="grid"><div>Prize: <b>₹${m.prizePool}</b></div><div>Per Kill: <b>₹${m.perKill}</b></div><div>Entry: <b style="color:#ff9800;">₹${m.entryFee}</b></div></div>
+          ${isJoined ? `<div class="room-box"><p style="color:#00e676; font-weight:bold;">Joined!</p><p><b>Room ID:</b> ${m.roomId}</p><p><b>Password:</b> ${m.roomPass}</p></div>` : `<button onclick="joinMatch('${m.id}')">Join Match (₹${m.entryFee})</button>`}
+        </div>`;
+      }).join('');
+    }
+
+    async function joinMatch(matchId) {
+      if (!confirm('Match join karna hai?')) return;
+      const res = await fetch('/api/join-match', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ userId: currentUser.id, matchId }) });
+      const result = await res.json();
+      alert(result.message);
+      if (res.ok) { refreshUserData(); loadMatches(); }
+    }
+
+    async function walletReq(type) {
+      const amount = type === 'Deposit' ? document.getElementById('depAmount').value : document.getElementById('withAmount').value;
+      const upiOrUtr = type === 'Deposit' ? document.getElementById('depUtr').value : document.getElementById('withUpi').value;
+      if (!amount || !upiOrUtr) return alert('Amount aur details bharein!');
+      const res = await fetch('/api/wallet-request', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ userId: currentUser.id, type, amount, upiOrUtr }) });
+      const result = await res.json();
+      alert(result.message); refreshUserData();
+    }
+
+    function switchTab(tab, el) {
+      document.querySelectorAll('.nav div').forEach(d => d.classList.remove('active'));
+      el.classList.add('active');
+      ['matchesTab', 'walletTab', 'profileTab'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById(tab + 'Tab').classList.remove('hidden');
+      refreshUserData();
+    }
+  </script>
+</body>
+</html>
