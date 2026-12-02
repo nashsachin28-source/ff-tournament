@@ -3,73 +3,134 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nash Scrims - Admin</title>
+  <title>Nash Scrims - Pro Admin</title>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-    body { background: #090b10; color: #fff; padding: 15px; max-width: 600px; margin: auto; }
-    .header { background: linear-gradient(135deg, #f59e0b, #ea580c); padding: 15px; text-align: center; font-size: 20px; font-weight: bold; border-radius: 10px; margin-bottom: 15px; }
-    .card { background: #131722; border-radius: 10px; padding: 15px; margin-bottom: 15px; border: 1px solid #1e293b; }
-    input, select, button { width: 100%; padding: 10px; margin-top: 8px; border-radius: 6px; border: none; font-size: 14px; }
-    input, select { background: #1e2433; color: #fff; border: 1px solid #334155; }
-    button { background: #3b82f6; color: white; font-weight: bold; cursor: pointer; }
-    .btn-green { background: #10b981; }
-    .btn-red { background: #ef4444; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+    body { background: #071126; color: #fff; padding: 15px; max-width: 550px; margin: auto; padding-bottom: 40px; }
+    .header { background: linear-gradient(135deg, #0d1b3e, #1e3a8a); padding: 15px; border-radius: 14px; border: 1px solid #f59e0b66; display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: 'Cinzel', serif; font-weight: 900; font-size: 18px; color: #fbbf24; }
+    .brand img { width: 38px; height: 38px; border-radius: 10px; border: 1px solid #fbbf24; }
+    
+    /* 4 SQUARE BOXES (:: GRID) */
+    .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
+    .cat-box { background: linear-gradient(145deg, #0f214d, #162e6b); border: 1px solid #f59e0b55; border-radius: 16px; padding: 22px 12px; text-align: center; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.4); transition: transform 0.2s; }
+    .cat-box:active { transform: scale(0.96); }
+    .cat-icon { font-size: 28px; margin-bottom: 6px; }
+    .cat-title { font-family: 'Cinzel', serif; font-weight: 700; font-size: 15px; color: #fbbf24; letter-spacing: 0.5px; }
+    .cat-count { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+
+    .card { background: linear-gradient(145deg, #0f214d, #0b1838); border-radius: 14px; padding: 16px; margin-bottom: 15px; border: 1px solid #1e3a8a; }
+    h3 { color: #fbbf24; font-size: 16px; margin-bottom: 8px; }
+    input, select, button { width: 100%; padding: 11px; margin-top: 8px; border-radius: 8px; border: none; font-size: 13px; }
+    input, select { background: #071126; color: #fff; border: 1px solid #25489c; outline: none; }
+    button { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; font-weight: 700; cursor: pointer; }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626); }
     .row { display: flex; gap: 8px; }
+    .hidden { display: none !important; }
+    .badge { padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: bold; }
+    .b-live { background: #ef4444; color: #fff; }
+    .b-up { background: #3b82f6; color: #fff; }
+    .b-fin { background: #10b981; color: #fff; }
+    .player-row { background: #071126; padding: 10px; border-radius: 8px; margin-top: 8px; border-left: 3px solid #fbbf24; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
   </style>
 </head>
 <body>
-  <div class="header">NASH SCRIMS - OWNER PANEL</div>
+  <div class="header">
+    <div class="brand">
+      <img src="/logo.png" alt="Logo">
+      <span>NASH ADMIN PRO</span>
+    </div>
+    <button style="width:auto; margin:0; padding:6px 12px; font-size:12px;" onclick="toggleSettings()">⚙ Settings</button>
+  </div>
 
-  <div class="card">
-    <h3>App Settings (Apni UPI ID & Password)</h3>
-    <input type="text" id="setUpi" placeholder="Apni Asli UPI ID daalein (e.g. name@ybl)">
+  <!-- SETTINGS MODAL CARD -->
+  <div id="settingsCard" class="card hidden">
+    <h3>Owner Settings (UPI & Password)</h3>
+    <input type="text" id="setUpi" placeholder="UPI ID (e.g. 9890817966@fam)">
     <input type="text" id="setPass" placeholder="Naya Admin Password">
-    <input type="number" id="setBonus" placeholder="New User Signup Bonus (e.g. 0)">
+    <input type="number" id="setBonus" placeholder="Signup Bonus (₹)">
     <button class="btn-green" onclick="saveSettings()">Settings Save Karein</button>
   </div>
 
-  <div class="card">
-    <h3>Naya Match Banayein (Auto Timer ke saath)</h3>
-    <input type="text" id="mTitle" placeholder="Match Title (e.g. Bermuda Pro Solo)">
-    <select id="mType"><option>Solo</option><option>Duo</option><option>Squad</option><option>Clash Squad</option></select>
-    <div class="row">
-      <input type="number" id="mEntry" placeholder="Entry Fee (₹)">
-      <input type="number" id="mPrize" placeholder="Prize Pool (₹)">
+  <!-- MAIN HOME VIEW (4 SQUARE BOXES + JOINED PLAYERS LIST) -->
+  <div id="homeView">
+    <p style="font-size:12px; color:#94a3b8; margin-bottom:10px; text-transform:uppercase; letter-spacing:1px;">Select Tournament Mode:</p>
+    <div class="cat-grid">
+      <div class="cat-box" onclick="openCategory('Battle Royal')">
+        <div class="cat-icon">🪂</div>
+        <div class="cat-title">Battle Royal</div>
+        <div class="cat-count" id="cnt-Battle Royal">0 Matches</div>
+      </div>
+      <div class="cat-box" onclick="openCategory('Clash Squad')">
+        <div class="cat-icon">⚔️</div>
+        <div class="cat-title">Clash Squad</div>
+        <div class="cat-count" id="cnt-Clash Squad">0 Matches</div>
+      </div>
+      <div class="cat-box" onclick="openCategory('Lone Wolf')">
+        <div class="cat-icon">🐺</div>
+        <div class="cat-title">Lone Wolf</div>
+        <div class="cat-count" id="cnt-Lone Wolf">0 Matches</div>
+      </div>
+      <div class="cat-box" onclick="openCategory('Custom')">
+        <div class="cat-icon">🔥</div>
+        <div class="cat-title">Custom</div>
+        <div class="cat-count" id="cnt-Custom">0 Matches</div>
+      </div>
     </div>
-    <div class="row">
-      <input type="number" id="mKill" placeholder="Per Kill (₹)">
-      <input type="datetime-local" id="mTime">
+
+    <!-- JOINED PLAYERS LIST (NAME + UID + MODE) -->
+    <div class="card">
+      <h3>All Joined Players (Live Roster)</h3>
+      <div id="allJoinedList" style="max-height:260px; overflow-y:auto;"></div>
     </div>
-    <button class="btn-green" onclick="createMatch()">Match Publish Karein</button>
+
+    <!-- SEND WINNING PRIZE -->
+    <div class="card">
+      <h3>Winner ko Prize Money Bhejein</h3>
+      <select id="userSelect"></select>
+      <input type="number" id="prizeAmt" placeholder="Winning Amount (₹)">
+      <button class="btn-green" onclick="sendPrize()">Wallet mein Prize Add Karein</button>
+    </div>
+
+    <!-- PENDING TRANSACTIONS -->
+    <div class="card">
+      <h3>Pending Deposit & Withdraw</h3>
+      <div id="pendingTxns" style="font-size:13px;"></div>
+    </div>
+  </div>
+  <!-- INSIDE CATEGORY VIEW -->
+  <div id="catView" class="hidden">
+    <button style="background:#1e3a8a; margin-bottom:15px;" onclick="backHome()">⬅ Back to 4 Modes</button>
+    
+    <div class="card">
+      <h3>+ Create New <span id="catHeading"></span> Match</h3>
+      <input type="text" id="mTitle" placeholder="Match Title (e.g. Evening Clash #1)">
+      <div class="row">
+        <select id="mType"><option>Solo</option><option>Duo</option><option>Squad</option><option>1v1</option><option>2v2</option><option>4v4</option></select>
+        <input type="number" id="mSlots" placeholder="Total Slots (e.g. 48 or 8)">
+      </div>
+      <div class="row">
+        <input type="number" id="mEntry" placeholder="Entry Fee (₹)">
+        <input type="number" id="mPrize" placeholder="Prize Pool (₹)">
+      </div>
+      <div class="row">
+        <input type="number" id="mKill" placeholder="Per Kill (₹)">
+        <input type="datetime-local" id="mTime">
+      </div>
+      <button class="btn-green" onclick="createMatch()">Publish Match</button>
+    </div>
+
+    <h3 style="margin: 10px 0;">Manage <span id="catListTitle"></span> Matches</h3>
+    <div id="catMatchList"></div>
   </div>
 
-  <div class="card">
-    <h3>Room ID, Status & Winner Result Update</h3>
-    <select id="matchSelect"></select>
-    <input type="text" id="rId" placeholder="Room ID (Khali chhodein agar nahi badalna)">
-    <input type="text" id="rPass" placeholder="Room Password">
-    <select id="mStatus">
-      <option value="">-- Match Status Badlein --</option>
-      <option value="Upcoming">Upcoming</option>
-      <option value="Started">Started (Live)</option>
-      <option value="Finished">Finished (Result Tab mein bhejein)</option>
-    </select>
-    <input type="text" id="mWinner" placeholder="Winner Details (e.g. #1 Ravindra - 8 Kills)">
-    <button onclick="updateMatch()">Update Match</button>
-  </div>
-
-  <div class="card">
-    <h3>Winner ko Prize Money Bhejein</h3>
-    <select id="userSelect"></select>
-    <input type="number" id="prizeAmt" placeholder="Winning Amount (₹)">
-    <button class="btn-green" onclick="sendPrize()">Wallet mein Prize Add Karein</button>
-  </div>
-
-  <div class="card">
-    <h3>Pending Deposit (Screenshot) & Withdraw</h3>
-    <div id="pendingTxns" style="margin-top:10px; font-size:13px;"></div>
-  </div>
   <script>
+    let dbData = { users: [], matches: [], transactions: [], settings: {} };
+    let activeCat = '';
+
     (async () => {
       const pass = prompt("Admin Password daalein:");
       const res = await fetch('/api/admin/login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ password: pass }) });
@@ -77,42 +138,132 @@
       else loadAdmin();
     })();
 
+    function toggleSettings() { document.getElementById('settingsCard').classList.toggle('hidden'); }
+
     async function loadAdmin() {
       const res = await fetch('/api/admin/all-data');
-      const data = await res.json();
-      document.getElementById('setUpi').value = data.settings.upiId;
-      document.getElementById('matchSelect').innerHTML = data.matches.map(m => `<option value="${m.id}">${m.title} (${m.status}) - Joined: ${m.joinedUsers.length}</option>`).join('');
-      document.getElementById('userSelect').innerHTML = data.users.map(u => `<option value="${u.id}">${u.name} | UID: ${u.ffUid} (₹${u.wallet})</option>`).join('');
+      dbData = await res.json();
+      document.getElementById('setUpi').value = dbData.settings.upiId;
 
-      const pending = data.transactions.filter(t => t.status === 'Pending');
+      ['Battle Royal', 'Clash Squad', 'Lone Wolf', 'Custom'].forEach(c => {
+        const count = dbData.matches.filter(m => (m.category || 'Battle Royal') === c).length;
+        document.getElementById('cnt-' + c).innerText = `${count} Matches`;
+      });
+
+      // Render Joined Players List
+      let joinedHtml = '';
+      dbData.matches.slice().reverse().forEach(m => {
+        m.joinedUsers.forEach(uid => {
+          const u = dbData.users.find(x => x.id === uid);
+          if (u) {
+            joinedHtml += `<div class="player-row">
+              <div><b style="color:#fff;">${u.name}</b> <span style="color:#fbbf24;">(UID: ${u.ffUid})</span><br><small style="color:#94a3b8;">Match: ${m.title} (${m.time})</small></div>
+              <span class="badge b-up">${m.category || 'Battle Royal'}</span>
+            </div>`;
+          }
+        });
+      });
+      document.getElementById('allJoinedList').innerHTML = joinedHtml || '<p style="color:#64748b; font-size:12px;">Abhi kisi ne join nahi kiya hai.</p>';
+
+      document.getElementById('userSelect').innerHTML = dbData.users.map(u => `<option value="${u.id}">${u.name} | UID: ${u.ffUid} (₹${u.wallet})</option>`).join('');
+
+      const pending = dbData.transactions.filter(t => t.status === 'Pending');
       document.getElementById('pendingTxns').innerHTML = pending.map(t => `
-        <div style="border-bottom:1px solid #334155; padding:10px 0;">
-          <b>${t.type} - ₹${t.amount}</b> (User: ${t.userId})<br>
+        <div style="border-bottom:1px solid #1e3a8a; padding:10px 0;">
+          <b>${t.type} - ₹${t.amount}</b> (${t.userId})<br>
           <small style="color:#fbbf24;">UTR/UPI: ${t.details}</small><br>
-          ${t.screenshot ? `<a href="${t.screenshot}" target="_blank" style="color:#60a5fa; font-size:12px;">[View Payment Screenshot]</a>` : ''}
+          ${t.screenshot ? `<a href="${t.screenshot}" target="_blank" style="color:#60a5fa; font-size:12px;">[View Screenshot]</a>` : ''}
           <div class="row">
             <button class="btn-green" onclick="handleTxn('${t.id}', 'Approved')">Approve</button>
             <button class="btn-red" onclick="handleTxn('${t.id}', 'Rejected')">Reject</button>
           </div>
         </div>`).join('') || '<p style="color:#64748b;">No pending requests.</p>';
+
+      if (activeCat) renderCatMatches();
+    }
+
+    function openCategory(cat) {
+      activeCat = cat;
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('catView').classList.remove('hidden');
+      document.getElementById('catHeading').innerText = cat;
+      document.getElementById('catListTitle').innerText = cat;
+      renderCatMatches();
+    }
+
+    function backHome() {
+      activeCat = '';
+      document.getElementById('catView').classList.add('hidden');
+      document.getElementById('homeView').classList.remove('hidden');
+      loadAdmin();
+    }
+
+    function renderCatMatches() {
+      const list = dbData.matches.filter(m => (m.category || 'Battle Royal') === activeCat).reverse();
+      document.getElementById('catMatchList').innerHTML = list.map(m => {
+        const bClass = m.status === 'Started' ? 'b-live' : (m.status === 'Finished' ? 'b-fin' : 'b-up');
+        return `<div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b style="color:#fff; font-size:15px;">${m.title}</b>
+            <span class="badge ${bClass}">${m.status}</span>
+          </div>
+          <p style="font-size:12px; color:#94a3b8; margin:4px 0;">Time: <b>${m.time}</b> | Mode: ${m.type} | Joined: ${m.joinedUsers.length}/${m.maxSlots || 48}</p>
+          <p style="font-size:12px; color:#34d399;">Current ID: <b>${m.roomId}</b> | Pass: <b>${m.roomPass}</b></p>
+          
+          <div class="row">
+            <input type="text" id="id-${m.id}" placeholder="New Room ID">
+            <input type="text" id="pass-${m.id}" placeholder="New Password">
+          </div>
+          <button class="btn-blue" onclick="saveRoom('${m.id}')">Save ID & Pass (Sirf is Match ka)</button>
+          
+          <div class="row">
+            <button class="btn-green" onclick="setStatus('${m.id}', 'Started')">▶ Start Match Now</button>
+            <button class="btn-red" onclick="finishMatch('${m.id}')">🏁 Finish & Result</button>
+          </div>
+        </div>`;
+      }).join('') || '<p style="color:#64748b; text-align:center;">Is mode mein abhi koi match nahi hai.</p>';
+    }
+
+    async function createMatch() {
+      const body = {
+        category: activeCat,
+        title: document.getElementById('mTitle').value,
+        type: document.getElementById('mType').value,
+        maxSlots: document.getElementById('mSlots').value,
+        entryFee: document.getElementById('mEntry').value,
+        prizePool: document.getElementById('mPrize').value,
+        perKill: document.getElementById('mKill').value,
+        startTime: document.getElementById('mTime').value
+      };
+      if (!body.title) return alert('Match ka naam likhein!');
+      const res = await fetch('/api/admin/create-match', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
+      alert((await res.json()).message);
+      document.getElementById('mTitle').value = '';
+      loadAdmin();
+    }
+
+    async function saveRoom(matchId) {
+      const roomId = document.getElementById('id-' + matchId).value;
+      const roomPass = document.getElementById('pass-' + matchId).value;
+      const res = await fetch('/api/admin/update-match', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ matchId, roomId, roomPass }) });
+      alert((await res.json()).message); loadAdmin();
+    }
+
+    async function setStatus(matchId, status) {
+      const res = await fetch('/api/admin/update-match', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ matchId, status }) });
+      alert((await res.json()).message); loadAdmin();
+    }
+
+    async function finishMatch(matchId) {
+      const winnerInfo = prompt("Winner ka naam aur kills likhein (e.g. #1 NashKing - 7 Kills):") || "Match Completed";
+      const res = await fetch('/api/admin/update-match', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ matchId, status: 'Finished', winnerInfo }) });
+      alert((await res.json()).message); loadAdmin();
     }
 
     async function saveSettings() {
       const body = { upiId: document.getElementById('setUpi').value, adminPass: document.getElementById('setPass').value, welcomeBonus: document.getElementById('setBonus').value };
       const res = await fetch('/api/admin/settings', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
-      alert((await res.json()).message);
-    }
-
-    async function createMatch() {
-      const body = { title: document.getElementById('mTitle').value, type: document.getElementById('mType').value, entryFee: document.getElementById('mEntry').value, prizePool: document.getElementById('mPrize').value, perKill: document.getElementById('mKill').value, startTime: document.getElementById('mTime').value };
-      const res = await fetch('/api/admin/create-match', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
-      alert((await res.json()).message); loadAdmin();
-    }
-
-    async function updateMatch() {
-      const body = { matchId: document.getElementById('matchSelect').value, roomId: document.getElementById('rId').value, roomPass: document.getElementById('rPass').value, status: document.getElementById('mStatus').value, winnerInfo: document.getElementById('mWinner').value };
-      const res = await fetch('/api/admin/update-match', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
-      alert((await res.json()).message); loadAdmin();
+      alert((await res.json()).message); toggleSettings();
     }
 
     async function sendPrize() {
