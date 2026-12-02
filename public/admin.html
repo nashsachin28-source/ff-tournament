@@ -186,10 +186,54 @@
           </div>
         </div>`).join('') || '<p style="color:#64748b;">No pending requests.</p>';
 
-      const finList = dbData.matches.filter(m => m.status === "Finished").reverse();
-      document.getElementById("histTotal").innerText = "Total Finished Matches: " + finList.length + " | Total Matches Created: " + dbData.matches.length;
-      document.getElementById("historyList").innerHTML = finList.map(m => `<div class="player-row" style="border-left-color:#10b981; display:block;"><div style="display:flex; justify-content:space-between;"><b style="color:#fff;">${m.title}</b><span class="badge b-fin">${m.category || "Battle Royal"}</span></div><small style="color:#94a3b8;">Time: ${m.time} | Joined: ${m.joinedUsers.length} Players</small><br><small style="color:#fbbf24; font-weight:bold;">🏆 Winner: ${m.winnerInfo || "Not Updated"}</small></div>`).join("") || "<p style='color:#64748b; font-size:12px;'>Abhi koi finished match nahi hai.</p>";
+      renderHistory();
       if (activeCat) renderCatMatches();
+    }
+
+    
+    function renderHistory() {
+      let savedHist = JSON.parse(localStorage.getItem('nashAdminHist') || '[]');
+      const serverFin = dbData.matches.filter(m => m.status === 'Finished');
+      
+      serverFin.forEach(m => {
+        const players = m.joinedUsers.map(uid => dbData.users.find(u => u.id === uid)).filter(Boolean);
+        const entry = { ...m, playerDetails: players };
+        const idx = savedHist.findIndex(x => x.id === m.id);
+        if (idx === -1) savedHist.unshift(entry);
+        else savedHist[idx] = entry;
+      });
+      localStorage.setItem('nashAdminHist', JSON.stringify(savedHist));
+
+      document.getElementById('histTotal').innerText = 'Total Finished Matches: ' + savedHist.length;
+      document.getElementById('historyList').innerHTML = savedHist.map(m => `
+        <div class="player-row" style="border-left-color:#10b981; display:block; cursor:pointer; position:relative;" onclick="document.getElementById('hdet-${m.id}').classList.toggle('hidden')">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <span class="badge b-fin">${m.category || 'Battle Royal'}</span>
+              <b style="color:#fff; font-size:14px; margin-left:5px;">${m.title}</b>
+            </div>
+            <button style="width:auto; margin:0; padding:3px 8px; font-size:11px; background:#ef4444;" onclick="event.stopPropagation(); deleteHistory('${m.id}')">🗑 Delete</button>
+          </div>
+          <p style="font-size:11px; color:#94a3b8; margin-top:5px;">📅 ${m.time} | Mode: ${m.type} | 👥 Joined: ${(m.playerDetails || []).length}</p>
+          <p style="font-size:12px; color:#fbbf24; font-weight:bold; margin-top:2px;">🏆 Winner: ${m.winnerInfo || 'Completed'} <span style="color:#60a5fa; font-weight:normal; font-size:11px;">(Tap for Players)</span></p>
+          
+          <div id="hdet-${m.id}" class="hidden" style="background:#0f214d; padding:8px; border-radius:6px; margin-top:8px; border:1px solid #25489c;" onclick="event.stopPropagation()">
+            <p style="font-size:11px; color:#34d399; font-weight:bold; margin-bottom:4px;">Joined Players List:</p>
+            ${(m.playerDetails && m.playerDetails.length) ? m.playerDetails.map((u, i) => `
+              <div style="font-size:11px; padding:4px 0; border-bottom:1px solid #1e3a8a;">
+                <b>${i+1}. ${u.name}</b> (${u.ffName || 'IGN'}) — <span style="color:#fbbf24;">UID: ${u.ffUid}</span> | 📞 ${u.phone}
+              </div>`).join('') : '<p style="font-size:11px; color:#94a3b8;">Koi player detail nahi hai.</p>'}
+          </div>
+        </div>`).join('') || '<p style="color:#64748b; font-size:12px;">Abhi history khali hai.</p>';
+    }
+
+    async function deleteHistory(matchId) {
+      if (!confirm('Kya aap is match ko history se hamesha ke liye delete karna chahte hain?')) return;
+      let savedHist = JSON.parse(localStorage.getItem('nashAdminHist') || '[]');
+      savedHist = savedHist.filter(x => x.id !== matchId);
+      localStorage.setItem('nashAdminHist', JSON.stringify(savedHist));
+      await fetch('/api/admin/delete-match', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ matchId }) });
+      loadAdmin();
     }
 
     function openCategory(cat) {

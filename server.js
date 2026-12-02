@@ -216,4 +216,13 @@ app.post('/api/admin/approve-txn', (req, res) => {
   res.json({ message: `Transaction ${action} ho gaya!` });
 });
 
+
+app.post('/api/admin/delete-match', (req, res) => {
+  const { matchId } = req.body;
+  const db = readDB();
+  db.matches = db.matches.filter(m => m.id !== matchId);
+  writeDB(db);
+  res.json({ message: 'Match history se delete ho gaya!' });
+});
+
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
