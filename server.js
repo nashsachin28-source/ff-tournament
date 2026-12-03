@@ -238,4 +238,35 @@ app.post('/api/update-profile', (req, res) => {
   res.json({ message: 'Profile successfully update ho gayi!', user });
 });
 
+
+const forgotOtpStore = {};
+
+app.post('/api/forgot-otp', (req, res) => {
+  const { phone } = req.body;
+  if (!phone || phone.length !== 10) return res.status(400).json({ message: '10 digit ka sahi mobile number daalein!' });
+  const db = readDB();
+  const user = db.users.find(u => u.phone === phone);
+  if (!user) return res.status(404).json({ message: 'Ye mobile number registered nahi hai!' });
+  const otp = Math.floor(1000 + Math.random() * 9000).toString();
+  forgotOtpStore[phone] = otp;
+  res.json({ message: `Password Reset OTP bhej diya gaya hai! (OTP: ${otp})` });
+});
+
+app.post('/api/reset-password', (req, res) => {
+  const { phone, otp, newPassword } = req.body;
+  if (!forgotOtpStore[phone] || forgotOtpStore[phone] !== otp) {
+    return res.status(400).json({ message: 'Galat OTP! Kripya sahi OTP daalein.' });
+  }
+  if (!newPassword || newPassword.length < 4) {
+    return res.status(400).json({ message: 'Kam se kam 4 digit ka naya password daalein!' });
+  }
+  const db = readDB();
+  const user = db.users.find(u => u.phone === phone);
+  if (!user) return res.status(404).json({ message: 'User nahi mila!' });
+  delete forgotOtpStore[phone];
+  user.password = newPassword;
+  writeDB(db);
+  res.json({ message: 'Password successfully reset ho gaya! Ab naye password se login karein.' });
+});
+
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

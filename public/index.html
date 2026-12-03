@@ -384,6 +384,38 @@
 
     if (currentUser) showApp();
 
+    
+    function toggleForgot() {
+      document.getElementById('loginBox').classList.toggle('hidden');
+      document.getElementById('forgotBox').classList.toggle('hidden');
+    }
+
+    async function sendForgotOtp() {
+      const phone = document.getElementById('fpPhone').value.trim();
+      const res = await fetch('/api/forgot-otp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ phone }) });
+      const data = await res.json();
+      alert(data.message);
+    }
+
+    async function resetPassword() {
+      const phone = document.getElementById('fpPhone').value.trim();
+      const otp = document.getElementById('fpOtp').value.trim();
+      const newPassword = document.getElementById('fpNewPass').value.trim();
+      if (!phone || !otp || !newPassword) return alert('Mobile Number, OTP aur Naya Password bharein!');
+      const res = await fetch('/api/reset-password', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ phone, otp, newPassword }) });
+      const data = await res.json();
+      alert(data.message);
+      if (res.ok) toggleForgot();
+    }
+
+    // Silent Live Auto-Refresh every 15 seconds
+    setInterval(() => {
+      if (currentUser && !document.getElementById('appSection').classList.contains('hidden')) {
+        refreshUser();
+        loadMatches();
+      }
+    }, 15000);
+
     function toggleAuth() {
       document.getElementById('loginBox').classList.toggle('hidden');
       document.getElementById('signupBox').classList.toggle('hidden');
