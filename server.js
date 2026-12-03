@@ -225,4 +225,17 @@ app.post('/api/admin/delete-match', (req, res) => {
   res.json({ message: 'Match history se delete ho gaya!' });
 });
 
+
+app.post('/api/update-profile', (req, res) => {
+  const { userId, name, ffUid, ffName } = req.body;
+  const db = readDB();
+  const user = db.users.find(u => u.id === userId);
+  if (!user) return res.status(404).json({ message: 'User nahi mila!' });
+  if (name) user.name = name;
+  if (ffUid) user.ffUid = ffUid;
+  if (ffName) user.ffName = ffName;
+  writeDB(db);
+  res.json({ message: 'Profile successfully update ho gayi!', user });
+});
+
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

@@ -236,6 +236,22 @@
           <img src="https://dicebear.com" onclick="selectAvatar(this.src)">
         </div>
 
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <small style="color:#94a3b8; font-weight:600;">PLAYER DETAILS</small>
+          <button style="width:auto; margin:0; padding:4px 10px; font-size:11px; background:#1e3a8a; border:1px solid #38bdf8;" onclick="openEditProfile()">✏️ Edit Profile</button>
+        </div>
+
+        <div id="editProfileBox" class="hidden" style="background:#071126; padding:12px; border-radius:12px; border:1px solid #fbbf24; margin-bottom:10px;">
+          <p style="font-size:12px; color:#fbbf24; font-weight:bold; margin-bottom:6px;">Edit Details (Mobile Locked 🔒)</p>
+          <input type="text" id="editName" placeholder="Your Name">
+          <input type="text" id="editUid" placeholder="Free Fire UID">
+          <input type="text" id="editIgn" placeholder="In-Game Name (IGN)">
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button style="background:#334155;" onclick="document.getElementById('editProfileBox').classList.add('hidden')">Cancel</button>
+            <button style="background:linear-gradient(135deg,#10b981,#059669);" onclick="saveProfileEdit()">Save Changes</button>
+          </div>
+        </div>
+
         <div class="info-grid">
           <div class="info-item"><small>👤 Name</small><b id="profName"></b></div>
           <div class="info-item"><small>📱 Mobile</small><b id="profPhone"></b></div>
@@ -274,7 +290,7 @@
         </div>
 
         <div class="acc-list">
-          <div class="acc-item" onclick="alert('Account Settings: Apna Avatar badalne ke liye upar profile photo par tap karein!')"><span>⚙️ Account Settings</span><span style="color:#64748b;">›</span></div>
+          <div class="acc-item" onclick="openEditProfile()"><span>⚙️ Account Settings</span><span style="color:#64748b;">›</span></div>
           <div class="acc-item" onclick="alert('Notifications: Room ID & Password match start hone se 10 min pehle Matches > Joined tab mein dikhega!')"><span>🔔 Notifications</span><span style="color:#64748b;">›</span></div>
           <div class="acc-item" style="border-bottom:none;" onclick="alert('Help & Support: Kisi bhi payment ya match help ke liye Admin se sampark karein!')"><span>❓ Help & Support</span><span style="color:#64748b;">›</span></div>
         </div>
@@ -353,6 +369,33 @@
     }
 
     
+    
+    function openEditProfile() {
+      document.getElementById('editName').value = currentUser.name;
+      document.getElementById('editUid').value = currentUser.ffUid;
+      document.getElementById('editIgn').value = currentUser.ffName;
+      document.getElementById('editProfileBox').classList.remove('hidden');
+    }
+
+    async function saveProfileEdit() {
+      const body = {
+        userId: currentUser.id,
+        name: document.getElementById('editName').value.trim(),
+        ffUid: document.getElementById('editUid').value.trim(),
+        ffName: document.getElementById('editIgn').value.trim()
+      };
+      if (!body.name || !body.ffUid || !body.ffName) return alert('Teeno fields bharein!');
+      const res = await fetch('/api/update-profile', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
+      const data = await res.json();
+      alert(data.message);
+      if (res.ok) {
+        currentUser = data.user;
+        localStorage.setItem('ffUser', JSON.stringify(currentUser));
+        document.getElementById('editProfileBox').classList.add('hidden');
+        refreshUser();
+      }
+    }
+
     function selectAvatar(url) {
       localStorage.setItem('nashAvatar_' + currentUser.id, url);
       document.getElementById('currentAvatar').src = url;
