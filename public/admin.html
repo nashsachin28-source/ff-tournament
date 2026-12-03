@@ -375,11 +375,17 @@
     }
 
     async function saveSettings() {
-      const body = { upiId: document.getElementById('setUpi').value, adminPass: document.getElementById('setPass').value, welcomeBonus: document.getElementById('setBonus').value };
-      const res = await fetch('/api/admin/settings', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
-      alert((await res.json()).message); toggleSettings();
+      const upiId = document.getElementById("setUpi").value.trim();
+      const adminPass = document.getElementById("setPass").value.trim();
+      const welcomeBonus = document.getElementById("setBonus").value;
+      const res = await fetch("/api/admin/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ upiId, adminPass, welcomeBonus })
+      });
+      const data = await res.json();
+      alert(data.message || "Settings Save Ho Gayi!");
     }
-
     async function sendPrize() {
       const body = { userId: document.getElementById('userSelect').value, amount: document.getElementById('prizeAmt').value };
       const res = await fetch('/api/admin/add-prize', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
