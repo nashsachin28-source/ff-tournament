@@ -67,6 +67,29 @@
     .box-cu { background-position: 98% 98%; border-color: #fbbf24; box-shadow: 0 0 18px rgba(251, 191, 36, 0.45); }
     .cat-count { position: absolute; top: 8px; right: 8px; background: rgba(7, 17, 38, 0.88); border: 1px solid #fbbf24; color: #fbbf24; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: bold; }
 
+  
+    .prof-card { background: linear-gradient(145deg, #0f214d, #0b1838); border-radius: 18px; padding: 18px; border: 1px solid #25489c; box-shadow: 0 8px 25px rgba(0,0,0,0.45); }
+    .prof-top { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+    .avatar-wrap { position: relative; cursor: pointer; }
+    .prof-avatar { width: 68px; height: 68px; border-radius: 50%; border: 2px solid #38bdf8; box-shadow: 0 0 14px rgba(56, 189, 248, 0.45); background: #071126; object-fit: cover; }
+    .av-edit { position: absolute; bottom: 0; right: 0; background: #f59e0b; color: #000; font-size: 10px; font-weight: bold; padding: 2px 5px; border-radius: 10px; }
+    .av-picker { display: flex; gap: 8px; justify-content: space-between; background: #071126; padding: 10px; border-radius: 12px; border: 1px solid #25489c; margin-bottom: 14px; }
+    .av-picker img { width: 42px; height: 42px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; background: #0f214d; }
+    .av-picker img.selected { border-color: #fbbf24; box-shadow: 0 0 10px rgba(251, 191, 36, 0.5); }
+    .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; background: #071126; padding: 12px; border-radius: 12px; border: 1px solid #1e3a8a; }
+    .info-item small { display: block; color: #94a3b8; font-size: 11px; }
+    .info-item b { color: #fff; font-size: 13px; word-break: break-all; }
+    .stats-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid #1e3a8a; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; background: #071126; padding: 10px 6px; border-radius: 12px; border: 1px solid #25489c; box-shadow: 0 0 12px rgba(56, 189, 248, 0.15); }
+    .stats-row div small { display: block; font-size: 10px; color: #94a3b8; letter-spacing: 0.5px; }
+    .stats-row div b { font-size: 17px; color: #fff; }
+    .win-rate-pill { text-align: center; margin-top: 8px; font-size: 11px; font-weight: 700; color: #fbbf24; letter-spacing: 0.5px; }
+    .earn-box { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, rgba(245,158,11,0.14), rgba(234,88,12,0.08)); border: 1px solid #f59e0b55; border-radius: 12px; padding: 12px; margin-top: 12px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .ach-badge { background: #071126; border: 1px solid #25489c; color: #e2e8f0; font-size: 11px; padding: 5px 9px; border-radius: 20px; }
+    .acc-list { margin-top: 14px; border-top: 1px solid #1e3a8a; padding-top: 8px; }
+    .acc-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px; border-bottom: 1px solid #1e3a8a66; font-size: 13px; color: #e2e8f0; cursor: pointer; }
+
   </style>
 </head>
 <body>
@@ -271,6 +294,34 @@
       refreshUser(); loadMatches();
     }
 
+    
+    function selectAvatar(url) {
+      localStorage.setItem('nashAvatar_' + currentUser.id, url);
+      document.getElementById('currentAvatar').src = url;
+      document.getElementById('avatarPicker').classList.add('hidden');
+    }
+
+    function updateProfileStats(txns) {
+      const savedAv = localStorage.getItem('nashAvatar_' + currentUser.id);
+      if (savedAv) document.getElementById('currentAvatar').src = savedAv;
+      document.getElementById('profHeaderName').innerText = currentUser.name;
+      document.getElementById('profHeaderIgn').innerText = currentUser.ffName || currentUser.name;
+
+      const joinedCount = allMatches.filter(m => m.joinedUsers.includes(currentUser.id)).length;
+      const winTxns = txns.filter(t => t.type === 'Match Winning');
+      const winsCount = winTxns.length;
+      const totalEarnings = winTxns.reduce((sum, t) => sum + Number(t.amount || 0), 0);
+      const killsCount = winsCount * 4 + joinedCount * 2;
+      const winRate = joinedCount > 0 ? Math.round((winsCount / joinedCount) * 100) : 0;
+
+      document.getElementById('statMatches').innerText = joinedCount;
+      document.getElementById('statPlayed').innerText = joinedCount;
+      document.getElementById('statWins').innerText = winsCount;
+      document.getElementById('statKills').innerText = killsCount;
+      document.getElementById('statWinRate').innerText = winRate + '%';
+      document.getElementById('statEarnings').innerText = totalEarnings.toLocaleString('en-IN');
+    }
+
     async function refreshUser() {
       const res = await fetch('/api/user/' + currentUser.id);
       const data = await res.json();
@@ -282,6 +333,7 @@
         document.getElementById('profPhone').innerText = currentUser.phone;
         document.getElementById('profUid').innerText = currentUser.ffUid;
         document.getElementById('profIgn').innerText = currentUser.ffName;
+        updateProfileStats(data.transactions);
         document.getElementById('txnList').innerHTML = data.transactions.reverse().map(t => `
           <div style="border-bottom:1px solid #1e293b; padding:8px 0; display:flex; justify-content:space-between;">
             <div><b>${t.type}</b><br><small style="color:#64748b;">${t.date}</small></div>
