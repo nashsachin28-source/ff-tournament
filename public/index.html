@@ -396,6 +396,43 @@
       }
     }
 
+    
+    function makeGamingAvatar(bg1, bg2, emoji, tag) {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 128, 128);
+      g.addColorStop(0, bg1); g.addColorStop(1, bg2);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.font = '62px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(emoji, 64, 58);
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(tag, 64, 108);
+      return c.toDataURL('image/png');
+    }
+
+    const GAMING_AVATARS = [
+      makeGamingAvatar('#1e3a8a', '#0f172a', '🥷', 'NINJA'),
+      makeGamingAvatar('#7f1d1d', '#1e1b4b', '👹', 'DEMON'),
+      makeGamingAvatar('#065f46', '#0f172a', '🐺', 'WOLF'),
+      makeGamingAvatar('#78350f', '#1e1b4b', '👑', 'KING'),
+      makeGamingAvatar('#4c1d95', '#0f172a', '🤖', 'CYBER'),
+      makeGamingAvatar('#831843', '#1e1b4b', '💀', 'REAPER')
+    ];
+
+    function initAvatars() {
+      const imgs = document.querySelectorAll('#avatarPicker img');
+      imgs.forEach((img, i) => {
+        if (GAMING_AVATARS[i]) img.src = GAMING_AVATARS[i];
+      });
+      const savedAv = localStorage.getItem('nashAvatar_' + (currentUser ? currentUser.id : ''));
+      document.getElementById('currentAvatar').src = savedAv || GAMING_AVATARS[0];
+    }
+
     function selectAvatar(url) {
       localStorage.setItem('nashAvatar_' + currentUser.id, url);
       document.getElementById('currentAvatar').src = url;
@@ -403,8 +440,7 @@
     }
 
     function updateProfileStats(txns) {
-      const savedAv = localStorage.getItem('nashAvatar_' + currentUser.id);
-      if (savedAv) document.getElementById('currentAvatar').src = savedAv;
+      initAvatars();
       document.getElementById('profHeaderName').innerText = currentUser.name;
       document.getElementById('profHeaderIgn').innerText = currentUser.ffName || currentUser.name;
 
