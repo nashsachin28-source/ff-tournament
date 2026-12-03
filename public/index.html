@@ -90,6 +90,13 @@
     .acc-list { margin-top: 14px; border-top: 1px solid #1e3a8a; padding-top: 8px; }
     .acc-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px; border-bottom: 1px solid #1e3a8a66; font-size: 13px; color: #e2e8f0; cursor: pointer; }
 
+  
+    .mode-thumb { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid #38bdf8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.5); background-image: url('/modes.png'); background-size: 215% 215%; background-repeat: no-repeat; flex-shrink: 0; }
+    .mt-br { background-position: 2% 2%; }
+    .mt-cs { background-position: 98% 2%; }
+    .mt-lw { background-position: 2% 98%; }
+    .mt-cu { background-position: 98% 98%; border-color: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, 0.5); }
+
   </style>
 </head>
 <body>
@@ -516,13 +523,24 @@
       return `<b style="color:#fbbf24;">${r.title}</b><ul>${r.items.map(i => `<li>${i}</li>`).join('')}</ul>`;
     }
 
+    
+    function getModeThumbClass(cat) {
+      if (cat === 'Clash Squad') return 'mt-cs';
+      if (cat === 'Lone Wolf') return 'mt-lw';
+      if (cat === 'Custom') return 'mt-cu';
+      return 'mt-br';
+    }
+
     function buildMatchCard(m) {
       const isJoined = m.joinedUsers.includes(currentUser.id);
       const statusBadge = m.status === 'Started' ? '<span class="badge b-live">● STARTED</span>' : (m.status === 'Finished' ? '<span class="badge b-fin">FINISHED</span>' : '<span class="badge b-up">UPCOMING</span>');
       return `<div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h4 style="color:#fff;">${m.title}</h4>
-          <div><span class="badge b-type">${m.category || "Battle Royal"} • ${m.type}</span> ${statusBadge}</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:9px;">
+            <div class="mode-thumb ${getModeThumbClass(m.category)}"></div>
+            <h4 style="color:#fff; line-height:1.2;">${m.title}</h4>
+          </div>
+          <div style="text-align:right; flex-shrink:0;"><span class="badge b-type">${m.category || "Battle Royal"} • ${m.type}</span><div style="margin-top:3px;">${statusBadge}</div></div>
         </div>
         <p style="font-size:12px; color:#94a3b8; margin-top:5px;">Time: ${m.time} | Slots: ${m.joinedUsers.length}/${m.maxSlots || 48}</p>
         <div class="grid">
