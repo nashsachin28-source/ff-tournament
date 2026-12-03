@@ -212,18 +212,99 @@
   <script>
     setTimeout(() => {
       const sp = document.getElementById('splash');
-      sp.style.opacity = '0';
-      setTimeout(() => sp.style.display = 'none', 600);
+      if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.style.display = 'none', 600); }
     }, 2200);
 
     let currentUser = JSON.parse(localStorage.getItem('ffUser')) || null;
     let allMatches = [];
     let currentFilter = 'Joined';
     let selectedMode = 'All';
+    let adminUpi = 'yourname@upi';
+    let qrInterval;
 
+    if (currentUser) showApp();
+
+    function toggleAuth() {
+      document.getElementById('loginBox').classList.toggle('hidden');
+      document.getElementById('signupBox').classList.toggle('hidden');
+    }
+
+    async function sendOtp() {
+      const phone = document.getElementById('regPhone').value;
+      const res = await fetch('/api/send-otp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ phone }) });
+      const data = await res.json();
+      alert(data.message);
+    }
+
+    async function signup() {
+      const body = {
+        name: document.getElementById('regName').value,
+        phone: document.getElementById('regPhone').value,
+        otp: document.getElementById('regOtp').value,
+        ffUid: document.getElementById('regUid').value,
+        ffName: document.getElementById('regFfName').value,
+        password: document.getElementById('regPass').value
+      };
+      if (!body.name || !body.phone || !body.otp || !body.ffUid || !body.password) return alert('Saari details aur OTP bharein!');
+      const res = await fetch('/api/signup', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
+      const data = await res.json();
+      alert(data.message);
+      if (res.ok) { currentUser = data.user; localStorage.setItem('ffUser', JSON.stringify(currentUser)); showApp(); }
+    }
+
+    async function login() {
+      const phone = document.getElementById('loginPhone').value;
+      const password = document.getElementById('loginPass').value;
+      const res = await fetch('/api/login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ phone, password }) });
+      const data = await res.json();
+      if (res.ok) { currentUser = data.user; localStorage.setItem('ffUser', JSON.stringify(currentUser)); showApp(); }
+      else alert(data.message);
+    }
+
+    function logout() { localStorage.removeItem('ffUser'); location.reload(); }
+
+    function showApp() {
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('appSection').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+      document.getElementById('topWallet').classList.remove('hidden');
+      refreshUser(); loadMatches();
+    }
+
+    async function refreshUser() {
+      const res = await fetch('/api/user/' + currentUser.id);
+      const data = await res.json();
+      if (data.user) {
+        currentUser = data.user;
+        localStorage.setItem('ffUser', JSON.stringify(currentUser));
+        document.getElementById('walletBal').innerText = currentUser.wallet;
+        document.getElementById('profName').innerText = currentUser.name;
+        document.getElementById('profPhone').innerText = currentUser.phone;
+        document.getElementById('profUid').innerText = currentUser.ffUid;
+        document.getElementById('profIgn').innerText = currentUser.ffName;
+        document.getElementById('txnList').innerHTML = data.transactions.reverse().map(t => `
+          <div style="border-bottom:1px solid #1e293b; padding:8px 0; display:flex; justify-content:space-between;">
+            <div><b>${t.type}</b><br><small style="color:#64748b;">${t.date}</small></div>
+            <div style="text-align:right;"><b>₹${t.amount}</b><br><small style="color:${t.status==='Approved'||t.status==='Success'?'#10b981':'#f59e0b'}">${t.status}</small></div>
+          </div>`).join('') || '<p style="color:#64748b;">No transactions yet.</p>';
+      }
+    }
+
+    async function loadMatches() {
+      const res = await fetch('/api/matches');
+      const data = await res.json();
+      allMatches = data.matches;
+      adminUpi = data.upiId || 'yourname@upi';
+      ['Battle Royal', 'Clash Squad', 'Lone Wolf', 'Custom'].forEach(c => {
+        const cnt = allMatches.filter(m => (m.category || 'Battle Royal') === c && m.status !== 'Finished').length;
+        const el = document.getElementById('ucnt-' + c);
+        if (el) el.innerText = cnt + ' Live';
+      });
+      renderMatches();
+    }
     function buildMatchCard(m) {
       const isJoined = m.joinedUsers.includes(currentUser.id);
-      const statusBadge = m.status === 'Started' ? `<span class="badge b-live">● STARTED</span>` : (m.status === 'Finished' ? `<span class="badge b-fin">FINISHED</span>` : `<span class="badge b-up">UPCOMING</span>`);
+      const statusBadge = m.status === 'Started' ? '<span class="badge b-live">● STARTED</span>' : (m.status === 'Finished' ? '<span class="badge b-fin">FINISHED</span>' : '<span class="badge b-up">UPCOMING</span>');
       return `<div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <h4 style="color:#fff;">${m.title}</h4>
@@ -238,7 +319,7 @@
         ${m.status === 'Finished' ? `<div class="room-box" style="border-color:#3b82f6;"><p style="color:#60a5fa; font-weight:bold;">Result / Winner:</p><p style="font-size:13px;">${m.winnerInfo || 'Updated soon'}</p></div>` : ''}
         ${isJoined && m.status !== 'Finished' ? `<div class="room-box"><p style="color:#34d399; font-weight:bold;">Joined! Room Details:</p><p style="font-size:13px; margin-top:4px;"><b>Room ID:</b> ${m.roomId}</p><p style="font-size:13px;"><b>Password:</b> ${m.roomPass}</p></div>` : ''}
         ${!isJoined && m.status === 'Upcoming' ? `<button onclick="joinMatch('${m.id}')">JOIN MATCH (₹${m.entryFee})</button>` : ''}
-        ${!isJoined && m.status === 'Started' ? `<button style="background:#334155;" disabled>MATCH ALREADY STARTED</button>` : ''}
+        ${!isJoined && m.status === 'Started' ? '<button style="background:#334155;" disabled>MATCH ALREADY STARTED</button>' : ''}
       </div>`;
     }
 
@@ -269,12 +350,12 @@
       const res = await fetch('/api/join-match', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ userId: currentUser.id, matchId }) });
       const data = await res.json();
       alert(data.message);
-      if (res.ok) { refreshUser(); loadMatches(); }
+      if (res.ok) { refreshUser(); loadMatches(); if (selectedMode !== 'All') selectMode(selectedMode); }
     }
 
     function generateQR() {
       const amt = document.getElementById('depAmount').value;
-      if (!amt || amt < 1) return alert('Sahi amount daalein!');
+      if (!amt || amt < 10) return alert('Minimum ₹10 add kar sakte hain!');
       const upiUrl = `upi://pay?pa=${adminUpi}&pn=NashScrims&am=${amt}&cu=INR`;
       document.getElementById('qrImg').src = `https://qrserver.com{encodeURIComponent(upiUrl)}`;
       document.getElementById('displayUpi').innerText = adminUpi;
@@ -300,13 +381,11 @@
       const utr = document.getElementById('depUtr').value;
       const file = document.getElementById('depFile').files[0];
       if (!utr) return alert('12-digit UTR number daalein!');
-
       const fd = new FormData();
       fd.append('userId', currentUser.id);
       fd.append('amount', amt);
       fd.append('utr', utr);
       if (file) fd.append('screenshot', file);
-
       const res = await fetch('/api/deposit', { method: 'POST', body: fd });
       const data = await res.json();
       alert(data.message);
@@ -319,6 +398,8 @@
       const amount = document.getElementById('withAmount').value;
       const upi = document.getElementById('withUpi').value;
       if (!amount || !upi) return alert('Amount aur UPI ID bharein!');
+      if (Number(amount) < 100) return alert('Minimum ₹100 withdraw kar sakte hain!');
+      if (currentUser.wallet < 100) return alert('Withdraw ke liye kam se kam ₹100 balance hona zaroori hai!');
       const res = await fetch('/api/withdraw', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ userId: currentUser.id, amount, upi }) });
       const data = await res.json();
       alert(data.message);
@@ -343,5 +424,6 @@
       refreshUser();
     }
   </script>
+
 </body>
 </html>
