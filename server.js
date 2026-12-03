@@ -17,7 +17,7 @@ const upload = multer({ storage });
 
 app.use(cors());
 app.use(bodyParser.json());
-app.use(express.static('public'));
+app.use(express.static('public', { maxAge: '365d' }));
 
 function readDB() {
   if (!fs.existsSync(DB_FILE)) {
