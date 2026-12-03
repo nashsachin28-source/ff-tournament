@@ -97,6 +97,20 @@
     .mt-lw { background-position: 2% 98%; }
     .mt-cu { background-position: 98% 98%; border-color: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, 0.5); }
 
+  
+    body {
+      background-color: #050c1d !important;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.35) 0%, transparent 55%),
+        radial-gradient(circle at 85% 30%, rgba(245, 158, 11, 0.12) 0%, transparent 45%),
+        linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px) !important;
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px !important;
+      background-attachment: fixed !important;
+    }
+    .copy-row { display: flex; justify-content: space-between; align-items: center; background: rgba(5, 12, 29, 0.75); padding: 6px 10px; border-radius: 8px; margin-top: 6px; border: 1px solid #34d39944; }
+    .copy-btn { width: auto !important; margin: 0 !important; padding: 4px 10px !important; font-size: 11px !important; background: linear-gradient(135deg, #10b981, #059669) !important; color: #fff !important; border-radius: 6px !important; }
+
   </style>
 </head>
 <body>
@@ -531,6 +545,27 @@
       return 'mt-br';
     }
 
+    
+    function copyText(txt, btn) {
+      if (!txt || txt === 'Waiting...') return alert('Abhi Room ID/Password update nahi hua hai!');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => fallbackCopy(txt));
+      } else {
+        fallbackCopy(txt);
+      }
+      const old = btn.innerText;
+      btn.innerText = '✅ Copied!';
+      setTimeout(() => btn.innerText = old, 1500);
+    }
+    function fallbackCopy(txt) {
+      const inp = document.createElement('input');
+      inp.value = txt;
+      document.body.appendChild(inp);
+      inp.select();
+      document.execCommand('copy');
+      document.body.removeChild(inp);
+    }
+
     function buildMatchCard(m) {
       const isJoined = m.joinedUsers.includes(currentUser.id);
       const statusBadge = m.status === 'Started' ? '<span class="badge b-live">● STARTED</span>' : (m.status === 'Finished' ? '<span class="badge b-fin">FINISHED</span>' : '<span class="badge b-up">UPCOMING</span>');
@@ -550,7 +585,17 @@
         </div>
         ${m.status !== 'Finished' ? `<div class="rules-card">${getRulesHtml(m.category || "Battle Royal")}<p style="color:#f87171; font-size:10px; margin-top:5px;">⚠️ Rule violation may result in disqualification.</p></div>` : ''}
         ${m.status === 'Finished' ? `<div class="room-box" style="border-color:#3b82f6;"><p style="color:#60a5fa; font-weight:bold;">Result / Winner:</p><p style="font-size:13px;">${m.winnerInfo || 'Updated soon'}</p></div>` : ''}
-        ${isJoined && m.status !== 'Finished' ? `<div class="room-box"><p style="color:#34d399; font-weight:bold;">Joined! Room Details:</p><p style="font-size:13px; margin-top:4px;"><b>Room ID:</b> ${m.roomId}</p><p style="font-size:13px;"><b>Password:</b> ${m.roomPass}</p></div>` : ''}
+        ${isJoined && m.status !== 'Finished' ? `<div class="room-box">
+          <p style="color:#34d399; font-weight:bold; font-size:12px;">✅ Joined! Room Details:</p>
+          <div class="copy-row">
+            <span style="font-size:13px;"><b>Room ID:</b> <span style="color:#fbbf24;">${m.roomId}</span></span>
+            <button class="copy-btn" onclick="copyText('${m.roomId}', this)">📋 Copy</button>
+          </div>
+          <div class="copy-row">
+            <span style="font-size:13px;"><b>Password:</b> <span style="color:#fbbf24;">${m.roomPass}</span></span>
+            <button class="copy-btn" onclick="copyText('${m.roomPass}', this)">📋 Copy</button>
+          </div>
+        </div>` : ''}
         ${!isJoined && m.status === 'Upcoming' ? `<button onclick="joinMatch('${m.id}')">JOIN MATCH (₹${m.entryFee})</button>` : ''}
         ${!isJoined && m.status === 'Started' ? '<button style="background:#334155;" disabled>MATCH ALREADY STARTED</button>' : ''}
       </div>`;
