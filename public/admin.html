@@ -186,216 +186,172 @@
   </div>
 
   <script>
-    let dbData = { users: [], matches: [], transactions: [], settings: {} };
-    let activeCat = '';
+    let allMatches = [];
+    let currentCategory = '';
+    let adminPassCache = '';
 
-    (async () => {
-      const pass = prompt("Admin Password daalein:");
-      const res = await fetch('/api/admin/login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ password: pass }) });
-      if (false) document.body.innerHTML = "<h2 style='text-align:center; margin-top:50px;'>Access Denied!</h2>";
-      else loadAdmin();
-    })();
-
-    function toggleSettings() { document.getElementById("settingsCard").classList.toggle("hidden"); }
-    function toggleHistory() { document.getElementById("historyCard").classList.toggle("hidden"); }
-
-    async function loadAdmin() {
-      const res = await fetch('/api/admin/all-data');
-      dbData = await res.json();
-      document.getElementById('setUpi').value = dbData.settings.upiId;
-
-      ['Battle Royal', 'Clash Squad', 'Lone Wolf', 'Custom'].forEach(c => {
-        const count = dbData.matches.filter(m => (m.category || 'Battle Royal') === c && m.status !== 'Finished').length;
-        document.getElementById('cnt-' + c).innerText = `${count} Matches`;
+    async function checkAdmin() {
+      const pass = prompt('Admin Password daalein:');
+      if (!pass) { document.body.innerHTML = '<h2 style="text-align:center;margin-top:50px;">Access Denied!</h2>'; return; }
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pass })
       });
+      if (!res.ok) {
+        document.body.innerHTML = '<h2 style="text-align:center;margin-top:50px;color:#ef4444;">Wrong Password! Access Denied!</h2>';
+        return;
+      }
+      adminPassCache = pass;
+      loadAdminData();
+    }
+    checkAdmin();
 
-      // Render Joined Players List
-      let joinedHtml = '';
-      dbData.matches.slice().reverse().forEach(m => {
-        m.joinedUsers.forEach(uid => {
-          const u = dbData.users.find(x => x.id === uid);
-          if (u) {
-            joinedHtml += `<div class="player-row">
-              <div><b style="color:#fff;">${u.name}</b> <span style="color:#fbbf24;">(UID: ${u.ffUid})</span><br><small style="color:#94a3b8;">Match: ${m.title} (${m.time})</small></div>
-              <span class="badge b-up">${m.category || 'Battle Royal'}</span>
-            </div>`;
-          }
-        });
-      });
-      document.getElementById('allJoinedList').innerHTML = joinedHtml || '<p style="color:#64748b; font-size:12px;">Abhi kisi ne join nahi kiya hai.</p>';
-
-      document.getElementById('userSelect').innerHTML = dbData.users.map(u => `<option value="${u.id}">${u.name} | UID: ${u.ffUid} (₹${u.wallet})</option>`).join('');
-
-      const pending = dbData.transactions.filter(t => t.status === 'Pending');
-      document.getElementById('pendingTxns').innerHTML = pending.map(t => `
-        <div style="border-bottom:1px solid #1e3a8a; padding:10px 0;">
-          <b>${t.type} - ₹${t.amount}</b> (${t.userId})<br>
-          <small style="color:#fbbf24;">UTR/UPI: ${t.details}</small><br>
-          ${t.screenshot ? `<a href="${t.screenshot}" target="_blank" style="color:#60a5fa; font-size:12px;">[View Screenshot]</a>` : ''}
-          <div class="row">
-            <button class="btn-green" onclick="handleTxn('${t.id}', 'Approved')">Approve</button>
-            <button class="btn-red" onclick="handleTxn('${t.id}', 'Rejected')">Reject</button>
-          </div>
-        </div>`).join('') || '<p style="color:#64748b;">No pending requests.</p>';
-
-      renderHistory();
-      if (activeCat) renderCatMatches();
+    function toggleSettings() {
+      document.getElementById('settingsBox').classList.toggle('hidden');
     }
 
-    
-    function renderHistory() {
-      let savedHist = JSON.parse(localStorage.getItem('nashAdminHist') || '[]');
-      const serverFin = dbData.matches.filter(m => m.status === 'Finished');
-      
-      serverFin.forEach(m => {
-        const players = m.joinedUsers.map(uid => dbData.users.find(u => u.id === uid)).filter(Boolean);
-        const entry = { ...m, playerDetails: players };
-        const idx = savedHist.findIndex(x => x.id === m.id);
-        if (idx === -1) savedHist.unshift(entry);
-        else savedHist[idx] = entry;
+    async function saveSettings() {
+      const upiId = document.getElementById('setUpi').value.trim();
+      const adminPass = document.getElementById('setPass').value.trim();
+      const welcomeBonus = document.getElementById('setBonus').value;
+      const res = await fetch('/api/admin/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ upiId, adminPass, welcomeBonus })
       });
-      localStorage.setItem('nashAdminHist', JSON.stringify(savedHist));
-
-      document.getElementById('histTotal').innerText = 'Total Finished Matches: ' + savedHist.length;
-      document.getElementById('historyList').innerHTML = savedHist.map(m => `
-        <div class="player-row" style="border-left-color:#10b981; display:block; cursor:pointer; position:relative;" onclick="document.getElementById('hdet-${m.id}').classList.toggle('hidden')">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div>
-              <span class="badge b-fin">${m.category || 'Battle Royal'}</span>
-              <b style="color:#fff; font-size:14px; margin-left:5px;">${m.title}</b>
-            </div>
-            <button style="width:auto; margin:0; padding:3px 8px; font-size:11px; background:#ef4444;" onclick="event.stopPropagation(); deleteHistory('${m.id}')">🗑 Delete</button>
-          </div>
-          <p style="font-size:11px; color:#94a3b8; margin-top:5px;">📅 ${m.time} | Mode: ${m.type} | 👥 Joined: ${(m.playerDetails || []).length}</p>
-          <p style="font-size:12px; color:#fbbf24; font-weight:bold; margin-top:2px;">🏆 Winner: ${m.winnerInfo || 'Completed'} <span style="color:#60a5fa; font-weight:normal; font-size:11px;">(Tap for Players)</span></p>
-          
-          <div id="hdet-${m.id}" class="hidden" style="background:#0f214d; padding:8px; border-radius:6px; margin-top:8px; border:1px solid #25489c;" onclick="event.stopPropagation()">
-            <p style="font-size:11px; color:#34d399; font-weight:bold; margin-bottom:4px;">Joined Players List:</p>
-            ${(m.playerDetails && m.playerDetails.length) ? m.playerDetails.map((u, i) => `
-              <div style="font-size:11px; padding:4px 0; border-bottom:1px solid #1e3a8a;">
-                <b>${i+1}. ${u.name}</b> (${u.ffName || 'IGN'}) — <span style="color:#fbbf24;">UID: ${u.ffUid}</span> | 📞 ${u.phone}
-              </div>`).join('') : '<p style="font-size:11px; color:#94a3b8;">Koi player detail nahi hai.</p>'}
-          </div>
-        </div>`).join('') || '<p style="color:#64748b; font-size:12px;">Abhi history khali hai.</p>';
-    }
-
-    async function deleteHistory(matchId) {
-      if (!confirm('Kya aap is match ko history se hamesha ke liye delete karna chahte hain?')) return;
-      let savedHist = JSON.parse(localStorage.getItem('nashAdminHist') || '[]');
-      savedHist = savedHist.filter(x => x.id !== matchId);
-      localStorage.setItem('nashAdminHist', JSON.stringify(savedHist));
-      await fetch('/api/admin/delete-match', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ matchId }) });
-      loadAdmin();
+      const data = await res.json();
+      alert(data.message || 'Settings Save Ho Gayi!');
+      if (adminPass) adminPassCache = adminPass;
+      loadAdminData();
     }
 
     function openCategory(cat) {
-      activeCat = cat;
-      document.getElementById('homeView').classList.add('hidden');
-      document.getElementById('catView').classList.remove('hidden');
-      document.getElementById('catHeading').innerText = cat;
-      document.getElementById('catListTitle').innerText = cat;
-      renderCatMatches();
+      currentCategory = cat;
+      document.getElementById('selectedCatTitle').innerText = cat + ' Matches';
+      document.getElementById('categorySection').classList.remove('hidden');
+      renderCategoryMatches();
+    }
+    function closeCategory() {
+      document.getElementById('categorySection').classList.add('hidden');
+    }
+    async function loadAdminData() {
+      const res = await fetch('/api/admin/data');
+      const data = await res.json();
+      allMatches = data.matches || [];
+
+      if (data.settings) {
+        document.getElementById('setUpi').value = data.settings.upiId || '';
+        document.getElementById('setPass').value = data.settings.adminPass || '';
+        document.getElementById('setBonus').value = data.settings.welcomeBonus || 0;
+      }
+
+      ['Battle Royal', 'Clash Squad', 'Lone Wolf', 'Custom'].forEach(c => {
+        const cnt = allMatches.filter(m => (m.category || 'Battle Royal') === c).length;
+        const el = document.getElementById('cnt-' + c);
+        if (el) el.innerText = cnt + ' Matches';
+      });
+      if (currentCategory) renderCategoryMatches();
+
+      document.getElementById('winUserSelect').innerHTML = (data.users || []).map(u =>
+        `<option value="${u.id}">${u.name} (${u.ffName}) - UID: ${u.ffUid} [₹${u.wallet}]</option>`
+      ).join('');
+
+      document.getElementById('reqList').innerHTML = (data.transactions || []).filter(t => t.status === 'Pending').map(t => `
+        <div class="card" style="border-color:#f59e0b;">
+          <p><b>${t.type} Request</b> - ₹${t.amount}</p>
+          <p style="font-size:12px; color:#94a3b8;">User: ${t.userName} (${t.userPhone})</p>
+          ${t.utr ? `<p style="font-size:12px; color:#fbbf24;">UTR: ${t.utr}</p>` : ''}
+          ${t.upi ? `<p style="font-size:12px; color:#38bdf8;">Pay to UPI: ${t.upi}</p>` : ''}
+          ${t.screenshot ? `<a href="${t.screenshot}" target="_blank" style="color:#34d399; font-size:12px; display:block; margin:5px 0;">View Payment Screenshot</a>` : ''}
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn-green" onclick="handleTxn('${t.id}', 'approve')">Approve</button>
+            <button class="btn-red" onclick="handleTxn('${t.id}', 'reject')">Reject</button>
+          </div>
+        </div>`).join('') || '<p style="color:#64748b;">Koi pending request nahi hai.</p>';
     }
 
-    function backHome() {
-      activeCat = '';
-      document.getElementById('catView').classList.add('hidden');
-      document.getElementById('homeView').classList.remove('hidden');
-      loadAdmin();
-    }
-
-    function renderCatMatches() {
-      const list = dbData.matches.filter(m => (m.category || 'Battle Royal') === activeCat && m.status !== 'Finished').reverse();
-      document.getElementById('catMatchList').innerHTML = list.map(m => {
-        const bClass = m.status === 'Started' ? 'b-live' : (m.status === 'Finished' ? 'b-fin' : 'b-up');
-        return `<div class="card">
+    function renderCategoryMatches() {
+      const list = allMatches.filter(m => (m.category || 'Battle Royal') === currentCategory);
+      document.getElementById('adminMatchList').innerHTML = list.map(m => `
+        <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <b style="color:#fff; font-size:15px;">${m.title}</b>
-            <span class="badge ${bClass}">${m.status}</span>
+            <b>${m.title} (${m.type})</b>
+            <span style="font-size:11px; color:#fbbf24;">${m.status}</span>
           </div>
-          <p style="font-size:12px; color:#94a3b8; margin:4px 0;">Time: <b>${m.time}</b> | Mode: ${m.type} | Joined: ${m.joinedUsers.length}/${m.maxSlots || 48}</p>
-          <p style="font-size:12px; color:#34d399;">Current ID: <b>${m.roomId}</b> | Pass: <b>${m.roomPass}</b></p>
-          
-          <div class="row">
-            <input type="text" id="id-${m.id}" placeholder="New Room ID">
-            <input type="text" id="pass-${m.id}" placeholder="New Password">
+          <p style="font-size:12px; color:#94a3b8; margin-top:4px;">Time: ${m.time} | Entry: ₹${m.entryFee} | Slots: ${m.joinedUsers.length}/${m.maxSlots || 48}</p>
+          <div style="display:flex; gap:5px; margin-top:8px;">
+            <input type="text" id="rid-${m.id}" value="${m.roomId !== 'Waiting...' ? m.roomId : ''}" placeholder="Room ID">
+            <input type="text" id="rpass-${m.id}" value="${m.roomPass !== 'Waiting...' ? m.roomPass : ''}" placeholder="Password">
+            <button class="btn-blue" style="width:auto;" onclick="updateRoom('${m.id}')">Save</button>
           </div>
-          <button class="btn-blue" onclick="saveRoom('${m.id}')">Save ID & Pass (Sirf is Match ka)</button>
-          <button style="background:#8b5cf6;" onclick="document.getElementById('plist-${m.id}').classList.toggle('hidden')">👥 Joined Players (${m.joinedUsers.length})</button>
-          <div id="plist-${m.id}" class="hidden" style="background:#071126; padding:10px; border-radius:8px; margin-top:8px; border:1px solid #8b5cf655;">
-            <p style="font-size:12px; color:#c4b5fd; font-weight:bold; margin-bottom:5px;">Is Match ke Players:</p>
-            ${m.joinedUsers.map((uid, idx) => {
-              const u = dbData.users.find(x => x.id === uid);
-              return u ? `<div style="font-size:12px; padding:5px 0; border-bottom:1px solid #1e293b;"><b>${idx+1}. ${u.name}</b> (${u.ffName || 'IGN'})<br><span style="color:#fbbf24;">UID: ${u.ffUid}</span> | 📞 ${u.phone}</div>` : '';
-            }).join('') || '<p style="font-size:12px; color:#64748b;">Abhi kisi ne join nahi kiya.</p>'}
+          <div style="display:flex; gap:5px; margin-top:8px;">
+            ${m.status === 'Upcoming' ? `<button class="btn-green" onclick="changeStatus('${m.id}', 'Started')">Start Match</button>` : ''}
+            ${m.status !== 'Finished' ? `<button class="btn-red" onclick="finishMatch('${m.id}')">Finish Match</button>` : ''}
           </div>
-          
-          <div class="row">
-            <button class="btn-green" onclick="setStatus('${m.id}', 'Started')">▶ Start Match Now</button>
-            <button class="btn-red" onclick="finishMatch('${m.id}')">🏁 Finish & Result</button>
-          </div>
-        </div>`;
-      }).join('') || '<p style="color:#64748b; text-align:center;">Is mode mein abhi koi match nahi hai.</p>';
+        </div>`).join('') || '<p style="color:#64748b; text-align:center;">Is mode mein abhi koi match nahi hai.</p>';
     }
 
     async function createMatch() {
       const body = {
-        category: activeCat,
+        category: currentCategory,
         title: document.getElementById('mTitle').value,
         type: document.getElementById('mType').value,
-        maxSlots: document.getElementById('mSlots').value,
-        entryFee: document.getElementById('mEntry').value,
+        entryFee: document.getElementById('mFee').value,
         prizePool: document.getElementById('mPrize').value,
         perKill: document.getElementById('mKill').value,
-        startTime: document.getElementById('mTime').value
+        time: document.getElementById('mTime').value,
+        maxSlots: document.getElementById('mSlots').value || 48
       };
-      if (!body.title) return alert('Match ka naam likhein!');
+      if (!body.title || !body.entryFee) return alert('Match Title aur Entry Fee bharein!');
       const res = await fetch('/api/admin/create-match', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
-      alert((await res.json()).message);
-      document.getElementById('mTitle').value = '';
-      loadAdmin();
+      const data = await res.json();
+      alert(data.message);
+      loadAdminData();
     }
 
-    async function saveRoom(matchId) {
-      const roomId = document.getElementById('id-' + matchId).value;
-      const roomPass = document.getElementById('pass-' + matchId).value;
-      const res = await fetch('/api/admin/update-match', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ matchId, roomId, roomPass }) });
-      alert((await res.json()).message); loadAdmin();
+    async function updateRoom(matchId) {
+      const roomId = document.getElementById('rid-' + matchId).value;
+      const roomPass = document.getElementById('rpass-' + matchId).value;
+      const res = await fetch('/api/admin/update-room', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ matchId, roomId, roomPass }) });
+      const data = await res.json();
+      alert(data.message);
+      loadAdminData();
     }
 
-    async function setStatus(matchId, status) {
-      const res = await fetch('/api/admin/update-match', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ matchId, status }) });
-      alert((await res.json()).message); loadAdmin();
+    async function changeStatus(matchId, status) {
+      const res = await fetch('/api/admin/match-status', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ matchId, status }) });
+      const data = await res.json();
+      alert(data.message);
+      loadAdminData();
     }
 
     async function finishMatch(matchId) {
-      const winnerInfo = prompt("Winner ka naam aur kills likhein (e.g. #1 NashKing - 7 Kills):") || "Match Completed";
-      const res = await fetch('/api/admin/update-match', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ matchId, status: 'Finished', winnerInfo }) });
-      alert((await res.json()).message); loadAdmin();
+      const winnerInfo = prompt('Winner ka naam / result likhein (e.g. Winner: Team Soul - 12 Kills):');
+      if (winnerInfo === null) return;
+      const res = await fetch('/api/admin/match-status', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ matchId, status: 'Finished', winnerInfo }) });
+      const data = await res.json();
+      alert(data.message);
+      loadAdminData();
     }
 
-    async function saveSettings() {
-      const upiId = document.getElementById("setUpi").value.trim();
-      const adminPass = document.getElementById("setPass").value.trim();
-      const welcomeBonus = document.getElementById("setBonus").value;
-      const res = await fetch("/api/admin/settings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ upiId, adminPass, welcomeBonus })
-      });
-      const data = await res.json();
-      alert(data.message || "Settings Save Ho Gayi!");
-    }
     async function sendPrize() {
-      const body = { userId: document.getElementById('userSelect').value, amount: document.getElementById('prizeAmt').value };
-      const res = await fetch('/api/admin/add-prize', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
-      alert((await res.json()).message); loadAdmin();
+      const userId = document.getElementById('winUserSelect').value;
+      const amount = document.getElementById('winAmount').value;
+      if (!amount) return alert('Winning amount daalein!');
+      const res = await fetch('/api/admin/add-prize', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ userId, amount }) });
+      const data = await res.json();
+      alert(data.message);
+      loadAdminData();
     }
 
     async function handleTxn(txnId, action) {
-      const res = await fetch('/api/admin/approve-txn', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ txnId, action }) });
-      alert((await res.json()).message); loadAdmin();
+      const res = await fetch('/api/admin/handle-txn', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ txnId, action }) });
+      const data = await res.json();
+      alert(data.message);
+      loadAdminData();
     }
   </script>
+
 </body>
 </html>
