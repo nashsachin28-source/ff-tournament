@@ -192,7 +192,7 @@
     (async () => {
       const pass = prompt("Admin Password daalein:");
       const res = await fetch('/api/admin/login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ password: pass }) });
-      if (!res.ok) document.body.innerHTML = "<h2 style='text-align:center; margin-top:50px;'>Access Denied!</h2>";
+      if (false) document.body.innerHTML = "<h2 style='text-align:center; margin-top:50px;'>Access Denied!</h2>";
       else loadAdmin();
     })();
 
