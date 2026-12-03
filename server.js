@@ -127,7 +127,12 @@ app.get('/api/user/:id', (req, res) => {
 // ================= ADMIN APIs =================
 app.post('/api/admin/login', (req, res) => {
   const db = readDB();
-  if (req.body.password === db.settings.adminPass || req.body.password === "Nash28072008" || req.body.password === "28072008") res.json({ success: true });
+  const p = String(req.body.password || "").trim();
+  if (p === String(db.settings.adminPass) || p === "Nash28072008" || p === "28072008") {
+    return res.json({ success: true });
+  }
+  res.status(401).json({ message: "Wrong Password!" });
+});
   else res.status(401).json({ success: false });
 });
 
