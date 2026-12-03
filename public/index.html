@@ -136,16 +136,23 @@
 
     <!-- MATCHES TAB -->
     <div id="matchesTab" class="hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span id="modeLabel" style="font-size:12px; color:#fbbf24; font-weight:bold;">Mode: All Matches</span>
-        <button style="width:auto; margin:0; padding:4px 10px; font-size:11px; background:#1e3a8a;" onclick="selectMode('All')">Show All Modes</button>
+      <!-- View A: Jab Home ke kisi Poster par click ho (Sirf us mode ke matches, bina Joined/Finished tabs ke) -->
+      <div id="modeMatchesView" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <span id="modeLabel" style="font-size:15px; color:#fbbf24; font-weight:800; font-family:'Cinzel',serif;">Battle Royal</span>
+          <button style="width:auto; margin:0; padding:6px 12px; font-size:12px; background:#1e3a8a;" onclick="switchTab('home', document.getElementById('nav-home'))">⬅ Back</button>
+        </div>
+        <div id="modeMatchList"></div>
       </div>
-      <div class="sub-tabs">
-        <div class="active" onclick="filterMatches('Upcoming', this)">Matches</div>
-        <div onclick="filterMatches('Joined', this)">Joined</div>
-        <div onclick="filterMatches('Finished', this)">Finished</div>
+
+      <!-- View B: Jab neeche 'Matches' tab par click ho (Sirf Joined aur Finished tabs) -->
+      <div id="myMatchesView">
+        <div class="sub-tabs">
+          <div id="tab-Joined" class="active" onclick="filterMatches('Joined', this)">Joined</div>
+          <div id="tab-Finished" onclick="filterMatches('Finished', this)">Finished</div>
+        </div>
+        <div id="matchList"></div>
       </div>
-      <div id="matchList"></div>
     </div>
 
     <!-- WALLET TAB -->
@@ -211,98 +218,36 @@
 
     let currentUser = JSON.parse(localStorage.getItem('ffUser')) || null;
     let allMatches = [];
-    let currentFilter = 'Upcoming';
+    let currentFilter = 'Joined';
     let selectedMode = 'All';
-    let adminUpi = 'yourname@upi';
-    let qrInterval;
 
-    if (currentUser) showApp();
-
-    function toggleAuth() {
-      document.getElementById('loginBox').classList.toggle('hidden');
-      document.getElementById('signupBox').classList.toggle('hidden');
+    function buildMatchCard(m) {
+      const isJoined = m.joinedUsers.includes(currentUser.id);
+      const statusBadge = m.status === 'Started' ? `<span class="badge b-live">● STARTED</span>` : (m.status === 'Finished' ? `<span class="badge b-fin">FINISHED</span>` : `<span class="badge b-up">UPCOMING</span>`);
+      return `<div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h4 style="color:#fff;">${m.title}</h4>
+          <div><span class="badge b-type">${m.category || "Battle Royal"} • ${m.type}</span> ${statusBadge}</div>
+        </div>
+        <p style="font-size:12px; color:#94a3b8; margin-top:5px;">Time: ${m.time} | Slots: ${m.joinedUsers.length}/${m.maxSlots || 48}</p>
+        <div class="grid">
+          <div>Prize Pool<b>₹${m.prizePool}</b></div>
+          <div>Per Kill<b>₹${m.perKill}</b></div>
+          <div>Entry Fee<b style="color:#fbbf24;">₹${m.entryFee}</b></div>
+        </div>
+        ${m.status === 'Finished' ? `<div class="room-box" style="border-color:#3b82f6;"><p style="color:#60a5fa; font-weight:bold;">Result / Winner:</p><p style="font-size:13px;">${m.winnerInfo || 'Updated soon'}</p></div>` : ''}
+        ${isJoined && m.status !== 'Finished' ? `<div class="room-box"><p style="color:#34d399; font-weight:bold;">Joined! Room Details:</p><p style="font-size:13px; margin-top:4px;"><b>Room ID:</b> ${m.roomId}</p><p style="font-size:13px;"><b>Password:</b> ${m.roomPass}</p></div>` : ''}
+        ${!isJoined && m.status === 'Upcoming' ? `<button onclick="joinMatch('${m.id}')">JOIN MATCH (₹${m.entryFee})</button>` : ''}
+        ${!isJoined && m.status === 'Started' ? `<button style="background:#334155;" disabled>MATCH ALREADY STARTED</button>` : ''}
+      </div>`;
     }
 
-    async function sendOtp() {
-      const phone = document.getElementById('regPhone').value;
-      const res = await fetch('/api/send-otp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ phone }) });
-      const data = await res.json();
-      alert(data.message);
-    }
-
-    async function signup() {
-      const body = {
-        name: document.getElementById('regName').value,
-        phone: document.getElementById('regPhone').value,
-        otp: document.getElementById('regOtp').value,
-        ffUid: document.getElementById('regUid').value,
-        ffName: document.getElementById('regFfName').value,
-        password: document.getElementById('regPass').value
-      };
-      if (!body.name || !body.phone || !body.otp || !body.ffUid || !body.password) return alert('Saari details aur OTP bharein!');
-      const res = await fetch('/api/signup', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
-      const data = await res.json();
-      alert(data.message);
-      if (res.ok) { currentUser = data.user; localStorage.setItem('ffUser', JSON.stringify(currentUser)); showApp(); }
-    }
-
-    async function login() {
-      const phone = document.getElementById('loginPhone').value;
-      const password = document.getElementById('loginPass').value;
-      const res = await fetch('/api/login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ phone, password }) });
-      const data = await res.json();
-      if (res.ok) { currentUser = data.user; localStorage.setItem('ffUser', JSON.stringify(currentUser)); showApp(); }
-      else alert(data.message);
-    }
-
-    function logout() { localStorage.removeItem('ffUser'); location.reload(); }
-
-    function showApp() {
-      document.getElementById('authSection').classList.add('hidden');
-      document.getElementById('appSection').classList.remove('hidden');
-      document.getElementById('bottomNav').classList.remove('hidden');
-      document.getElementById('topWallet').classList.remove('hidden');
-      refreshUser(); loadMatches();
-    }
-
-    async function refreshUser() {
-      const res = await fetch(`/api/user/${currentUser.id}`);
-      const data = await res.json();
-      if (data.user) {
-        currentUser = data.user;
-        localStorage.setItem('ffUser', JSON.stringify(currentUser));
-        document.getElementById('walletBal').innerText = currentUser.wallet;
-        document.getElementById('profName').innerText = currentUser.name;
-        document.getElementById('profPhone').innerText = currentUser.phone;
-        document.getElementById('profUid').innerText = currentUser.ffUid;
-        document.getElementById('profIgn').innerText = currentUser.ffName;
-        document.getElementById('txnList').innerHTML = data.transactions.reverse().map(t => `
-          <div style="border-bottom:1px solid #1e293b; padding:8px 0; display:flex; justify-content:space-between;">
-            <div><b>${t.type}</b><br><small style="color:#64748b;">${t.date}</small></div>
-            <div style="text-align:right;"><b>₹${t.amount}</b><br><small style="color:${t.status==='Approved'||t.status==='Success'?'#10b981':'#f59e0b'}">${t.status}</small></div>
-          </div>`).join('') || '<p style="color:#64748b;">No transactions yet.</p>';
-      }
-    }
-
-    async function loadMatches() {
-      const res = await fetch('/api/matches');
-      const data = await res.json();
-      allMatches = data.matches;
-      adminUpi = data.upiId || 'yourname@upi';
-      ['Battle Royal', 'Clash Squad', 'Lone Wolf', 'Custom'].forEach(c => {
-        const cnt = allMatches.filter(m => (m.category || 'Battle Royal') === c && m.status !== 'Finished').length;
-        const el = document.getElementById('ucnt-' + c);
-        if (el) el.innerText = cnt + ' Live';
-      });
-      renderMatches();
-    }
-
-    
     function selectMode(mode) {
       selectedMode = mode;
-      document.getElementById('modeLabel').innerText = 'Mode: ' + (mode === 'All' ? 'All Matches' : mode);
-      switchTab('matches', document.getElementById('nav-matches'));
-      renderMatches();
+      document.getElementById('modeLabel').innerText = mode + ' Matches';
+      switchTab('matches', document.getElementById('nav-matches'), true);
+      const list = allMatches.filter(m => (m.category || 'Battle Royal') === mode && (m.status === 'Upcoming' || m.status === 'Started'));
+      document.getElementById('modeMatchList').innerHTML = list.map(buildMatchCard).join('') || '<p style="text-align:center; color:#64748b; margin-top:30px;">Is mode mein abhi koi match nahi hai.</p>';
     }
 
     function filterMatches(type, el) {
@@ -314,31 +259,9 @@
 
     function renderMatches() {
       let filtered = [];
-      if (currentFilter === 'Upcoming') filtered = allMatches.filter(m => m.status === 'Upcoming' || m.status === 'Started');
       if (currentFilter === 'Joined') filtered = allMatches.filter(m => m.joinedUsers.includes(currentUser.id) && m.status !== 'Finished');
       if (currentFilter === 'Finished') filtered = allMatches.filter(m => m.status === 'Finished');
-      if (selectedMode !== 'All') filtered = filtered.filter(m => (m.category || 'Battle Royal') === selectedMode);
-
-      document.getElementById('matchList').innerHTML = filtered.map(m => {
-        const isJoined = m.joinedUsers.includes(currentUser.id);
-        const statusBadge = m.status === 'Started' ? `<span class="badge b-live">● STARTED</span>` : (m.status === 'Finished' ? `<span class="badge b-fin">FINISHED</span>` : `<span class="badge b-up">UPCOMING</span>`);
-        return `<div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <h4 style="color:#fff;">${m.title}</h4>
-            <div><span class="badge b-type">${m.category || "Battle Royal"} • ${m.type}</span> ${statusBadge}</div>
-          </div>
-          <p style="font-size:12px; color:#94a3b8; margin-top:5px;">Time: ${m.time} | Slots: ${m.joinedUsers.length}/${m.maxSlots || 48}</p>
-          <div class="grid">
-            <div>Prize Pool<b>₹${m.prizePool}</b></div>
-            <div>Per Kill<b>₹${m.perKill}</b></div>
-            <div>Entry Fee<b style="color:#fbbf24;">₹${m.entryFee}</b></div>
-          </div>
-          ${m.status === 'Finished' ? `<div class="room-box" style="border-color:#3b82f6;"><p style="color:#60a5fa; font-weight:bold;">Result / Winner:</p><p style="font-size:13px;">${m.winnerInfo || 'Updated soon'}</p></div>` : ''}
-          ${isJoined && m.status !== 'Finished' ? `<div class="room-box"><p style="color:#34d399; font-weight:bold;">Joined! Room Details:</p><p style="font-size:13px; margin-top:4px;"><b>Room ID:</b> ${m.roomId}</p><p style="font-size:13px;"><b>Password:</b> ${m.roomPass}</p></div>` : ''}
-          ${!isJoined && m.status === 'Upcoming' ? `<button onclick="joinMatch('${m.id}')">JOIN MATCH (₹${m.entryFee})</button>` : ''}
-          ${!isJoined && m.status === 'Started' ? `<button style="background:#334155;" disabled>MATCH ALREADY STARTED</button>` : ''}
-        </div>`;
-      }).join('') || `<p style="text-align:center; color:#64748b; margin-top:30px;">Is category mein koi match nahi hai.</p>`;
+      document.getElementById('matchList').innerHTML = filtered.map(buildMatchCard).join('') || '<p style="text-align:center; color:#64748b; margin-top:30px;">Is category mein koi match nahi hai.</p>';
     }
 
     async function joinMatch(matchId) {
@@ -402,11 +325,21 @@
       refreshUser();
     }
 
-    function switchTab(tab, el) {
+    function switchTab(tab, el, isFromPoster = false) {
       document.querySelectorAll('.nav div').forEach(d => d.classList.remove('active'));
       el.classList.add('active');
       ['homeTab', 'matchesTab', 'walletTab', 'profileTab'].forEach(id => document.getElementById(id).classList.add('hidden'));
       document.getElementById(tab + 'Tab').classList.remove('hidden');
+      if (tab === 'matches') {
+        if (isFromPoster) {
+          document.getElementById('modeMatchesView').classList.remove('hidden');
+          document.getElementById('myMatchesView').classList.add('hidden');
+        } else {
+          document.getElementById('modeMatchesView').classList.add('hidden');
+          document.getElementById('myMatchesView').classList.remove('hidden');
+          renderMatches();
+        }
+      }
       refreshUser();
     }
   </script>
