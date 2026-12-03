@@ -20,16 +20,13 @@ app.use(bodyParser.json());
 app.use(express.static('public', { maxAge: '365d' }));
 
 function readDB() {
-  if (!fs.existsSync(DB_FILE)) {
-    fs.writeFileSync(DB_FILE, JSON.stringify({ users: [], matches: [], transactions: [], settings: { upiId: "9890817966@fam", adminPass: "28072008", welcomeBonus: 0 } }, null, 2));
-  }
-  const data = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-  if (!data.settings) data.settings = { upiId: "9890817966@fam", adminPass: "28072008", welcomeBonus: 0 };
-  return data;
+  if (cachedDB) return cachedDB;
+  return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
 }
-
 function writeDB(data) {
+  cachedDB = data;
   fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
+  AppState.findByIdAndUpdate('main', { data }, { upsert: true }).catch(e => console.error(e));
 }
 
 const otpStore = {};
