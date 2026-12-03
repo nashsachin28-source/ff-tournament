@@ -54,6 +54,17 @@
     .nav { position: fixed; bottom: 0; width: 100%; background: #0d1b3e; display: flex; border-top: 1px solid #1e293b; z-index: 100; }
     .nav div { flex: 1; text-align: center; padding: 14px; cursor: pointer; font-size: 13px; font-weight: 600; color: #94a3b8; }
     .nav div.active { color: #fbbf24; border-top: 2px solid #fbbf24; background: #1e293b44; }
+  
+    .sub-tabs div.active { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #000 !important; font-weight: 800; }
+    .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
+    .cat-box { position: relative; height: 165px; border-radius: 16px; border: 2px solid #38bdf8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.45); overflow: hidden; cursor: pointer; transition: transform 0.2s; background-image: url('/modes.png'); background-size: 215% 215%; background-repeat: no-repeat; }
+    .cat-box:active { transform: scale(0.96); }
+    .box-br { background-position: 2% 2%; }
+    .box-cs { background-position: 98% 2%; }
+    .box-lw { background-position: 2% 98%; }
+    .box-cu { background-position: 98% 98%; border-color: #fbbf24; box-shadow: 0 0 18px rgba(251, 191, 36, 0.45); }
+    .cat-count { position: absolute; top: 8px; right: 8px; background: rgba(7, 17, 38, 0.88); border: 1px solid #fbbf24; color: #fbbf24; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: bold; }
+
   </style>
 </head>
 <body>
@@ -101,8 +112,32 @@
 
   <!-- MAIN APP -->
   <div id="appSection" class="container hidden">
+    
+    <!-- HOME TAB -->
+    <div id="homeTab">
+      <p style="font-size:12px; color:#fbbf24; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom:4px;">🎮 Select Tournament Mode</p>
+      <div class="cat-grid">
+        <div class="cat-box box-br" onclick="selectMode('Battle Royal')">
+          <div class="cat-count" id="ucnt-Battle Royal">0 Live</div>
+        </div>
+        <div class="cat-box box-cs" onclick="selectMode('Clash Squad')">
+          <div class="cat-count" id="ucnt-Clash Squad">0 Live</div>
+        </div>
+        <div class="cat-box box-lw" onclick="selectMode('Lone Wolf')">
+          <div class="cat-count" id="ucnt-Lone Wolf">0 Live</div>
+        </div>
+        <div class="cat-box box-cu" onclick="selectMode('Custom')">
+          <div class="cat-count" id="ucnt-Custom">0 Live</div>
+        </div>
+      </div>
+    </div>
+
     <!-- MATCHES TAB -->
-    <div id="matchesTab">
+    <div id="matchesTab" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span id="modeLabel" style="font-size:12px; color:#fbbf24; font-weight:bold;">Mode: All Matches</span>
+        <button style="width:auto; margin:0; padding:4px 10px; font-size:11px; background:#1e3a8a;" onclick="selectMode('All')">Show All Modes</button>
+      </div>
       <div class="sub-tabs">
         <div class="active" onclick="filterMatches('Upcoming', this)">Matches</div>
         <div onclick="filterMatches('Joined', this)">Joined</div>
@@ -160,9 +195,10 @@
 
   <!-- BOTTOM NAV -->
   <div id="bottomNav" class="nav hidden">
-    <div class="active" onclick="switchTab('matches', this)">Matches</div>
-    <div onclick="switchTab('wallet', this)">Wallet</div>
-    <div onclick="switchTab('profile', this)">Profile</div>
+    <div id="nav-home" class="active" onclick="switchTab('home', this)">Home</div>
+    <div id="nav-matches" onclick="switchTab('matches', this)">Matches</div>
+    <div id="nav-wallet" onclick="switchTab('wallet', this)">Wallet</div>
+    <div id="nav-profile" onclick="switchTab('profile', this)">Profile</div>
   </div>
   <script>
     setTimeout(() => {
@@ -174,6 +210,7 @@
     let currentUser = JSON.parse(localStorage.getItem('ffUser')) || null;
     let allMatches = [];
     let currentFilter = 'Upcoming';
+    let selectedMode = 'All';
     let adminUpi = 'yourname@upi';
     let qrInterval;
 
@@ -250,6 +287,19 @@
       const data = await res.json();
       allMatches = data.matches;
       adminUpi = data.upiId || 'yourname@upi';
+      ['Battle Royal', 'Clash Squad', 'Lone Wolf', 'Custom'].forEach(c => {
+        const cnt = allMatches.filter(m => (m.category || 'Battle Royal') === c && m.status !== 'Finished').length;
+        const el = document.getElementById('ucnt-' + c);
+        if (el) el.innerText = cnt + ' Live';
+      });
+      renderMatches();
+    }
+
+    
+    function selectMode(mode) {
+      selectedMode = mode;
+      document.getElementById('modeLabel').innerText = 'Mode: ' + (mode === 'All' ? 'All Matches' : mode);
+      switchTab('matches', document.getElementById('nav-matches'));
       renderMatches();
     }
 
@@ -265,6 +315,7 @@
       if (currentFilter === 'Upcoming') filtered = allMatches.filter(m => m.status === 'Upcoming' || m.status === 'Started');
       if (currentFilter === 'Joined') filtered = allMatches.filter(m => m.joinedUsers.includes(currentUser.id) && m.status !== 'Finished');
       if (currentFilter === 'Finished') filtered = allMatches.filter(m => m.status === 'Finished');
+      if (selectedMode !== 'All') filtered = filtered.filter(m => (m.category || 'Battle Royal') === selectedMode);
 
       document.getElementById('matchList').innerHTML = filtered.map(m => {
         const isJoined = m.joinedUsers.includes(currentUser.id);
@@ -352,7 +403,7 @@
     function switchTab(tab, el) {
       document.querySelectorAll('.nav div').forEach(d => d.classList.remove('active'));
       el.classList.add('active');
-      ['matchesTab', 'walletTab', 'profileTab'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['homeTab', 'matchesTab', 'walletTab', 'profileTab'].forEach(id => document.getElementById(id).classList.add('hidden'));
       document.getElementById(tab + 'Tab').classList.remove('hidden');
       refreshUser();
     }
