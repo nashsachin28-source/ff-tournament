@@ -14,11 +14,13 @@
     
     /* 4 SQUARE BOXES (:: GRID) */
     .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
-    .cat-box { background: linear-gradient(145deg, #0f214d, #162e6b); border: 1px solid #f59e0b55; border-radius: 16px; padding: 22px 12px; text-align: center; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.4); transition: transform 0.2s; }
+    .cat-box { position: relative; height: 165px; border-radius: 16px; border: 2px solid #38bdf8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.45); overflow: hidden; cursor: pointer; transition: transform 0.2s; background-image: url('/modes.png'); background-size: 215% 215%; background-repeat: no-repeat; }
     .cat-box:active { transform: scale(0.96); }
-    .cat-icon { font-size: 28px; margin-bottom: 6px; }
-    .cat-title { font-family: 'Cinzel', serif; font-weight: 700; font-size: 15px; color: #fbbf24; letter-spacing: 0.5px; }
-    .cat-count { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+    .box-br { background-position: 2% 2%; }
+    .box-cs { background-position: 98% 2%; }
+    .box-lw { background-position: 2% 98%; }
+    .box-cu { background-position: 98% 98%; border-color: #fbbf24; box-shadow: 0 0 18px rgba(251, 191, 36, 0.45); }
+    .cat-count { position: absolute; top: 8px; right: 8px; background: rgba(7, 17, 38, 0.85); border: 1px solid #fbbf24; color: #fbbf24; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: bold; }
 
     .card { background: linear-gradient(145deg, #0f214d, #0b1838); border-radius: 14px; padding: 16px; margin-bottom: 15px; border: 1px solid #1e3a8a; }
     h3 { color: #fbbf24; font-size: 16px; margin-bottom: 8px; }
@@ -69,11 +71,19 @@
   <div id="homeView">
     <p style="font-size:12px; color:#94a3b8; margin-bottom:10px; text-transform:uppercase; letter-spacing:1px;">Select Tournament Mode:</p>
     <div class="cat-grid">
-      <div class="cat-box" onclick="openCategory('Battle Royal')">
-        <div class="cat-icon">🪂</div>
-        <div class="cat-title">Battle Royal</div>
+      <div class="cat-box box-br" onclick="openCategory('Battle Royal')">
         <div class="cat-count" id="cnt-Battle Royal">0 Matches</div>
       </div>
+      <div class="cat-box box-cs" onclick="openCategory('Clash Squad')">
+        <div class="cat-count" id="cnt-Clash Squad">0 Matches</div>
+      </div>
+      <div class="cat-box box-lw" onclick="openCategory('Lone Wolf')">
+        <div class="cat-count" id="cnt-Lone Wolf">0 Matches</div>
+      </div>
+      <div class="cat-box box-cu" onclick="openCategory('Custom')">
+        <div class="cat-count" id="cnt-Custom">0 Matches</div>
+      </div>
+    </div>
       <div class="cat-box" onclick="openCategory('Clash Squad')">
         <div class="cat-icon">⚔️</div>
         <div class="cat-title">Clash Squad</div>
