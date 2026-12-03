@@ -214,18 +214,76 @@
 
     <!-- PROFILE TAB -->
     <div id="profileTab" class="hidden">
-      <div class="card">
-        <h3 style="color:#fbbf24;">Player Profile</h3>
-        <p style="margin-top:12px;"><b>Name:</b> <span id="profName"></span></p>
-        <p style="margin-top:6px;"><b>Mobile:</b> <span id="profPhone"></span></p>
-        <p style="margin-top:6px;"><b>FF UID:</b> <span id="profUid"></span></p>
-        <p style="margin-top:6px;"><b>In-Game Name:</b> <span id="profIgn"></span></p>
-        <button style="background:#ef4444; margin-top:20px;" onclick="logout()">LOGOUT</button>
+      <div class="prof-card">
+        <div class="prof-top">
+          <div class="avatar-wrap" onclick="document.getElementById('avatarPicker').classList.toggle('hidden')">
+            <img id="currentAvatar" class="prof-avatar" src="https://dicebear.com" alt="Avatar">
+            <span class="av-edit">✎</span>
+          </div>
+          <div>
+            <h3 id="profHeaderName" style="color:#fff; font-size:18px; margin:0;">Player</h3>
+            <p style="color:#94a3b8; font-size:12px;">@<span id="profHeaderIgn">gamer</span></p>
+            <span style="display:inline-block; margin-top:4px; font-size:11px; color:#34d399; font-weight:600;">🟢 Verified Player</span>
+          </div>
+        </div>
+
+        <div id="avatarPicker" class="av-picker hidden">
+          <img src="https://dicebear.com" onclick="selectAvatar(this.src)">
+          <img src="https://dicebear.com" onclick="selectAvatar(this.src)">
+          <img src="https://dicebear.com" onclick="selectAvatar(this.src)">
+          <img src="https://dicebear.com" onclick="selectAvatar(this.src)">
+          <img src="https://dicebear.com" onclick="selectAvatar(this.src)">
+          <img src="https://dicebear.com" onclick="selectAvatar(this.src)">
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item"><small>👤 Name</small><b id="profName"></b></div>
+          <div class="info-item"><small>📱 Mobile</small><b id="profPhone"></b></div>
+          <div class="info-item"><small>🎮 FF UID</small><b id="profUid" style="color:#fbbf24;"></b></div>
+          <div class="info-item"><small>🔥 In-Game Name</small><b id="profIgn"></b></div>
+        </div>
+
+        <div class="stats-box">
+          <div class="stats-row">
+            <div><small>MATCHES</small><b id="statMatches">0</b></div>
+            <div><small>WINS</small><b id="statWins" style="color:#fbbf24;">0</b></div>
+            <div><small>KILLS</small><b id="statKills">0</b></div>
+          </div>
+          <div class="win-rate-pill">WIN RATE <span id="statWinRate">0%</span></div>
+        </div>
+
+        <div class="earn-box">
+          <div>
+            <small style="color:#fbbf24; font-size:11px; display:block;">💰 Tournament Earnings</small>
+            <b style="color:#fff; font-size:18px;">₹<span id="statEarnings">0</span></b>
+          </div>
+          <div style="text-align:right;">
+            <small style="color:#94a3b8; font-size:11px; display:block;">Tournaments Played</small>
+            <b style="color:#fbbf24; font-size:16px;" id="statPlayed">0</b>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <small style="color:#fbbf24; font-weight:700; font-size:12px;">🏅 Achievements</small>
+          <div class="badge-row">
+            <span class="ach-badge">🏆 Tournament Winner</span>
+            <span class="ach-badge">🔥 Top Fragger</span>
+            <span class="ach-badge">🎯 Headshot King</span>
+            <span class="ach-badge">⭐ Veteran Player</span>
+          </div>
+        </div>
+
+        <div class="acc-list">
+          <div class="acc-item" onclick="alert('Account Settings: Apna Avatar badalne ke liye upar profile photo par tap karein!')"><span>⚙️ Account Settings</span><span style="color:#64748b;">›</span></div>
+          <div class="acc-item" onclick="alert('Notifications: Room ID & Password match start hone se 10 min pehle Matches > Joined tab mein dikhega!')"><span>🔔 Notifications</span><span style="color:#64748b;">›</span></div>
+          <div class="acc-item" style="border-bottom:none;" onclick="alert('Help & Support: Kisi bhi payment ya match help ke liye Admin se sampark karein!')"><span>❓ Help & Support</span><span style="color:#64748b;">›</span></div>
+        </div>
+
+        <button style="background:linear-gradient(135deg, #ef4444, #dc2626); margin-top:12px; border-radius:12px;" onclick="logout()">LOGOUT</button>
       </div>
     </div>
   </div>
 
-  <!-- BOTTOM NAV -->
   <div id="bottomNav" class="nav hidden">
     <div id="nav-home" class="active" onclick="switchTab('home', this)">Home</div>
     <div id="nav-matches" onclick="switchTab('matches', this)">Matches</div>
