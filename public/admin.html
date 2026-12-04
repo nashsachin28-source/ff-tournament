@@ -109,7 +109,7 @@
     let allTxns = [];
     let currentCategory = '';
 
-    async function checkAdmin() {
+    async async function checkAdmin() {
       const pass = (prompt("Admin Password daalein:") || "").trim();
       if (!pass) { document.body.innerHTML = "<h2 style=\"text-align:center;margin-top:50px;\">Access Denied!</h2>"; return; }
       const res = await fetch("/api/admin/login", {

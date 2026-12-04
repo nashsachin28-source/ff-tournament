@@ -1,428 +1,255 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-  <link rel="preload" as="image" href="/modes.png">
-  <link rel="preload" as="image" href="/logo.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nash Scrims - Pro Esports</title>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <title>Nash Scrims - Free Fire Tournaments</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
-    body { background: #071126; color: #fff; padding-bottom: 75px; overflow-x: hidden; }
-    
-    /* SPLASH SCREEN */
-    #splash { position: fixed; inset: 0; background: radial-gradient(circle at center, #1e3a8a 0%, #071126 100%); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.6s ease; }
-    .splash-logo { width: 130px; height: 130px; border-radius: 28px; border: 3px solid #f59e0b; box-shadow: 0 0 35px rgba(245, 158, 11, 0.6); animation: pulse 1.8s infinite; object-fit: cover; }
-    .welcome-txt { font-family: 'Cinzel', serif; font-size: 32px; font-weight: 900; margin-top: 22px; letter-spacing: 4px; background: linear-gradient(90deg, #fbbf24, #f97316, #fde047); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 20px rgba(251, 191, 36, 0.3); }
-    .sub-txt { color: #94a3b8; font-size: 13px; letter-spacing: 3px; margin-top: 6px; text-transform: uppercase; }
-    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-
-    .header { background: linear-gradient(135deg, #0d1b3e, #1f2937); padding: 15px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f59e0b44; position: sticky; top: 0; z-index: 100; }
-    .brand { display: flex; align-items: center; gap: 10px; font-family: 'Cinzel', serif; font-weight: 900; font-size: 19px; color: #fbbf24; }
-    .brand img { width: 36px; height: 36px; border-radius: 8px; border: 1px solid #f59e0b; }
-    .wallet-pill { background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #34d399; padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 14px; }
-
-    .container { padding: 15px; max-width: 500px; margin: auto; }
-    .card { background: linear-gradient(145deg, #0f214d, #0f131c); border-radius: 14px; padding: 16px; margin-bottom: 15px; border: 1px solid #1e293b; box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
-    input, button { width: 100%; padding: 12px; margin-top: 10px; border-radius: 8px; border: none; font-size: 14px; }
-    input { background: #1e2433; color: #fff; border: 1px solid #334155; outline: none; }
-    input:focus { border-color: #f59e0b; }
-    button { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; font-weight: 700; cursor: pointer; letter-spacing: 0.5px; }
-    .btn-green { background: linear-gradient(135deg, #10b981, #059669); }
-    .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body {
+      background-color: #09090b;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.16) 0%, transparent 50%),
+        radial-gradient(circle at 15% 85%, rgba(239, 68, 68, 0.10) 0%, transparent 45%),
+        radial-gradient(circle at 85% 60%, rgba(56, 189, 248, 0.08) 0%, transparent 45%);
+      background-attachment: fixed;
+      color: #f8fafc;
+      padding-bottom: 80px;
+    }
+    .header { background: rgba(18, 18, 22, 0.96); padding: 12px 15px; border-bottom: 1px solid rgba(251, 191, 36, 0.25); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .container { max-width: 480px; margin: auto; padding: 14px; }
+    .card { background: linear-gradient(145deg, #16161c, #101014); border-radius: 16px; padding: 15px; margin-bottom: 14px; border: 1px solid rgba(251, 191, 36, 0.22); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65); }
+    input, select { width: 100%; padding: 12px; margin: 6px 0; border-radius: 10px; border: 1px solid rgba(251, 191, 36, 0.3); background: #0c0c0f; color: #fff; font-size: 14px; }
+    button { width: 100%; padding: 12px; margin-top: 8px; border: none; border-radius: 10px; background: linear-gradient(135deg, #fbbf24, #d97706); color: #09090b; font-weight: 800; font-size: 14px; cursor: pointer; }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669) !important; color: #fff !important; }
+    .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626) !important; color: #fff !important; }
+    .btn-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important; color: #fff !important; }
     .hidden { display: none !important; }
-
-    /* TABS */
-    .sub-tabs { display: flex; background: #0f214d; padding: 5px; border-radius: 10px; margin-bottom: 15px; border: 1px solid #1e293b; }
-    .sub-tabs div { flex: 1; text-align: center; padding: 9px 5px; font-size: 13px; font-weight: 600; border-radius: 7px; cursor: pointer; color: #94a3b8; }
-    .sub-tabs div.active { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
-
-    .badge { padding: 3px 9px; border-radius: 5px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
-    .b-type { background: #f59e0b22; color: #fbbf24; border: 1px solid #f59e0b55; }
-    .b-live { background: #ef4444; color: #fff; animation: blink 1.2s infinite; }
-    .b-up { background: #3b82f633; color: #60a5fa; }
-    .b-fin { background: #10b98133; color: #34d399; }
-    @keyframes blink { 50% { opacity: 0.5; } }
-
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #0b0e14; padding: 10px; border-radius: 8px; margin: 12px 0; text-align: center; font-size: 12px; color: #94a3b8; }
-    .grid b { display: block; font-size: 14px; color: #fff; margin-top: 2px; }
-    .room-box { background: rgba(16, 185, 129, 0.1); padding: 12px; border-radius: 8px; margin-top: 10px; border: 1px dashed #10b981; }
-    
-    /* QR BOX */
-    .qr-box { background: #fff; color: #000; padding: 15px; border-radius: 12px; text-align: center; margin-top: 12px; }
-    .timer { background: #ef4444; color: #fff; padding: 4px 12px; border-radius: 20px; font-weight: 700; display: inline-block; margin-bottom: 8px; font-size: 13px; }
-
-    .nav { position: fixed; bottom: 0; width: 100%; background: #0d1b3e; display: flex; border-top: 1px solid #1e293b; z-index: 100; }
-    .nav div { flex: 1; text-align: center; padding: 14px; cursor: pointer; font-size: 13px; font-weight: 600; color: #94a3b8; }
-    .nav div.active { color: #fbbf24; border-top: 2px solid #fbbf24; background: #1e293b44; }
-  
-    .sub-tabs div.active { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #000 !important; font-weight: 800; }
-    .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
-    .cat-box { position: relative; height: 165px; border-radius: 16px; border: 2px solid #38bdf8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.45); overflow: hidden; cursor: pointer; transition: transform 0.2s; background-image: url('/modes.png'); background-size: 215% 215%; background-repeat: no-repeat; }
-    .cat-box:active { transform: scale(0.96); }
-    .box-br { background-position: 2% 2%; }
-    .box-cs { background-position: 98% 2%; }
-    .box-lw { background-position: 2% 98%; }
-    .box-cu { background-position: 98% 98%; border-color: #fbbf24; box-shadow: 0 0 18px rgba(251, 191, 36, 0.45); }
-    .cat-count { position: absolute; top: 8px; right: 8px; background: rgba(7, 17, 38, 0.88); border: 1px solid #fbbf24; color: #fbbf24; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: bold; }
-
-  
-    .prof-card { background: linear-gradient(145deg, #0f214d, #0b1838); border-radius: 18px; padding: 18px; border: 1px solid #25489c; box-shadow: 0 8px 25px rgba(0,0,0,0.45); }
-    .prof-top { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
-    .avatar-wrap { position: relative; cursor: pointer; }
-    .prof-avatar { width: 68px; height: 68px; border-radius: 50%; border: 2px solid #38bdf8; box-shadow: 0 0 14px rgba(56, 189, 248, 0.45); background: #071126; object-fit: cover; }
-    .av-edit { position: absolute; bottom: 0; right: 0; background: #f59e0b; color: #000; font-size: 10px; font-weight: bold; padding: 2px 5px; border-radius: 10px; }
-    .av-picker { display: flex; gap: 8px; justify-content: space-between; background: #071126; padding: 10px; border-radius: 12px; border: 1px solid #25489c; margin-bottom: 14px; }
-    .av-picker img { width: 42px; height: 42px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; background: #0f214d; }
-    .av-picker img.selected { border-color: #fbbf24; box-shadow: 0 0 10px rgba(251, 191, 36, 0.5); }
-    .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; background: #071126; padding: 12px; border-radius: 12px; border: 1px solid #1e3a8a; }
-    .info-item small { display: block; color: #94a3b8; font-size: 11px; }
-    .info-item b { color: #fff; font-size: 13px; word-break: break-all; }
-    .stats-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid #1e3a8a; }
-    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; background: #071126; padding: 10px 6px; border-radius: 12px; border: 1px solid #25489c; box-shadow: 0 0 12px rgba(56, 189, 248, 0.15); }
-    .stats-row div small { display: block; font-size: 10px; color: #94a3b8; letter-spacing: 0.5px; }
-    .stats-row div b { font-size: 17px; color: #fff; }
-    .win-rate-pill { text-align: center; margin-top: 8px; font-size: 11px; font-weight: 700; color: #fbbf24; letter-spacing: 0.5px; }
-    .earn-box { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, rgba(245,158,11,0.14), rgba(234,88,12,0.08)); border: 1px solid #f59e0b55; border-radius: 12px; padding: 12px; margin-top: 12px; }
-    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .ach-badge { background: #071126; border: 1px solid #25489c; color: #e2e8f0; font-size: 11px; padding: 5px 9px; border-radius: 20px; }
-    .acc-list { margin-top: 14px; border-top: 1px solid #1e3a8a; padding-top: 8px; }
-    .acc-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px; border-bottom: 1px solid #1e3a8a66; font-size: 13px; color: #e2e8f0; cursor: pointer; }
-
-  
+    .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+    .cat-box { position: relative; border-radius: 16px; height: 155px; overflow: hidden; cursor: pointer; border: 2px solid #25489c; background-image: url('/modes.png'); background-size: 215% 215%; background-repeat: no-repeat; box-shadow: 0 6px 18px rgba(0,0,0,0.6); }
+    .box-br { background-position: 2% 2%; border-color: #38bdf8; }
+    .box-cs { background-position: 98% 2%; border-color: #f43f5e; }
+    .box-lw { background-position: 2% 98%; border-color: #60a5fa; }
+    .box-cu { background-position: 98% 98%; border-color: #fbbf24; }
+    .cat-count { position: absolute; top: 8px; right: 8px; background: rgba(7,17,38,0.88); color: #fbbf24; border: 1px solid #fbbf2488; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; }
     .mode-thumb { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid #38bdf8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.5); background-image: url('/modes.png'); background-size: 215% 215%; background-repeat: no-repeat; flex-shrink: 0; }
     .mt-br { background-position: 2% 2%; }
     .mt-cs { background-position: 98% 2%; }
     .mt-lw { background-position: 2% 98%; }
-    .mt-cu { background-position: 98% 98%; border-color: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, 0.5); }
-
-  
-    body {
-      background-color: #050c1d !important;
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.35) 0%, transparent 55%),
-        radial-gradient(circle at 85% 30%, rgba(245, 158, 11, 0.12) 0%, transparent 45%),
-        linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px) !important;
-      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px !important;
-      background-attachment: fixed !important;
-    }
-    .copy-row { display: flex; justify-content: space-between; align-items: center; background: rgba(5, 12, 29, 0.75); padding: 6px 10px; border-radius: 8px; margin-top: 6px; border: 1px solid #34d39944; }
+    .mt-cu { background-position: 98% 98%; border-color: #fbbf24; }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: bold; }
+    .b-type { background: #1e293b; color: #38bdf8; border: 1px solid #38bdf844; }
+    .b-up { background: #064e3b; color: #34d399; }
+    .b-live { background: #7f1d1d; color: #fca5a5; }
+    .b-fin { background: #334155; color: #cbd5e1; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; text-align: center; }
+    .grid div { background: #0c0c0f; padding: 8px 4px; border-radius: 8px; border: 1px solid rgba(251, 191, 36, 0.15); font-size: 12px; }
+    .room-box { background: rgba(16, 185, 129, 0.1); border: 1px dashed #34d399; padding: 10px; border-radius: 10px; margin-top: 10px; }
+    .copy-row { display: flex; justify-content: space-between; align-items: center; background: rgba(5, 12, 29, 0.85); padding: 6px 10px; border-radius: 8px; margin-top: 6px; border: 1px solid #34d39944; }
     .copy-btn { width: auto !important; margin: 0 !important; padding: 4px 10px !important; font-size: 11px !important; background: linear-gradient(135deg, #10b981, #059669) !important; color: #fff !important; border-radius: 6px !important; }
-
+    .av-picker { display: flex; gap: 8px; justify-content: center; margin: 12px 0; background: #0c0c0f; padding: 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); }
+    .av-opt { width: 42px; height: 42px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+    .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; background: #0c0c0f; padding: 12px; border-radius: 12px; margin: 10px 0; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #0c0c0f; padding: 10px; border-radius: 12px; text-align: center; }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(18, 18, 22, 0.98); border-top: 1px solid rgba(251, 191, 36, 0.25); display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
+    .nav div { color: #94a3b8; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; }
+    .nav div.active { color: #fbbf24; border-bottom: 2px solid #fbbf24; padding-bottom: 3px; }
   </style>
-
-  <style id="luxury-theme">
-    body {
-      background-color: #09090b !important;
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.16) 0%, transparent 50%),
-        radial-gradient(circle at 15% 85%, rgba(239, 68, 68, 0.10) 0%, transparent 45%),
-        radial-gradient(circle at 85% 60%, rgba(56, 189, 248, 0.08) 0%, transparent 45%) !important;
-      background-attachment: fixed !important;
-      color: #f8fafc !important;
-    }
-    .header, .nav {
-      background: rgba(18, 18, 22, 0.96) !important;
-      border-color: rgba(251, 191, 36, 0.25) !important;
-      backdrop-filter: blur(10px);
-    }
-    .card, .prof-card, .cat-box:not(.box-br):not(.box-cs):not(.box-lw):not(.box-cu) {
-      background: linear-gradient(145deg, #16161c, #101014) !important;
-      border: 1px solid rgba(251, 191, 36, 0.22) !important;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65) !important;
-    }
-    .info-grid, .stats-row, .av-picker, .rules-card, .player-row {
-      background: #0c0c0f !important;
-      border-color: rgba(255, 255, 255, 0.08) !important;
-    }
-    .grid div {
-      background: #0c0c0f !important;
-      border: 1px solid rgba(251, 191, 36, 0.15) !important;
-    }
-    input, select {
-      background: #0c0c0f !important;
-      border: 1px solid rgba(251, 191, 36, 0.3) !important;
-      color: #fff !important;
-    }
-    button:not(.btn-green):not(.btn-blue):not(.btn-red):not(.copy-btn) {
-      background: linear-gradient(135deg, #fbbf24, #d97706) !important;
-      color: #09090b !important;
-      font-weight: 800 !important;
-      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3) !important;
-    }
-  </style>
-
 </head>
 <body>
-  <!-- WELCOME SPLASH -->
-  <div id="splash">
-    <img src="/logo.png" id="splashImg" class="splash-logo" alt="Nash Logo">
-    <div class="welcome-txt">WELCOME</div>
-    <div class="sub-txt">Nash Scrims Esports</div>
-  </div>
-
-  <!-- HEADER -->
   <div class="header">
-    <div class="brand">
-      <img src="/logo.png" alt="Logo">
-      <span>NASH SCRIMS</span>
+    <div style="display:flex; align-items:center; gap:9px;">
+      <img src="/logo.png" style="width:36px; height:36px; border-radius:9px; border:1.5px solid #fbbf24;">
+      <span style="font-weight:800; color:#fbbf24; font-size:18px; letter-spacing:0.5px;">NASH SCRIMS</span>
     </div>
-    <div id="topWallet" class="wallet-pill hidden">₹<span id="walletBal">0</span></div>
+    <span id="topWallet" class="hidden" style="background:#064e3b; color:#34d399; border:1px solid #34d39966; padding:5px 12px; border-radius:20px; font-weight:800; font-size:13px;">₹0</span>
   </div>
 
-  <!-- AUTH SECTION -->
-  <div id="authSection" class="container">
-    <div class="card" id="loginBox">
-      <h2 style="color:#fbbf24; font-family:'Cinzel',serif;">Player Login</h2>
-      <input type="number" id="loginPhone" placeholder="10-Digit Mobile Number">
+  <div class="container" id="authSection">
+    <div id="loginBox" class="card">
+      <h3 style="color:#fbbf24; margin-bottom:10px;">Player Login</h3>
+      <input type="number" id="loginPhone" placeholder="Mobile Number">
       <input type="password" id="loginPass" placeholder="Password">
-      <button onclick="login()">LOGIN TO ARENA</button>
-      <p style="margin-top:15px; text-align:center; font-size:13px; color:#94a3b8;">New Player? <a href="#" style="color:#fbbf24; font-weight:bold;" onclick="toggleAuth()">Create Account</a></p>
+      <button onclick="login()">LOGIN NOW</button>
+      <p style="text-align:center; margin-top:10px; font-size:12px; color:#38bdf8; cursor:pointer;" onclick="showAuth('forgotBox')">Forgot Password?</p>
+      <p style="text-align:center; margin-top:12px; font-size:13px;">New player? <span style="color:#fbbf24; font-weight:bold; cursor:pointer;" onclick="showAuth('signupBox')">Create Account</span></p>
     </div>
 
-    <div class="card hidden" id="signupBox">
-      <h2 style="color:#fbbf24; font-family:'Cinzel',serif;">Player Sign Up</h2>
+    <div id="forgotBox" class="card hidden">
+      <h3 style="color:#fbbf24; margin-bottom:10px;">🔑 Reset Password (OTP)</h3>
+      <div style="display:flex; gap:6px;">
+        <input type="number" id="fpPhone" placeholder="Registered Mobile Number">
+        <button class="btn-green" style="width:45%;" onclick="sendForgotOtp()">Send OTP</button>
+      </div>
+      <input type="number" id="fpOtp" placeholder="Enter 4-Digit OTP">
+      <input type="password" id="fpNewPass" placeholder="Create New Password">
+      <button onclick="resetPassword()">VERIFY OTP & RESET</button>
+      <p style="text-align:center; margin-top:12px; font-size:13px; color:#fbbf24; cursor:pointer;" onclick="showAuth('loginBox')">⬅ Back to Login</p>
+    </div>
+
+    <div id="signupBox" class="card hidden">
+      <h3 style="color:#fbbf24; margin-bottom:10px;">Player Sign Up</h3>
       <input type="text" id="regName" placeholder="Full Name">
-      <div style="display:flex; gap:8px;">
-        <input type="number" id="regPhone" placeholder="Mobile Number">
-        <button style="width:45%; background:#3b82f6;" onclick="sendOtp()">Send OTP</button>
+      <div style="display:flex; gap:6px;">
+        <input type="number" id="regPhone" placeholder="10-Digit Mobile Number">
+        <button class="btn-green" style="width:45%;" onclick="sendOtp()">Send OTP</button>
       </div>
       <input type="number" id="regOtp" placeholder="Enter 4-Digit OTP">
-      <input type="number" id="regUid" placeholder="Free Fire UID">
+      <input type="text" id="regUid" placeholder="Free Fire UID">
       <input type="text" id="regFfName" placeholder="Free Fire In-Game Name">
       <input type="password" id="regPass" placeholder="Create Password">
       <button class="btn-green" onclick="signup()">VERIFY & REGISTER</button>
-      <p style="margin-top:15px; text-align:center; font-size:13px; color:#94a3b8;">Already registered? <a href="#" style="color:#fbbf24; font-weight:bold;" onclick="toggleAuth()">Login</a></p>
+      <p style="text-align:center; margin-top:12px; font-size:13px;">Already registered? <span style="color:#fbbf24; font-weight:bold; cursor:pointer;" onclick="showAuth('loginBox')">Login</span></p>
     </div>
   </div>
 
-  <!-- MAIN APP -->
-  <div id="appSection" class="container hidden">
-    
-    <!-- HOME TAB -->
-    <div id="homeTab">
-      <p style="font-size:12px; color:#fbbf24; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom:4px;">🎮 Select Tournament Mode</p>
+  <div class="container hidden" id="appSection">
+    <div id="tabHome">
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:8px; font-weight:bold;">SELECT GAME MODE:</p>
       <div class="cat-grid">
-        <div class="cat-box box-br" onclick="selectMode('Battle Royal')">
-          <div class="cat-count" id="ucnt-Battle Royal">0 Live</div>
-        </div>
-        <div class="cat-box box-cs" onclick="selectMode('Clash Squad')">
-          <div class="cat-count" id="ucnt-Clash Squad">0 Live</div>
-        </div>
-        <div class="cat-box box-lw" onclick="selectMode('Lone Wolf')">
-          <div class="cat-count" id="ucnt-Lone Wolf">0 Live</div>
-        </div>
-        <div class="cat-box box-cu" onclick="selectMode('Custom')">
-          <div class="cat-count" id="ucnt-Custom">0 Live</div>
-        </div>
+        <div class="cat-box box-br" onclick="filterMode('Battle Royal')"><span class="cat-count" id="uCnt-Battle Royal">0 Matches</span></div>
+        <div class="cat-box box-cs" onclick="filterMode('Clash Squad')"><span class="cat-count" id="uCnt-Clash Squad">0 Matches</span></div>
+        <div class="cat-box box-lw" onclick="filterMode('Lone Wolf')"><span class="cat-count" id="uCnt-Lone Wolf">0 Matches</span></div>
+        <div class="cat-box box-cu" onclick="filterMode('Custom')"><span class="cat-count" id="uCnt-Custom">0 Matches</span></div>
       </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="modeHeading" style="color:#fbbf24; font-size:15px;">🔥 Upcoming Matches</h3>
+        <span id="resetModeBtn" class="hidden" style="font-size:12px; color:#38bdf8; cursor:pointer;" onclick="filterMode('ALL')">Show All</span>
+      </div>
+      <div id="homeMatchList"></div>
     </div>
 
-    <!-- MATCHES TAB -->
-    <div id="matchesTab" class="hidden">
-      <!-- View A: Jab Home ke kisi Poster par click ho (Sirf us mode ke matches, bina Joined/Finished tabs ke) -->
-      <div id="modeMatchesView" class="hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <span id="modeLabel" style="font-size:15px; color:#fbbf24; font-weight:800; font-family:'Cinzel',serif;">Battle Royal</span>
-          <button style="width:auto; margin:0; padding:6px 12px; font-size:12px; background:#1e3a8a;" onclick="switchTab('home', document.getElementById('nav-home'))">⬅ Back</button>
-        </div>
-        <div id="modeMatchList"></div>
-      </div>
-
-      <!-- View B: Jab neeche 'Matches' tab par click ho (Sirf Joined aur Finished tabs) -->
-      <div id="myMatchesView">
-        <div class="sub-tabs">
-          <div id="tab-Joined" class="active" onclick="filterMatches('Joined', this)">Joined</div>
-          <div id="tab-Finished" onclick="filterMatches('Finished', this)">Finished</div>
-        </div>
-        <div id="matchList"></div>
-      </div>
+    <div id="tabMatches" class="hidden">
+      <h3 style="color:#fbbf24; margin-bottom:10px;">🎮 My Joined Matches & Results</h3>
+      <div id="myMatchList"></div>
     </div>
 
-    <!-- WALLET TAB -->
-    <div id="walletTab" class="hidden">
+    <div id="tabWallet" class="hidden">
       <div class="card">
-        <h3 style="color:#fbbf24;">Add Coins (2-Min QR Pay)</h3>
-        <input type="number" id="depAmount" placeholder="Enter Amount (₹) e.g. 50">
+        <h3 style="color:#fbbf24; margin-bottom:8px;">💳 Add Coins (2-Min QR Pay)</h3>
+        <input type="number" id="depAmt" value="10" placeholder="Enter Amount (₹)">
         <button onclick="generateQR()">GENERATE PAYMENT QR</button>
-
-        <div id="qrSection" class="hidden">
-          <div class="qr-box">
-            <div class="timer">Expires in <span id="qrTimer">02:00</span></div><br>
-            <img id="qrImg" src="" style="width:180px; height:180px; margin:8px auto;" alt="UPI QR">
-            <p style="font-size:13px; font-weight:bold;">UPI: <span id="displayUpi"></span></p>
-            <p style="font-size:11px; color:#555;">Scan & Pay exact amount, then upload screenshot below</p>
-          </div>
-          <input type="text" id="depUtr" placeholder="12-Digit UPI UTR / Ref No.">
-          <label style="display:block; font-size:12px; color:#94a3b8; margin-top:10px;">Upload Payment Screenshot:</label>
-          <input type="file" id="depFile" accept="image/*" style="padding:8px;">
-          <button class="btn-green" onclick="submitDeposit()">SUBMIT PAYMENT PROOF</button>
+        <div id="qrBox" class="hidden" style="background:#fff; color:#09090b; padding:14px; border-radius:12px; text-align:center; margin-top:10px;">
+          <span id="qrTimer" style="background:#ef4444; color:#fff; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:bold;">Expires in 02:00</span>
+          <img id="qrImg" style="width:170px; height:170px; display:block; margin:10px auto;">
+          <p style="font-weight:800; font-size:13px;">UPI: <span id="ownerUpiText">9890817966@fam</span></p>
+          <p style="font-size:11px; color:#475569; margin-top:3px;">Scan & Pay exact amount, then upload screenshot below</p>
         </div>
+        <input type="text" id="depUtr" placeholder="12-Digit UPI UTR / Ref No.">
+        <p style="font-size:11px; color:#94a3b8; margin-top:4px;">Upload Payment Screenshot:</p>
+        <input type="file" id="depFile" accept="image/*" onchange="encodeScreenshot(this)">
+        <button class="btn-green" onclick="submitDeposit()">SUBMIT PAYMENT PROOF</button>
       </div>
-
       <div class="card">
-        <h3 style="color:#60a5fa;">Withdraw Winnings</h3>
-        <input type="number" id="withAmount" placeholder="Withdraw Amount (₹)">
-        <input type="text" id="withUpi" placeholder="Your UPI ID (e.g. name@ybl)">
-        <button class="btn-blue" onclick="withdrawReq()">REQUEST WITHDRAW</button>
+        <h3 style="color:#38bdf8; margin-bottom:8px;">🏦 Withdraw Winnings</h3>
+        <input type="number" id="witAmt" placeholder="Withdraw Amount (Min ₹10)">
+        <input type="text" id="witUpi" placeholder="Your UPI ID (e.g. name@ybl)">
+        <button class="btn-blue" onclick="submitWithdraw()">WITHDRAW TO UPI</button>
       </div>
-
       <div class="card">
-        <h3>Transaction History</h3>
-        <div id="txnList" style="margin-top:10px; font-size:13px;"></div>
+        <h3 style="color:#fbbf24; margin-bottom:8px;">📜 Transaction History</h3>
+        <div id="txnList"></div>
       </div>
     </div>
 
-    <!-- PROFILE TAB -->
-    <div id="profileTab" class="hidden">
-      <div class="prof-card">
-        <div class="prof-top">
-          <div class="avatar-wrap" onclick="document.getElementById('avatarPicker').classList.toggle('hidden')">
-            <img id="currentAvatar" class="prof-avatar" src="https://dicebear.com" alt="Avatar">
-            <span class="av-edit">✎</span>
-          </div>
+    <div id="tabProfile" class="hidden">
+      <div class="card">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <img id="currentAvatar" style="width:62px; height:62px; border-radius:50%; border:2px solid #fbbf24;">
           <div>
-            <h3 id="profHeaderName" style="color:#fff; font-size:18px; margin:0;">Player</h3>
-            <p style="color:#94a3b8; font-size:12px;">@<span id="profHeaderIgn">gamer</span></p>
-            <span style="display:inline-block; margin-top:4px; font-size:11px; color:#34d399; font-weight:600;">🟢 Verified Player</span>
+            <h3 id="profName" style="color:#fff;">Player</h3>
+            <p id="profTag" style="color:#94a3b8; font-size:12px;">@gamer</p>
+            <span style="color:#34d399; font-size:11px; font-weight:bold;">● Verified Player</span>
           </div>
         </div>
-
-        <div id="avatarPicker" class="av-picker hidden">
-          <img src="https://dicebear.com" onclick="selectAvatar(this.src)">
-          <img src="https://dicebear.com" onclick="selectAvatar(this.src)">
-          <img src="https://dicebear.com" onclick="selectAvatar(this.src)">
-          <img src="https://dicebear.com" onclick="selectAvatar(this.src)">
-          <img src="https://dicebear.com" onclick="selectAvatar(this.src)">
-          <img src="https://dicebear.com" onclick="selectAvatar(this.src)">
+        <div id="avatarPicker" class="av-picker">
+          <img class="av-opt" onclick="selectAvatar(0)"><img class="av-opt" onclick="selectAvatar(1)"><img class="av-opt" onclick="selectAvatar(2)">
+          <img class="av-opt" onclick="selectAvatar(3)"><img class="av-opt" onclick="selectAvatar(4)"><img class="av-opt" onclick="selectAvatar(5)">
         </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <small style="color:#94a3b8; font-weight:600;">PLAYER DETAILS</small>
-          <button style="width:auto; margin:0; padding:4px 10px; font-size:11px; background:#1e3a8a; border:1px solid #38bdf8;" onclick="openEditProfile()">✏️ Edit Profile</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+          <span style="font-size:11px; color:#94a3b8; font-weight:bold;">PLAYER DETAILS</span>
+          <button style="width:auto; margin:0; padding:5px 12px; font-size:11px;" onclick="toggleEditProfile()">✏️ Edit Profile</button>
         </div>
-
-        <div id="editProfileBox" class="hidden" style="background:#071126; padding:12px; border-radius:12px; border:1px solid #fbbf24; margin-bottom:10px;">
-          <p style="font-size:12px; color:#fbbf24; font-weight:bold; margin-bottom:6px;">Edit Details (Mobile Locked 🔒)</p>
-          <input type="text" id="editName" placeholder="Your Name">
-          <input type="text" id="editUid" placeholder="Free Fire UID">
-          <input type="text" id="editIgn" placeholder="In-Game Name (IGN)">
-          <div style="display:flex; gap:8px; margin-top:8px;">
-            <button style="background:#334155;" onclick="document.getElementById('editProfileBox').classList.add('hidden')">Cancel</button>
-            <button style="background:linear-gradient(135deg,#10b981,#059669);" onclick="saveProfileEdit()">Save Changes</button>
-          </div>
+        <div id="editProfBox" class="hidden" style="background:#0c0c0f; padding:10px; border-radius:10px; margin:8px 0; border:1px solid #fbbf2444;">
+          <input type="text" id="edName" placeholder="Full Name">
+          <input type="text" id="edUid" placeholder="Free Fire UID">
+          <input type="text" id="edFfName" placeholder="In-Game Name">
+          <button class="btn-green" onclick="saveProfileEdit()">Save Profile Changes</button>
         </div>
-
         <div class="info-grid">
-          <div class="info-item"><small>👤 Name</small><b id="profName"></b></div>
-          <div class="info-item"><small>📱 Mobile</small><b id="profPhone"></b></div>
-          <div class="info-item"><small>🎮 FF UID</small><b id="profUid" style="color:#fbbf24;"></b></div>
-          <div class="info-item"><small>🔥 In-Game Name</small><b id="profIgn"></b></div>
+          <div><span style="font-size:10px; color:#94a3b8;">👤 Name</span><p id="pFullName" style="font-size:13px; font-weight:bold;">-</p></div>
+          <div><span style="font-size:10px; color:#94a3b8;">📱 Mobile</span><p id="pPhone" style="font-size:13px; font-weight:bold;">-</p></div>
+          <div><span style="font-size:10px; color:#94a3b8;">🎮 FF UID</span><p id="pUid" style="font-size:13px; font-weight:bold;">-</p></div>
+          <div><span style="font-size:10px; color:#94a3b8;">🔥 In-Game Name</span><p id="pFfName" style="font-size:13px; font-weight:bold;">-</p></div>
         </div>
-
-        <div class="stats-box">
-          <div class="stats-row">
-            <div><small>MATCHES</small><b id="statMatches">0</b></div>
-            <div><small>WINS</small><b id="statWins" style="color:#fbbf24;">0</b></div>
-            <div><small>KILLS</small><b id="statKills">0</b></div>
-          </div>
-          <div class="win-rate-pill">WIN RATE <span id="statWinRate">0%</span></div>
+        <div class="stats-row">
+          <div><p style="font-size:10px; color:#94a3b8;">MATCHES</p><b id="stMatches" style="font-size:16px;">0</b></div>
+          <div><p style="font-size:10px; color:#94a3b8;">WINS</p><b id="stWins" style="font-size:16px; color:#34d399;">0</b></div>
+          <div><p style="font-size:10px; color:#94a3b8;">KILLS</p><b id="stKills" style="font-size:16px; color:#fbbf24;">0</b></div>
         </div>
-
-        <div class="earn-box">
-          <div>
-            <small style="color:#fbbf24; font-size:11px; display:block;">💰 Tournament Earnings</small>
-            <b style="color:#fff; font-size:18px;">₹<span id="statEarnings">0</span></b>
-          </div>
-          <div style="text-align:right;">
-            <small style="color:#94a3b8; font-size:11px; display:block;">Tournaments Played</small>
-            <b style="color:#fbbf24; font-size:16px;" id="statPlayed">0</b>
-          </div>
+        <div style="background:#0c0c0f; padding:10px; border-radius:10px; margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+          <div><span style="font-size:10px; color:#94a3b8;">💰 Tournament Earnings</span><h3 id="stEarn" style="color:#fbbf24;">₹0</h3></div>
+          <div style="text-align:right;"><span style="font-size:10px; color:#94a3b8;">Tournaments Played</span><h3 id="stPlayed" style="color:#38bdf8;">0</h3></div>
         </div>
-
-        <div style="margin-top:14px;">
-          <small style="color:#fbbf24; font-weight:700; font-size:12px;">🏅 Achievements</small>
-          <div class="badge-row">
-            <span class="ach-badge">🏆 Tournament Winner</span>
-            <span class="ach-badge">🔥 Top Fragger</span>
-            <span class="ach-badge">🎯 Headshot King</span>
-            <span class="ach-badge">⭐ Veteran Player</span>
-          </div>
-        </div>
-
-        <div class="acc-list">
-          <div class="acc-item" onclick="openEditProfile()"><span>⚙️ Account Settings</span><span style="color:#64748b;">›</span></div>
-          <div class="acc-item" onclick="alert('Notifications: Room ID & Password match start hone se 10 min pehle Matches > Joined tab mein dikhega!')"><span>🔔 Notifications</span><span style="color:#64748b;">›</span></div>
-          <div class="acc-item" style="border-bottom:none;" onclick="alert('Help & Support: Kisi bhi payment ya match help ke liye Admin se sampark karein!')"><span>❓ Help & Support</span><span style="color:#64748b;">›</span></div>
-        </div>
-
-        <button style="background:linear-gradient(135deg, #ef4444, #dc2626); margin-top:12px; border-radius:12px;" onclick="logout()">LOGOUT</button>
+        <button class="btn-red" style="margin-top:14px;" onclick="logout()">LOGOUT ACCOUNT</button>
       </div>
     </div>
   </div>
 
-  <div id="bottomNav" class="nav hidden">
-    <div id="nav-home" class="active" onclick="switchTab('home', this)">Home</div>
-    <div id="nav-matches" onclick="switchTab('matches', this)">Matches</div>
-    <div id="nav-wallet" onclick="switchTab('wallet', this)">Wallet</div>
-    <div id="nav-profile" onclick="switchTab('profile', this)">Profile</div>
+  <div class="nav hidden" id="bottomNav">
+    <div id="navHome" class="active" onclick="switchTab('Home')">Home</div>
+    <div id="navMatches" onclick="switchTab('Matches')">Matches</div>
+    <div id="navWallet" onclick="switchTab('Wallet')">Wallet</div>
+    <div id="navProfile" onclick="switchTab('Profile')">Profile</div>
   </div>
   <script>
-    setTimeout(() => {
-      const sp = document.getElementById('splash');
-      if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.style.display = 'none', 600); }
-    }, 2200);
+    let currentUser = JSON.parse(localStorage.getItem('nashUser') || 'null');
+    let ownerUpi = '9890817966@fam';
+    let selectedMode = 'ALL';
+    let qrInterval = null;
+    let depScreenshotBase64 = '';
 
-    let currentUser = JSON.parse(localStorage.getItem('ffUser')) || null;
-    let allMatches = [];
-    let currentFilter = 'Joined';
-    let selectedMode = 'All';
-    let adminUpi = 'yourname@upi';
-    let qrInterval;
+    function makeGamingAvatar(bg1, bg2, emoji, tag) {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 128, 128);
+      g.addColorStop(0, bg1); g.addColorStop(1, bg2);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+      ctx.font = '60px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(emoji, 64, 56);
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(tag, 64, 108);
+      return c.toDataURL('image/png');
+    }
+    const GAMING_AVATARS = [
+      makeGamingAvatar('#1e3a8a', '#0f172a', '🥷', 'NINJA'),
+      makeGamingAvatar('#7f1d1d', '#1e1b4b', '👹', 'DEMON'),
+      makeGamingAvatar('#065f46', '#0f172a', '🐺', 'WOLF'),
+      makeGamingAvatar('#78350f', '#1e1b4b', '👑', 'KING'),
+      makeGamingAvatar('#4c1d95', '#0f172a', '🤖', 'CYBER'),
+      makeGamingAvatar('#831843', '#1e1b4b', '💀', 'REAPER')
+    ];
 
-    if (currentUser) showApp();
-
-    
-    function toggleForgot() {
-      document.getElementById('loginBox').classList.toggle('hidden');
-      document.getElementById('forgotBox').classList.toggle('hidden');
+    function initAvatars() {
+      const imgs = document.querySelectorAll('#avatarPicker img');
+      imgs.forEach((img, i) => { if (GAMING_AVATARS[i]) img.src = GAMING_AVATARS[i]; });
+      const idx = Number(localStorage.getItem('nashAvIdx_' + (currentUser ? currentUser.id : '')) || 0);
+      document.getElementById('currentAvatar').src = GAMING_AVATARS[idx] || GAMING_AVATARS[0];
+    }
+    function selectAvatar(idx) {
+      if (!currentUser) return;
+      localStorage.setItem('nashAvIdx_' + currentUser.id, idx);
+      document.getElementById('currentAvatar').src = GAMING_AVATARS[idx];
     }
 
-    async function sendForgotOtp() {
-      const phone = document.getElementById('fpPhone').value.trim();
-      const res = await fetch('/api/forgot-otp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ phone }) });
-      const data = await res.json();
-      alert(data.message);
-    }
-
-    async function resetPassword() {
-      const phone = document.getElementById('fpPhone').value.trim();
-      const otp = document.getElementById('fpOtp').value.trim();
-      const newPassword = document.getElementById('fpNewPass').value.trim();
-      if (!phone || !otp || !newPassword) return alert('Mobile Number, OTP aur Naya Password bharein!');
-      const res = await fetch('/api/reset-password', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ phone, otp, newPassword }) });
-      const data = await res.json();
-      alert(data.message);
-      if (res.ok) toggleForgot();
-    }
-
-    // Silent Live Auto-Refresh every 15 seconds
-    setInterval(() => {
-      if (currentUser && !document.getElementById('appSection').classList.contains('hidden')) {
-        refreshUser();
-        loadMatches();
-      }
-    }, 15000);
-
-    function toggleAuth() {
-      document.getElementById('loginBox').classList.toggle('hidden');
-      document.getElementById('signupBox').classList.toggle('hidden');
+    function showAuth(boxId) {
+      ['loginBox', 'signupBox', 'forgotBox'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById(boxId).classList.remove('hidden');
     }
 
     async function sendOtp() {
-      const phone = document.getElementById('regPhone').value;
+      const phone = document.getElementById('regPhone').value.trim();
       const res = await fetch('/api/send-otp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ phone }) });
       const data = await res.json();
       alert(data.message);
@@ -437,11 +264,12 @@
         ffName: document.getElementById('regFfName').value,
         password: document.getElementById('regPass').value
       };
-      if (!body.name || !body.phone || !body.otp || !body.ffUid || !body.password) return alert('Saari details aur OTP bharein!');
       const res = await fetch('/api/signup', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
       const data = await res.json();
-      alert(data.message);
-      if (res.ok) { currentUser = data.user; localStorage.setItem('ffUser', JSON.stringify(currentUser)); showApp(); }
+      if (!res.ok) return alert(data.message);
+      currentUser = data.user;
+      localStorage.setItem('nashUser', JSON.stringify(currentUser));
+      startApp();
     }
 
     async function login() {
@@ -449,169 +277,114 @@
       const password = document.getElementById('loginPass').value;
       const res = await fetch('/api/login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ phone, password }) });
       const data = await res.json();
-      if (res.ok) { currentUser = data.user; localStorage.setItem('ffUser', JSON.stringify(currentUser)); showApp(); }
-      else alert(data.message);
+      if (!res.ok) return alert(data.message);
+      currentUser = data.user;
+      localStorage.setItem('nashUser', JSON.stringify(currentUser));
+      startApp();
     }
 
-    function logout() { localStorage.removeItem('ffUser'); location.reload(); }
+    async function sendForgotOtp() {
+      const phone = document.getElementById('fpPhone').value.trim();
+      const res = await fetch('/api/forgot-otp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ phone }) });
+      const data = await res.json();
+      alert(data.message);
+    }
 
-    function showApp() {
+    async function resetPassword() {
+      const phone = document.getElementById('fpPhone').value.trim();
+      const otp = document.getElementById('fpOtp').value.trim();
+      const newPassword = document.getElementById('fpNewPass').value.trim();
+      const res = await fetch('/api/reset-password', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ phone, otp, newPassword }) });
+      const data = await res.json();
+      alert(data.message);
+      if (res.ok) showAuth('loginBox');
+    }
+
+    function logout() {
+      localStorage.removeItem('nashUser');
+      currentUser = null;
+      location.reload();
+    }
+    function startApp() {
       document.getElementById('authSection').classList.add('hidden');
       document.getElementById('appSection').classList.remove('hidden');
       document.getElementById('bottomNav').classList.remove('hidden');
       document.getElementById('topWallet').classList.remove('hidden');
-      refreshUser(); loadMatches();
-    }
-
-    
-    
-    function openEditProfile() {
-      document.getElementById('editName').value = currentUser.name;
-      document.getElementById('editUid').value = currentUser.ffUid;
-      document.getElementById('editIgn').value = currentUser.ffName;
-      document.getElementById('editProfileBox').classList.remove('hidden');
-    }
-
-    async function saveProfileEdit() {
-      const body = {
-        userId: currentUser.id,
-        name: document.getElementById('editName').value.trim(),
-        ffUid: document.getElementById('editUid').value.trim(),
-        ffName: document.getElementById('editIgn').value.trim()
-      };
-      if (!body.name || !body.ffUid || !body.ffName) return alert('Teeno fields bharein!');
-      const res = await fetch('/api/update-profile', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
-      const data = await res.json();
-      alert(data.message);
-      if (res.ok) {
-        currentUser = data.user;
-        localStorage.setItem('ffUser', JSON.stringify(currentUser));
-        document.getElementById('editProfileBox').classList.add('hidden');
-        refreshUser();
-      }
-    }
-
-    
-    function makeGamingAvatar(bg1, bg2, emoji, tag) {
-      const c = document.createElement('canvas');
-      c.width = 128; c.height = 128;
-      const ctx = c.getContext('2d');
-      const g = ctx.createLinearGradient(0, 0, 128, 128);
-      g.addColorStop(0, bg1); g.addColorStop(1, bg2);
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 128, 128);
-      ctx.font = '62px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(emoji, 64, 58);
-      ctx.fillStyle = '#fbbf24';
-      ctx.font = 'bold 16px sans-serif';
-      ctx.fillText(tag, 64, 108);
-      return c.toDataURL('image/png');
-    }
-
-    const GAMING_AVATARS = [
-      makeGamingAvatar('#1e3a8a', '#0f172a', '🥷', 'NINJA'),
-      makeGamingAvatar('#7f1d1d', '#1e1b4b', '👹', 'DEMON'),
-      makeGamingAvatar('#065f46', '#0f172a', '🐺', 'WOLF'),
-      makeGamingAvatar('#78350f', '#1e1b4b', '👑', 'KING'),
-      makeGamingAvatar('#4c1d95', '#0f172a', '🤖', 'CYBER'),
-      makeGamingAvatar('#831843', '#1e1b4b', '💀', 'REAPER')
-    ];
-
-    function initAvatars() {
-      const imgs = document.querySelectorAll('#avatarPicker img');
-      imgs.forEach((img, i) => {
-        if (GAMING_AVATARS[i]) img.src = GAMING_AVATARS[i];
-      });
-      const savedAv = localStorage.getItem('nashAvatar_' + (currentUser ? currentUser.id : ''));
-      document.getElementById('currentAvatar').src = savedAv || GAMING_AVATARS[0];
-    }
-
-    function selectAvatar(url) {
-      localStorage.setItem('nashAvatar_' + currentUser.id, url);
-      document.getElementById('currentAvatar').src = url;
-      document.getElementById('avatarPicker').classList.add('hidden');
-    }
-
-    function updateProfileStats(txns) {
-      if(typeof initAvatars === "function") initAvatars();
-      document.getElementById('profHeaderName').innerText = currentUser.name;
-      document.getElementById('profHeaderIgn').innerText = currentUser.ffName || currentUser.name;
-
-      const joinedCount = allMatches.filter(m => m.joinedUsers.includes(currentUser.id)).length;
-      const winTxns = txns.filter(t => t.type === 'Match Winning');
-      const winsCount = winTxns.length;
-      const totalEarnings = winTxns.reduce((sum, t) => sum + Number(t.amount || 0), 0);
-      const killsCount = winsCount * 4 + joinedCount * 2;
-      const winRate = joinedCount > 0 ? Math.round((winsCount / joinedCount) * 100) : 0;
-
-      document.getElementById('statMatches').innerText = joinedCount;
-      document.getElementById('statPlayed').innerText = joinedCount;
-      document.getElementById('statWins').innerText = winsCount;
-      document.getElementById('statKills').innerText = killsCount;
-      document.getElementById('statWinRate').innerText = winRate + '%';
-      document.getElementById('statEarnings').innerText = totalEarnings.toLocaleString('en-IN');
+      initAvatars();
+      refreshUser();
+      loadMatches();
     }
 
     async function refreshUser() {
+      if (!currentUser) return;
       const res = await fetch('/api/user/' + currentUser.id);
+      if (!res.ok) { logout(); return; }
       const data = await res.json();
-      if (data.user) {
-        currentUser = data.user;
-        localStorage.setItem('ffUser', JSON.stringify(currentUser));
-        document.getElementById('walletBal').innerText = currentUser.wallet;
-        document.getElementById('profName').innerText = currentUser.name;
-        document.getElementById('profPhone').innerText = currentUser.phone;
-        document.getElementById('profUid').innerText = currentUser.ffUid;
-        document.getElementById('profIgn').innerText = currentUser.ffName;
-        updateProfileStats(data.transactions);
-        document.getElementById('txnList').innerHTML = data.transactions.reverse().map(t => `
-          <div style="border-bottom:1px solid #1e293b; padding:8px 0; display:flex; justify-content:space-between;">
-            <div><b>${t.type}</b><br><small style="color:#64748b;">${t.date}</small></div>
-            <div style="text-align:right;"><b>₹${t.amount}</b><br><small style="color:${t.status==='Approved'||t.status==='Success'?'#10b981':'#f59e0b'}">${t.status}</small></div>
-          </div>`).join('') || '<p style="color:#64748b;">No transactions yet.</p>';
+      currentUser = data.user;
+      ownerUpi = data.upiId || '9890817966@fam';
+      localStorage.setItem('nashUser', JSON.stringify(currentUser));
+
+      document.getElementById('topWallet').innerText = '₹' + currentUser.wallet;
+      document.getElementById('ownerUpiText').innerText = ownerUpi;
+      document.getElementById('profName').innerText = currentUser.name;
+      document.getElementById('profTag').innerText = '@' + (currentUser.ffName || 'gamer');
+      document.getElementById('pFullName').innerText = currentUser.name;
+      document.getElementById('pPhone').innerText = currentUser.phone;
+      document.getElementById('pUid').innerText = currentUser.ffUid;
+      document.getElementById('pFfName').innerText = currentUser.ffName;
+      document.getElementById('stMatches').innerText = currentUser.matchesPlayed || 0;
+      document.getElementById('stWins').innerText = currentUser.wins || 0;
+      document.getElementById('stKills').innerText = currentUser.kills || 0;
+      document.getElementById('stEarn').innerText = '₹' + (currentUser.earnings || 0);
+      document.getElementById('stPlayed').innerText = currentUser.matchesPlayed || 0;
+
+      document.getElementById('txnList').innerHTML = (data.txns || []).map(t => `
+        <div style="background:#0c0c0f; padding:10px; border-radius:10px; margin-bottom:8px; border:1px solid #334155; display:flex; justify-content:space-between; font-size:12px;">
+          <div><b>${t.type}</b><br><span style="color:#64748b; font-size:10px;">${t.date}</span></div>
+          <div style="text-align:right;"><b style="color:#fbbf24;">₹${t.amount}</b><br><span style="color:${t.status==='Approved'?'#34d399':t.status==='Rejected'?'#ef4444':'#fbbf24'}">${t.status}</span></div>
+        </div>
+      `).join('') || '<p style="color:#64748b; font-size:12px;">Koi transaction nahi hai.</p>';
+    }
+
+    function toggleEditProfile() {
+      const box = document.getElementById('editProfBox');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden') && currentUser) {
+        document.getElementById('edName').value = currentUser.name;
+        document.getElementById('edUid').value = currentUser.ffUid;
+        document.getElementById('edFfName').value = currentUser.ffName;
       }
     }
 
-    async function loadMatches() {
-      const res = await fetch('/api/matches');
-      const data = await res.json();
-      allMatches = data.matches;
-      adminUpi = data.upiId || 'yourname@upi';
-      ['Battle Royal', 'Clash Squad', 'Lone Wolf', 'Custom'].forEach(c => {
-        const cnt = allMatches.filter(m => (m.category || 'Battle Royal') === c && m.status !== 'Finished').length;
-        const el = document.getElementById('ucnt-' + c);
-        if (el) el.innerText = cnt + ' Live';
+    async function saveProfileEdit() {
+      const res = await fetch('/api/user/edit-profile', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ userId: currentUser.id, name: document.getElementById('edName').value, ffUid: document.getElementById('edUid').value, ffName: document.getElementById('edFfName').value })
       });
-      renderMatches();
-    }
-    
-    const MODE_RULES = {
-      'Battle Royal': {
-        title: '🔵 BR (Battle Royale) Rules',
-        items: ['ID Level 30+ hona chahiye.', 'Double Vector — Banned', 'Gloo & Ammo — Limited', 'Characters — All Allowed']
-      },
-      'Clash Squad': {
-        title: '🔴 CS (Clash Squad) Rules',
-        items: ['ID Level 30+ hona chahiye.', 'Double Vector — Banned', 'Characters — All Allowed', 'Gloo & Ammo — Limited']
-      },
-      'Lone Wolf': {
-        title: '🟢 LW (Lone Wolf) Rules',
-        items: ['ID Level 30+ hona chahiye.', 'Gloo & Ammo — Limited / Unlimited', 'Head / Body — Allowed']
-      },
-      'Custom': {
-        title: '🟡 CUSTOM Rules',
-        items: ['ID Level 30+ hona chahiye.', 'Only Headshot', 'Gloo & Ammo — Unlimited', 'Gloo Pack — OFF', 'Revive — OFF', 'Characters Allowed: Alok, Caroline, Kelly, Maxim, Wolfrahh']
-      }
-    };
-
-    function getRulesHtml(cat) {
-      const r = MODE_RULES[cat] || MODE_RULES['Battle Royal'];
-      return `<b style="color:#fbbf24;">${r.title}</b><ul>${r.items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+      const data = await res.json();
+      alert(data.message);
+      document.getElementById('editProfBox').classList.add('hidden');
+      refreshUser();
     }
 
-    
+    function switchTab(tab) {
+      ['Home', 'Matches', 'Wallet', 'Profile'].forEach(t => {
+        document.getElementById('tab' + t).classList.add('hidden');
+        document.getElementById('nav' + t).classList.remove('active');
+      });
+      document.getElementById('tab' + tab).classList.remove('hidden');
+      document.getElementById('nav' + tab).classList.add('active');
+      refreshUser();
+      loadMatches();
+    }
+
+    function filterMode(mode) {
+      selectedMode = mode;
+      document.getElementById('modeHeading').innerText = mode === 'ALL' ? '🔥 Upcoming Matches' : '🔥 ' + mode + ' Matches';
+      document.getElementById('resetModeBtn').classList.toggle('hidden', mode === 'ALL');
+      loadMatches();
+    }
+
     function getModeThumbClass(cat) {
       if (cat === 'Clash Squad') return 'mt-cs';
       if (cat === 'Lone Wolf') return 'mt-lw';
@@ -619,176 +392,113 @@
       return 'mt-br';
     }
 
-    
     function copyText(txt, btn) {
       if (!txt || txt === 'Waiting...') return alert('Abhi Room ID/Password update nahi hua hai!');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).catch(() => fallbackCopy(txt));
-      } else {
-        fallbackCopy(txt);
-      }
-      const old = btn.innerText;
-      btn.innerText = '✅ Copied!';
-      setTimeout(() => btn.innerText = old, 1500);
-    }
-    function fallbackCopy(txt) {
       const inp = document.createElement('input');
-      inp.value = txt;
-      document.body.appendChild(inp);
-      inp.select();
-      document.execCommand('copy');
-      document.body.removeChild(inp);
+      inp.value = txt; document.body.appendChild(inp); inp.select(); document.execCommand('copy'); document.body.removeChild(inp);
+      const old = btn.innerText; btn.innerText = '✅ Copied!';
+      setTimeout(() => btn.innerText = old, 1500);
     }
 
     function buildMatchCard(m) {
-      const isJoined = m.joinedUsers.includes(currentUser.id);
-      const statusBadge = m.status === 'Started' ? '<span class="badge b-live">● STARTED</span>' : (m.status === 'Finished' ? '<span class="badge b-fin">FINISHED</span>' : '<span class="badge b-up">UPCOMING</span>');
-      return `<div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <div style="display:flex; align-items:center; gap:9px;">
-            <div class="mode-thumb ${getModeThumbClass(m.category)}"></div>
-            <h4 style="color:#fff; line-height:1.2;">${m.title}</h4>
+      const isJoined = currentUser && m.joinedUsers.includes(currentUser.id);
+      const statusBadge = m.status === 'Upcoming' ? '<span class="badge b-up">UPCOMING</span>' : m.status === 'Started' ? '<span class="badge b-live">LIVE</span>' : '<span class="badge b-fin">FINISHED</span>';
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div style="display:flex; align-items:center; gap:9px;">
+              <div class="mode-thumb ${getModeThumbClass(m.category)}"></div>
+              <h4 style="color:#fff; line-height:1.2;">${m.title}</h4>
+            </div>
+            <div style="text-align:right; flex-shrink:0;"><span class="badge b-type">${m.category || 'Battle Royal'} • ${m.type}</span><div style="margin-top:3px;">${statusBadge}</div></div>
           </div>
-          <div style="text-align:right; flex-shrink:0;"><span class="badge b-type">${m.category || "Battle Royal"} • ${m.type}</span><div style="margin-top:3px;">${statusBadge}</div></div>
+          <p style="font-size:12px; color:#94a3b8; margin-top:6px;">⏰ ${m.time} | 👥 Slots: ${m.joinedUsers.length}/${m.maxSlots || 48}</p>
+          <div class="grid">
+            <div><span style="color:#94a3b8; font-size:10px;">PRIZE POOL</span><br><b style="color:#fbbf24;">₹${m.prizePool}</b></div>
+            <div><span style="color:#94a3b8; font-size:10px;">PER KILL</span><br><b style="color:#34d399;">₹${m.perKill}</b></div>
+            <div><span style="color:#94a3b8; font-size:10px;">ENTRY FEE</span><br><b style="color:#38bdf8;">₹${m.entryFee}</b></div>
+          </div>
+          ${isJoined ? `
+            <div class="room-box">
+              <p style="color:#34d399; font-weight:bold; font-size:12px;">✅ Joined! Room Details:</p>
+              <div class="copy-row"><span style="font-size:13px;"><b>Room ID:</b> <span style="color:#fbbf24;">${m.roomId}</span></span><button class="copy-btn" onclick="copyText('${m.roomId}', this)">📋 Copy</button></div>
+              <div class="copy-row"><span style="font-size:13px;"><b>Password:</b> <span style="color:#fbbf24;">${m.roomPass}</span></span><button class="copy-btn" onclick="copyText('${m.roomPass}', this)">📋 Copy</button></div>
+            </div>
+          ` : (m.status === 'Upcoming' ? `<button onclick="joinMatch('${m.id}')">JOIN MATCH (₹${m.entryFee})</button>` : '')}
+          ${m.winnerInfo ? `<div style="background:#0c0c0f; padding:8px; border-radius:8px; margin-top:8px; border:1px solid #fbbf2444; font-size:12px; color:#fbbf24;">🏆 ${m.winnerInfo}</div>` : ''}
         </div>
-        <p style="font-size:12px; color:#94a3b8; margin-top:5px;">Time: ${m.time} | Slots: ${m.joinedUsers.length}/${m.maxSlots || 48}</p>
-        <div class="grid">
-          <div>Prize Pool<b>₹${m.prizePool}</b></div>
-          <div>Per Kill<b>₹${m.perKill}</b></div>
-          <div>Entry Fee<b style="color:#fbbf24;">₹${m.entryFee}</b></div>
-        </div>
-        ${m.status !== 'Finished' ? `<div class="rules-card">${getRulesHtml(m.category || "Battle Royal")}<p style="color:#f87171; font-size:10px; margin-top:5px;">⚠️ Rule violation may result in disqualification.</p></div>` : ''}
-        ${m.status === 'Finished' ? `<div class="room-box" style="border-color:#3b82f6;"><p style="color:#60a5fa; font-weight:bold;">Result / Winner:</p><p style="font-size:13px;">${m.winnerInfo || 'Updated soon'}</p></div>` : ''}
-        ${isJoined && m.status !== 'Finished' ? `<div class="room-box">
-          <p style="color:#34d399; font-weight:bold; font-size:12px;">✅ Joined! Room Details:</p>
-          <div class="copy-row">
-            <span style="font-size:13px;"><b>Room ID:</b> <span style="color:#fbbf24;">${m.roomId}</span></span>
-            <button class="copy-btn" onclick="copyText('${m.roomId}', this)">📋 Copy</button>
-          </div>
-          <div class="copy-row">
-            <span style="font-size:13px;"><b>Password:</b> <span style="color:#fbbf24;">${m.roomPass}</span></span>
-            <button class="copy-btn" onclick="copyText('${m.roomPass}', this)">📋 Copy</button>
-          </div>
-        </div>` : ''}
-        ${!isJoined && m.status === 'Upcoming' ? `<button onclick="joinMatch('${m.id}')">JOIN MATCH (₹${m.entryFee})</button>` : ''}
-        ${!isJoined && m.status === 'Started' ? '<button style="background:#334155;" disabled>MATCH ALREADY STARTED</button>' : ''}
-      </div>`;
+      `;
     }
 
-    function selectMode(mode) {
-      selectedMode = mode;
-      document.getElementById('modeLabel').innerText = mode + ' Matches';
-      switchTab('matches', document.getElementById('nav-matches'), true);
-      const list = allMatches.filter(m => (m.category || 'Battle Royal') === mode && (m.status === 'Upcoming' || m.status === 'Started'));
-      document.getElementById('modeMatchList').innerHTML = list.map(buildMatchCard).join('') || '<p style="text-align:center; color:#64748b; margin-top:30px;">Is mode mein abhi koi match nahi hai.</p>';
+    async function loadMatches() {
+      const res = await fetch('/api/matches');
+      const matches = await res.json();
+      ['Battle Royal', 'Clash Squad', 'Lone Wolf', 'Custom'].forEach(c => {
+        const cnt = matches.filter(m => (m.category || 'Battle Royal') === c && m.status === 'Upcoming').length;
+        const el = document.getElementById('uCnt-' + c);
+        if (el) el.innerText = cnt + ' Matches';
+      });
+      const homeList = matches.filter(m => m.status === 'Upcoming' && (selectedMode === 'ALL' || (m.category || 'Battle Royal') === selectedMode));
+      document.getElementById('homeMatchList').innerHTML = homeList.map(buildMatchCard).join('') || '<p style="color:#64748b; text-align:center;">Abhi koi upcoming match nahi hai.</p>';
+      const myList = currentUser ? matches.filter(m => m.joinedUsers.includes(currentUser.id) || m.status === 'Finished') : [];
+      document.getElementById('myMatchList').innerHTML = myList.map(buildMatchCard).join('') || '<p style="color:#64748b; text-align:center;">Aapne abhi koi match join nahi kiya hai.</p>';
     }
 
-    function filterMatches(type, el) {
-      currentFilter = type;
-      document.querySelectorAll('.sub-tabs div').forEach(d => d.classList.remove('active'));
-      el.classList.add('active');
-      renderMatches();
-    }
-
-    function renderMatches() {
-      let filtered = [];
-      if (currentFilter === 'Joined') filtered = allMatches.filter(m => m.joinedUsers.includes(currentUser.id) && m.status !== 'Finished');
-      if (currentFilter === 'Finished') filtered = allMatches.filter(m => m.status === 'Finished');
-      document.getElementById('matchList').innerHTML = filtered.map(buildMatchCard).join('') || '<p style="text-align:center; color:#64748b; margin-top:30px;">Is category mein koi match nahi hai.</p>';
-    }
-
-    function joinMatch(matchId) {
-      const m = allMatches.find(x => x.id === matchId);
-      const cat = m ? (m.category || 'Battle Royal') : 'Battle Royal';
-      document.getElementById('modalRulesContent').innerHTML = getRulesHtml(cat);
-      document.getElementById('rulesModal').classList.remove('hidden');
-      document.getElementById('confirmJoinBtn').onclick = () => confirmAndJoin(matchId);
-    }
-
-    function closeRulesModal() {
-      document.getElementById('rulesModal').classList.add('hidden');
-    }
-
-    async function confirmAndJoin(matchId) {
-      closeRulesModal();
+    async function joinMatch(matchId) {
       const res = await fetch('/api/join-match', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ userId: currentUser.id, matchId }) });
       const data = await res.json();
       alert(data.message);
-      if (res.ok) { refreshUser(); loadMatches(); if (selectedMode !== 'All') selectMode(selectedMode); }
+      refreshUser();
+      loadMatches();
     }
 
     function generateQR() {
-      const amt = document.getElementById('depAmount').value;
-      if (!amt || amt < 10) return alert('Minimum ₹10 add kar sakte hain!');
-      const upiUrl = `upi://pay?pa=${adminUpi}&pn=NashScrims&am=${amt}&cu=INR`;
+      const amt = document.getElementById('depAmt').value;
+      if (!amt || Number(amt) <= 0) return alert('Sahi amount daalein!');
+      document.getElementById('qrBox').classList.remove('hidden');
+      document.getElementById('ownerUpiText').innerText = ownerUpi;
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(ownerUpi)}&pn=NashScrims&am=${amt}&cu=INR`;
       document.getElementById('qrImg').src = `https://qrserver.com{encodeURIComponent(upiUrl)}`;
-      document.getElementById('displayUpi').innerText = adminUpi;
-      document.getElementById('qrSection').classList.remove('hidden');
-
       clearInterval(qrInterval);
-      let time = 120;
+      let sec = 120;
       qrInterval = setInterval(() => {
-        time--;
-        let m = String(Math.floor(time / 60)).padStart(2, '0');
-        let s = String(time % 60).padStart(2, '0');
-        document.getElementById('qrTimer').innerText = `${m}:${s}`;
-        if (time <= 0) {
-          clearInterval(qrInterval);
-          document.getElementById('qrSection').classList.add('hidden');
-          alert('QR Time Expired! Dobara QR generate karein.');
-        }
+        sec--;
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        document.getElementById('qrTimer').innerText = `Expires in ${m}:${s}`;
+        if (sec <= 0) { clearInterval(qrInterval); document.getElementById('qrBox').classList.add('hidden'); }
       }, 1000);
     }
 
+    function encodeScreenshot(inp) {
+      const file = inp.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { depScreenshotBase64 = reader.result; };
+      reader.readAsDataURL(file);
+    }
+
     async function submitDeposit() {
-      const amt = document.getElementById('depAmount').value;
+
+      const amount = document.getElementById('depAmt').value;
       const utr = document.getElementById('depUtr').value;
-      const file = document.getElementById('depFile').files[0];
-      if (!utr) return alert('12-digit UTR number daalein!');
-      const fd = new FormData();
-      fd.append('userId', currentUser.id);
-      fd.append('amount', amt);
-      fd.append('utr', utr);
-      if (file) fd.append('screenshot', file);
-      const res = await fetch('/api/deposit', { method: 'POST', body: fd });
+      const res = await fetch('/api/deposit', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ userId: currentUser.id, amount, utr, screenshot: depScreenshotBase64 }) });
       const data = await res.json();
       alert(data.message);
-      clearInterval(qrInterval);
-      document.getElementById('qrSection').classList.add('hidden');
       refreshUser();
     }
 
-    async function withdrawReq() {
-      const amount = document.getElementById('withAmount').value;
-      const upi = document.getElementById('withUpi').value;
-      if (!amount || !upi) return alert('Amount aur UPI ID bharein!');
-      if (Number(amount) < 100) return alert('Minimum ₹100 withdraw kar sakte hain!');
-      if (currentUser.wallet < 100) return alert('Withdraw ke liye kam se kam ₹100 balance hona zaroori hai!');
+    async function submitWithdraw() {
+      const amount = document.getElementById('witAmt').value;
+      const upi = document.getElementById('witUpi').value;
       const res = await fetch('/api/withdraw', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ userId: currentUser.id, amount, upi }) });
       const data = await res.json();
       alert(data.message);
       refreshUser();
     }
 
-    function switchTab(tab, el, isFromPoster = false) {
-      document.querySelectorAll('.nav div').forEach(d => d.classList.remove('active'));
-      el.classList.add('active');
-      ['homeTab', 'matchesTab', 'walletTab', 'profileTab'].forEach(id => document.getElementById(id).classList.add('hidden'));
-      document.getElementById(tab + 'Tab').classList.remove('hidden');
-      if (tab === 'matches') {
-        if (isFromPoster) {
-          document.getElementById('modeMatchesView').classList.remove('hidden');
-          document.getElementById('myMatchesView').classList.add('hidden');
-        } else {
-          document.getElementById('modeMatchesView').classList.add('hidden');
-          document.getElementById('myMatchesView').classList.remove('hidden');
-          renderMatches();
-        }
-      }
-      refreshUser();
-    }
+    if (currentUser) startApp();
+    setInterval(() => { if (currentUser) { refreshUser(); loadMatches(); } }, 15000);
   </script>
-
-<script>window.addEventListener("load", () => { if(typeof initAvatars === "function") initAvatars(); });</script>
 </body>
 </html>
