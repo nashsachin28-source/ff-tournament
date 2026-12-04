@@ -76,12 +76,12 @@
     </div>
 
     <div id="forgotBox" class="card hidden">
-      <h3 style="color:#fbbf24; margin-bottom:10px;">🔑 Reset Password (OTP)</h3>
+      <h3 style="color:#fbbf24; margin-bottom:10px;">🔑 Reset Password (Gmail OTP)</h3>
       <div style="display:flex; gap:6px;">
-        <input type="number" id="fpPhone" placeholder="Registered Mobile Number">
+        <input type="email" id="fpEmail" placeholder="Registered Gmail ID">
         <button class="btn-green" style="width:45%;" onclick="sendForgotOtp()">Send OTP</button>
       </div>
-      <input type="number" id="fpOtp" placeholder="Enter 4-Digit OTP">
+      <input type="number" id="fpOtp" placeholder="Enter 4-Digit Gmail OTP">
       <input type="password" id="fpNewPass" placeholder="Create New Password">
       <button onclick="resetPassword()">VERIFY OTP & RESET</button>
       <p style="text-align:center; margin-top:12px; font-size:13px; color:#fbbf24; cursor:pointer;" onclick="showAuth('loginBox')">⬅ Back to Login</p>
@@ -90,11 +90,12 @@
     <div id="signupBox" class="card hidden">
       <h3 style="color:#fbbf24; margin-bottom:10px;">Player Sign Up</h3>
       <input type="text" id="regName" placeholder="Full Name">
+      <input type="number" id="regPhone" placeholder="10-Digit Mobile Number">
       <div style="display:flex; gap:6px;">
-        <input type="number" id="regPhone" placeholder="10-Digit Mobile Number">
+        <input type="email" id="regEmail" placeholder="Gmail ID (e.g. name@gmail.com)">
         <button class="btn-green" style="width:45%;" onclick="sendOtp()">Send OTP</button>
       </div>
-      <input type="number" id="regOtp" placeholder="Enter 4-Digit OTP">
+      <input type="number" id="regOtp" placeholder="Enter 4-Digit Gmail OTP">
       <input type="text" id="regUid" placeholder="Free Fire UID">
       <input type="text" id="regFfName" placeholder="Free Fire In-Game Name">
       <input type="password" id="regPass" placeholder="Create Password">
@@ -249,8 +250,9 @@
     }
 
     async function sendOtp() {
+      const email = document.getElementById('regEmail').value.trim();
       const phone = document.getElementById('regPhone').value.trim();
-      const res = await fetch('/api/send-otp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ phone }) });
+      const res = await fetch('/api/send-otp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ email, phone }) });
       const data = await res.json();
       alert(data.message);
     }
@@ -258,6 +260,7 @@
     async function signup() {
       const body = {
         name: document.getElementById('regName').value,
+        email: document.getElementById('regEmail').value,
         phone: document.getElementById('regPhone').value,
         otp: document.getElementById('regOtp').value,
         ffUid: document.getElementById('regUid').value,
@@ -284,17 +287,17 @@
     }
 
     async function sendForgotOtp() {
-      const phone = document.getElementById('fpPhone').value.trim();
-      const res = await fetch('/api/forgot-otp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ phone }) });
+      const email = document.getElementById('fpEmail').value.trim();
+      const res = await fetch('/api/forgot-otp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ email }) });
       const data = await res.json();
       alert(data.message);
     }
 
     async function resetPassword() {
-      const phone = document.getElementById('fpPhone').value.trim();
+      const email = document.getElementById('fpEmail').value.trim();
       const otp = document.getElementById('fpOtp').value.trim();
       const newPassword = document.getElementById('fpNewPass').value.trim();
-      const res = await fetch('/api/reset-password', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ phone, otp, newPassword }) });
+      const res = await fetch('/api/reset-password', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ email, otp, newPassword }) });
       const data = await res.json();
       alert(data.message);
       if (res.ok) showAuth('loginBox');

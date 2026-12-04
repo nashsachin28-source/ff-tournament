@@ -1,6 +1,15 @@
 const express = require('express');
 const fs = require('fs');
 const mongoose = require('mongoose');
+const nodemailer = require('nodemailer');
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: 'nashsachin28@gmail.com',
+    pass: 'szwfaaqihvqvzpsw'
+  }
+});
+
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -49,27 +58,44 @@ function writeDB(data) {
 const otpStore = {};
 const forgotOtpStore = {};
 
-app.post('/api/send-otp', (req, res) => {
+app.post('/api/send-otp', async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
   const phone = String(req.body.phone || '').trim();
+  if (!email.includes('@gmail.com')) return res.status(400).json({ message: 'Sahi @gmail.com address daalein!' });
   if (phone.length !== 10) return res.status(400).json({ message: '10 digit ka sahi mobile number daalein!' });
   const db = readDB();
-  if (db.users.find(u => u.phone === phone)) return res.status(400).json({ message: 'Ye number pehle se registered hai! Login karein.' });
+  if (db.users.find(u => u.email === email || u.phone === phone)) {
+    return res.status(400).json({ message: 'Ye Gmail ya Mobile Number pehle se registered hai! Login karein.' });
+  }
   const otp = Math.floor(1000 + Math.random() * 9000).toString();
-  otpStore[phone] = otp;
-  res.json({ message: `OTP bhej diya gaya hai! (Demo OTP: ${otp})` });
+  otpStore[email] = otp;
+  try {
+    await transporter.sendMail({
+      from: '"Nash Scrims" <nashsachin28@gmail.com>',
+      to: email,
+      subject: 'Nash Scrims - Registration OTP',
+      text: `Aapka Nash Scrims Registration OTP hai: ${otp}\nIs OTP ko kisi ke saath share na karein.`
+    });
+    res.json({ message: 'OTP aapke Gmail par bhej diya gaya hai! Apna Gmail Inbox (ya Spam folder) check karein.' });
+  } catch (e) {
+    res.status(500).json({ message: 'Email bhejne mein error aaya: ' + e.message });
+  }
 });
 
 app.post('/api/signup', (req, res) => {
-  const { name, phone, otp, ffUid, ffName, password } = req.body;
+  const { name, email, phone, otp, ffUid, ffName, password } = req.body;
+  const cleanEmail = String(email || '').trim().toLowerCase();
   const cleanPhone = String(phone || '').trim();
-  if (!otpStore[cleanPhone] || otpStore[cleanPhone] !== String(otp || '').trim()) {
-    return res.status(400).json({ message: 'Galat OTP! Pehle Send OTP par click karein.' });
+  if (!otpStore[cleanEmail] || otpStore[cleanEmail] !== String(otp || '').trim()) {
+    return res.status(400).json({ message: 'Galat OTP! Apne Gmail par aaya 4-digit OTP daalein.' });
   }
   const db = readDB();
-  if (db.users.find(u => u.phone === cleanPhone)) return res.status(400).json({ message: 'Ye number pehle se registered hai!' });
-  delete otpStore[cleanPhone];
+  if (db.users.find(u => u.email === cleanEmail || u.phone === cleanPhone)) {
+    return res.status(400).json({ message: 'Ye Gmail ya Mobile Number pehle se registered hai!' });
+  }
+  delete otpStore[cleanEmail];
   const newUser = {
-    id: 'U' + Date.now(), name: String(name || 'Player').trim(), phone: cleanPhone,
+    id: 'U' + Date.now(), name: String(name || 'Player').trim(), email: cleanEmail, phone: cleanPhone,
     ffUid: String(ffUid || '').trim(), ffName: String(ffName || '').trim(), password: String(password || '').trim(),
     wallet: Number(db.settings.welcomeBonus) || 0, matchesPlayed: 0, wins: 0, kills: 0, earnings: 0
   };
@@ -87,29 +113,40 @@ app.post('/api/login', (req, res) => {
   res.json({ user });
 });
 
-app.post('/api/forgot-otp', (req, res) => {
-  const phone = String(req.body.phone || '').trim();
-  if (phone.length !== 10) return res.status(400).json({ message: '10 digit ka sahi mobile number daalein!' });
+app.post('/api/forgot-otp', async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  if (!email.includes('@gmail.com')) return res.status(400).json({ message: 'Sahi @gmail.com address daalein!' });
   const db = readDB();
-  if (!db.users.find(u => u.phone === phone)) return res.status(404).json({ message: 'Ye mobile number registered nahi hai!' });
+  const user = db.users.find(u => u.email === email);
+  if (!user) return res.status(404).json({ message: 'Ye Gmail address registered nahi hai!' });
   const otp = Math.floor(1000 + Math.random() * 9000).toString();
-  forgotOtpStore[phone] = otp;
-  res.json({ message: `Password Reset OTP bhej diya gaya hai! (Demo OTP: ${otp})` });
+  forgotOtpStore[email] = otp;
+  try {
+    await transporter.sendMail({
+      from: '"Nash Scrims" <nashsachin28@gmail.com>',
+      to: email,
+      subject: 'Nash Scrims - Password Reset OTP',
+      text: `Aapka Nash Scrims Password Reset OTP hai: ${otp}`
+    });
+    res.json({ message: 'Reset OTP aapke Gmail par bhej diya gaya hai! Inbox ya Spam folder check karein.' });
+  } catch (e) {
+    res.status(500).json({ message: 'Email bhejne mein error: ' + e.message });
+  }
 });
 
 app.post('/api/reset-password', (req, res) => {
-  const phone = String(req.body.phone || '').trim();
+  const email = String(req.body.email || '').trim().toLowerCase();
   const otp = String(req.body.otp || '').trim();
   const newPassword = String(req.body.newPassword || '').trim();
-  if (!forgotOtpStore[phone] || forgotOtpStore[phone] !== otp) return res.status(400).json({ message: 'Galat OTP!' });
+  if (!forgotOtpStore[email] || forgotOtpStore[email] !== otp) return res.status(400).json({ message: 'Galat OTP!' });
   if (newPassword.length < 4) return res.status(400).json({ message: 'Kam se kam 4 digit ka naya password daalein!' });
   const db = readDB();
-  const user = db.users.find(u => u.phone === phone);
+  const user = db.users.find(u => u.email === email);
   if (!user) return res.status(404).json({ message: 'User nahi mila!' });
-  delete forgotOtpStore[phone];
+  delete forgotOtpStore[email];
   user.password = newPassword;
   writeDB(db);
-  res.json({ message: 'Password reset ho gaya! Ab login karein.' });
+  res.json({ message: 'Password reset ho gaya! Ab naye password se login karein.' });
 });
 app.get('/api/user/:id', (req, res) => {
   const db = readDB();
