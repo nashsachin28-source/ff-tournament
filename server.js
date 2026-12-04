@@ -140,13 +140,15 @@ app.post('/api/admin/login', (req, res) => {
 });
 
 app.post('/api/admin/settings', (req, res) => {
+  const db = readDB() || {};
+  if (!db.settings) db.settings = {};
   const { upiId, adminPass, welcomeBonus } = req.body;
-  const db = readDB();
-  if (upiId) db.settings.upiId = upiId;
-  if (adminPass) db.settings.adminPass = adminPass;
-  if (welcomeBonus !== undefined) db.settings.welcomeBonus = Number(welcomeBonus);
+  if (upiId !== undefined) db.settings.upiId = String(upiId).trim();
+  if (adminPass !== undefined && String(adminPass).trim()) db.settings.adminPass = String(adminPass).trim();
+  if (welcomeBonus !== undefined) db.settings.welcomeBonus = Number(welcomeBonus) || 0;
   writeDB(db);
-  res.json({ message: 'Settings update ho gayi!' });
+  res.json({ success: true, message: "Settings Permanent Save Ho Gayi!", settings: db.settings });
+});
 });
 
 app.post('/api/admin/create-match', (req, res) => {
