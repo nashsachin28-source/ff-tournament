@@ -139,15 +139,7 @@ app.post('/api/admin/login', (req, res) => {
   }
 });
 
-app.post('/api/admin/settings', (req, res) => {
-  const db = readDB() || {};
-  if (!db.settings) db.settings = {};
-  const { upiId, adminPass, welcomeBonus } = req.body;
-  if (upiId !== undefined) db.settings.upiId = String(upiId).trim();
-  if (adminPass !== undefined && String(adminPass).trim()) db.settings.adminPass = String(adminPass).trim();
-  if (welcomeBonus !== undefined) db.settings.welcomeBonus = Number(welcomeBonus) || 0;
-  writeDB(db);
-  res.json({ success: true, message: "Settings Permanent Save Ho Gayi!", settings: db.settings });
+
 });
 });
 
@@ -274,6 +266,17 @@ app.post('/api/reset-password', (req, res) => {
   user.password = newPassword;
   writeDB(db);
   res.json({ message: 'Password successfully reset ho gaya! Ab naye password se login karein.' });
+});
+
+
+app.post("/api/admin/settings", (req, res) => {
+  const db = readDB() || {};
+  if (!db.settings) db.settings = {};
+  if (req.body.upiId !== undefined) db.settings.upiId = String(req.body.upiId).trim();
+  if (req.body.adminPass && String(req.body.adminPass).trim()) db.settings.adminPass = String(req.body.adminPass).trim();
+  if (req.body.welcomeBonus !== undefined) db.settings.welcomeBonus = Number(req.body.welcomeBonus) || 0;
+  writeDB(db);
+  res.json({ success: true, message: "Settings Permanent Save Ho Gayi!" });
 });
 
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

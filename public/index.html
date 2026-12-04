@@ -535,7 +535,7 @@
     }
 
     function updateProfileStats(txns) {
-      initAvatars();
+      if(typeof initAvatars === "function") initAvatars();
       document.getElementById('profHeaderName').innerText = currentUser.name;
       document.getElementById('profHeaderIgn').innerText = currentUser.ffName || currentUser.name;
 
@@ -789,5 +789,6 @@
     }
   </script>
 
+<script>window.addEventListener("load", () => { if(typeof initAvatars === "function") initAvatars(); });</script>
 </body>
 </html>
