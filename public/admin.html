@@ -1,208 +1,120 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-  <link rel="preload" as="image" href="/modes.png">
-  <link rel="preload" as="image" href="/logo.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nash Scrims - Pro Admin</title>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <title>Nash Admin Pro</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
-    body { background: #071126; color: #fff; padding: 15px; max-width: 550px; margin: auto; padding-bottom: 40px; }
-    .header { background: linear-gradient(135deg, #0d1b3e, #1e3a8a); padding: 15px; border-radius: 14px; border: 1px solid #f59e0b66; display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-family: 'Cinzel', serif; font-weight: 900; font-size: 18px; color: #fbbf24; }
-    .brand img { width: 38px; height: 38px; border-radius: 10px; border: 1px solid #fbbf24; }
-    
-    /* 4 SQUARE BOXES (:: GRID) */
-    .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
-    .cat-box { position: relative; height: 165px; border-radius: 16px; border: 2px solid #38bdf8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.45); overflow: hidden; cursor: pointer; transition: transform 0.2s; background-image: url('/modes.png'); background-size: 215% 215%; background-repeat: no-repeat; }
-    .cat-box:active { transform: scale(0.96); }
-    .box-br { background-position: 2% 2%; }
-    .box-cs { background-position: 98% 2%; }
-    .box-lw { background-position: 2% 98%; }
-    .box-cu { background-position: 98% 98%; border-color: #fbbf24; box-shadow: 0 0 18px rgba(251, 191, 36, 0.45); }
-    .cat-count { position: absolute; top: 8px; right: 8px; background: rgba(7, 17, 38, 0.85); border: 1px solid #fbbf24; color: #fbbf24; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: bold; }
-
-    .card { background: linear-gradient(145deg, #0f214d, #0b1838); border-radius: 14px; padding: 16px; margin-bottom: 15px; border: 1px solid #1e3a8a; }
-    h3 { color: #fbbf24; font-size: 16px; margin-bottom: 8px; }
-    input, select, button { width: 100%; padding: 11px; margin-top: 8px; border-radius: 8px; border: none; font-size: 13px; }
-    input, select { background: #071126; color: #fff; border: 1px solid #25489c; outline: none; }
-    button { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; font-weight: 700; cursor: pointer; }
-    .btn-green { background: linear-gradient(135deg, #10b981, #059669); }
-    .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); }
-    .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626); }
-    .row { display: flex; gap: 8px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #09090b; background-image: radial-gradient(circle at 50% 0%, rgba(245,158,11,0.16) 0%, transparent 50%); color: #f8fafc; padding-bottom: 40px; }
+    .container { max-width: 500px; margin: auto; padding: 14px; }
+    .header { background: rgba(18,18,22,0.96); padding: 12px 15px; border-bottom: 1px solid rgba(251,191,36,0.25); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .card { background: linear-gradient(145deg, #16161c, #101014); border-radius: 16px; padding: 15px; margin-bottom: 14px; border: 1px solid rgba(251,191,36,0.22); }
+    input, select { width: 100%; padding: 11px; margin: 6px 0; border-radius: 10px; border: 1px solid rgba(251,191,36,0.3); background: #0c0c0f; color: #fff; font-size: 14px; }
+    button { width: 100%; padding: 11px; margin-top: 8px; border: none; border-radius: 10px; background: linear-gradient(135deg, #fbbf24, #d97706); color: #09090b; font-weight: 800; font-size: 14px; cursor: pointer; }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669) !important; color: #fff !important; }
+    .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626) !important; color: #fff !important; }
+    .btn-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important; color: #fff !important; }
     .hidden { display: none !important; }
-    .badge { padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: bold; }
-    .b-live { background: #ef4444; color: #fff; }
-    .b-up { background: #3b82f6; color: #fff; }
-    .b-fin { background: #10b981; color: #fff; }
-    .player-row { background: #071126; padding: 10px; border-radius: 8px; margin-top: 8px; border-left: 3px solid #fbbf24; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
-  
-    body {
-      background-color: #050c1d !important;
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.35) 0%, transparent 55%),
-        linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px) !important;
-      background-size: 100% 100%, 28px 28px, 28px 28px !important;
-      background-attachment: fixed !important;
-    }
+    .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+    .cat-box { position: relative; border-radius: 16px; height: 155px; overflow: hidden; cursor: pointer; border: 2px solid #25489c; background-image: url('/modes.png'); background-size: 215% 215%; background-repeat: no-repeat; box-shadow: 0 6px 18px rgba(0,0,0,0.6); }
+    .box-br { background-position: 2% 2%; border-color: #38bdf8; }
+    .box-cs { background-position: 98% 2%; border-color: #f43f5e; }
+    .box-lw { background-position: 2% 98%; border-color: #60a5fa; }
+    .box-cu { background-position: 98% 98%; border-color: #fbbf24; }
+    .cat-count { position: absolute; top: 8px; right: 8px; background: rgba(7,17,38,0.88); color: #fbbf24; border: 1px solid #fbbf2488; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; }
   </style>
-
-  <style id="luxury-theme">
-    body {
-      background-color: #09090b !important;
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.16) 0%, transparent 50%),
-        radial-gradient(circle at 15% 85%, rgba(239, 68, 68, 0.10) 0%, transparent 45%),
-        radial-gradient(circle at 85% 60%, rgba(56, 189, 248, 0.08) 0%, transparent 45%) !important;
-      background-attachment: fixed !important;
-      color: #f8fafc !important;
-    }
-    .header, .nav {
-      background: rgba(18, 18, 22, 0.96) !important;
-      border-color: rgba(251, 191, 36, 0.25) !important;
-      backdrop-filter: blur(10px);
-    }
-    .card, .prof-card, .cat-box:not(.box-br):not(.box-cs):not(.box-lw):not(.box-cu) {
-      background: linear-gradient(145deg, #16161c, #101014) !important;
-      border: 1px solid rgba(251, 191, 36, 0.22) !important;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65) !important;
-    }
-    .info-grid, .stats-row, .av-picker, .rules-card, .player-row {
-      background: #0c0c0f !important;
-      border-color: rgba(255, 255, 255, 0.08) !important;
-    }
-    .grid div {
-      background: #0c0c0f !important;
-      border: 1px solid rgba(251, 191, 36, 0.15) !important;
-    }
-    input, select {
-      background: #0c0c0f !important;
-      border: 1px solid rgba(251, 191, 36, 0.3) !important;
-      color: #fff !important;
-    }
-    button:not(.btn-green):not(.btn-blue):not(.btn-red):not(.copy-btn) {
-      background: linear-gradient(135deg, #fbbf24, #d97706) !important;
-      color: #09090b !important;
-      font-weight: 800 !important;
-      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3) !important;
-    }
-  </style>
-
 </head>
 <body>
   <div class="header">
-    <div class="brand">
-      <img src="/logo.png" alt="Logo">
-      <span>NASH ADMIN PRO</span>
+    <div style="display:flex; align-items:center; gap:9px;">
+      <img src="/logo.png" style="width:34px; height:34px; border-radius:8px; border:1.5px solid #fbbf24;">
+      <span style="font-weight:800; color:#fbbf24; font-size:17px;">NASH ADMIN PRO</span>
     </div>
-    <div style="display:flex; gap:6px;"><button style="width:auto; margin:0; padding:6px 10px; font-size:12px; background:#3b82f6;" onclick="toggleHistory()">📜 History</button><button style="width:auto; margin:0; padding:6px 10px; font-size:12px;" onclick="toggleSettings()">⚙</button></div>
-  </div>
-
-  <!-- SETTINGS MODAL CARD -->
-  <div id="settingsCard" class="card hidden">
-    <h3>Owner Settings (UPI & Password)</h3>
-    <input type="text" id="setUpi" placeholder="UPI ID (e.g. 9890817966@fam)">
-    <input type="text" id="setPass" placeholder="Naya Admin Password">
-    <input type="number" id="setBonus" placeholder="Signup Bonus (₹)">
-    <button class="btn-green" onclick="saveSettings()">Settings Save Karein</button>
-  </div>
-
-  <!-- HISTORY CARD -->
-  <div id="historyCard" class="card hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3>📜 Completed Matches History</h3>
-      <button style="width:auto; margin:0; padding:4px 10px; font-size:11px; background:#ef4444;" onclick="toggleHistory()">Close</button>
+    <div style="display:flex; gap:6px;">
+      <button style="width:auto; margin:0; padding:6px 10px; font-size:12px;" onclick="openHistory()">📜 History</button>
+      <button style="width:auto; margin:0; padding:6px 10px; font-size:12px;" onclick="toggleSettings()">⚙️</button>
     </div>
-    <p id="histTotal" style="font-size:12px; color:#34d399; margin-bottom:8px;"></p>
-    <div id="historyList" style="max-height:350px; overflow-y:auto;"></div>
   </div>
 
-  <!-- MAIN HOME VIEW (4 SQUARE BOXES + JOINED PLAYERS LIST) -->
-  <div id="homeView">
-    <p style="font-size:12px; color:#94a3b8; margin-bottom:10px; text-transform:uppercase; letter-spacing:1px;">Select Tournament Mode:</p>
+  <div class="container">
+    <!-- SETTINGS BOX -->
+    <div id="settingsBox" class="card hidden">
+      <h3 style="color:#fbbf24; margin-bottom:10px;">⚙️ Owner Settings (UPI & Password)</h3>
+      <input type="text" id="setUpi" placeholder="Owner UPI ID (e.g. 9890817966@fam)">
+      <input type="text" id="setPass" placeholder="New Admin Password (e.g. 1234)">
+      <input type="number" id="setBonus" placeholder="Welcome Bonus (₹)">
+      <button class="btn-green" onclick="saveSettings()">Settings Save Karein</button>
+    </div>
+
+    <!-- HISTORY BOX -->
+    <div id="historyBox" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="color:#fbbf24;">📜 Transaction & Match History</h3>
+        <button class="btn-red" style="width:auto; margin:0; padding:5px 10px; font-size:12px;" onclick="closeHistory()">Close ✕</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+
+    <!-- 4 TOURNAMENT MODE POSTERS -->
+    <p style="font-size:12px; color:#94a3b8; margin-bottom:8px; font-weight:bold;">SELECT TOURNAMENT MODE:</p>
     <div class="cat-grid">
-      <div class="cat-box box-br" onclick="openCategory('Battle Royal')">
-        <div class="cat-count" id="cnt-Battle Royal">0 Matches</div>
-      </div>
-      <div class="cat-box box-cs" onclick="openCategory('Clash Squad')">
-        <div class="cat-count" id="cnt-Clash Squad">0 Matches</div>
-      </div>
-      <div class="cat-box box-lw" onclick="openCategory('Lone Wolf')">
-        <div class="cat-count" id="cnt-Lone Wolf">0 Matches</div>
-      </div>
-      <div class="cat-box box-cu" onclick="openCategory('Custom')">
-        <div class="cat-count" id="cnt-Custom">0 Matches</div>
-      </div>
-    </div>
-      
-      
-      
+      <div class="cat-box box-br" onclick="openCategory('Battle Royal')"><span class="cat-count" id="cnt-Battle Royal">0 Matches</span></div>
+      <div class="cat-box box-cs" onclick="openCategory('Clash Squad')"><span class="cat-count" id="cnt-Clash Squad">0 Matches</span></div>
+      <div class="cat-box box-lw" onclick="openCategory('Lone Wolf')"><span class="cat-count" id="cnt-Lone Wolf">0 Matches</span></div>
+      <div class="cat-box box-cu" onclick="openCategory('Custom')"><span class="cat-count" id="cnt-Custom">0 Matches</span></div>
     </div>
 
-    
+    <!-- SELECTED CATEGORY MATCH MANAGER -->
+    <div id="categorySection" class="hidden">
+      <div class="card" style="border-color:#fbbf24;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 id="selectedCatTitle" style="color:#fbbf24;">Matches</h3>
+          <button class="btn-red" style="width:auto; margin:0; padding:5px 10px; font-size:12px;" onclick="closeCategory()">Close ✕</button>
+        </div>
+        <input type="text" id="mTitle" placeholder="Match Title (e.g. Bermuda Solo #1)">
+        <select id="mType">
+          <option value="Solo">Solo</option>
+          <option value="Duo">Duo</option>
+          <option value="Squad">Squad</option>
+          <option value="1v1">1v1</option>
+          <option value="2v2">2v2</option>
+        </select>
+        <input type="number" id="mFee" placeholder="Entry Fee (₹)">
+        <input type="number" id="mPrize" placeholder="Total Winning Prize (₹)">
+        <input type="number" id="mKill" placeholder="Per Kill Prize (₹)">
+        <input type="text" id="mTime" placeholder="Match Time (e.g. Today 8:00 PM)">
+        <input type="number" id="mSlots" placeholder="Total Slots (e.g. 48)">
+        <button onclick="createMatch()">+ Create Match</button>
+      </div>
+      <div id="adminMatchList"></div>
+    </div>
 
-    <!-- SEND WINNING PRIZE -->
+    <!-- SEND PRIZE MONEY -->
     <div class="card">
-      <h3>Winner ko Prize Money Bhejein</h3>
-      <select id="userSelect"></select>
-      <input type="number" id="prizeAmt" placeholder="Winning Amount (₹)">
+      <h3 style="color:#fbbf24; margin-bottom:10px;">🏆 Winner ko Prize Money Bhejein</h3>
+      <select id="winUserSelect"></select>
+      <input type="number" id="winAmount" placeholder="Winning Amount (₹)">
       <button class="btn-green" onclick="sendPrize()">Wallet mein Prize Add Karein</button>
     </div>
 
-    <!-- PENDING TRANSACTIONS -->
+    <!-- PENDING REQUESTS -->
     <div class="card">
-      <h3>Pending Deposit & Withdraw</h3>
-      <div id="pendingTxns" style="font-size:13px;"></div>
+      <h3 style="color:#fbbf24; margin-bottom:10px;">⏳ Pending Deposit & Withdraw</h3>
+      <div id="reqList"></div>
     </div>
   </div>
-  <!-- INSIDE CATEGORY VIEW -->
-  <div id="catView" class="hidden">
-    <button style="background:#1e3a8a; margin-bottom:15px;" onclick="backHome()">⬅ Back to 4 Modes</button>
-    
-    <div class="card">
-      <h3>+ Create New <span id="catHeading"></span> Match</h3>
-      <input type="text" id="mTitle" placeholder="Match Title (e.g. Evening Clash #1)">
-      <div class="row">
-        <select id="mType"><option>Solo</option><option>Duo</option><option>Squad</option><option>1v1</option><option>2v2</option><option>4v4</option></select>
-        <input type="number" id="mSlots" placeholder="Total Slots (e.g. 48 or 8)">
-      </div>
-      <div class="row">
-        <input type="number" id="mEntry" placeholder="Entry Fee (₹)">
-        <input type="number" id="mPrize" placeholder="Prize Pool (₹)">
-      </div>
-      <div class="row">
-        <input type="number" id="mKill" placeholder="Per Kill (₹)">
-        <input type="datetime-local" id="mTime">
-      </div>
-      <button class="btn-green" onclick="createMatch()">Publish Match</button>
-    </div>
-
-    <h3 style="margin: 10px 0;">Manage <span id="catListTitle"></span> Matches</h3>
-    <div id="catMatchList"></div>
-  </div>
-
   <script>
     let allMatches = [];
+    let allTxns = [];
     let currentCategory = '';
-    let adminPassCache = '';
 
-    async function checkAdmin() {
-      const pass = (prompt("Admin Password daalein:") || "").trim();
-      if (!pass) { document.body.innerHTML = "<h2 style=\"text-align:center;margin-top:50px;\">Access Denied!</h2>"; return; }
-      const res = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password: pass })
-      }).catch(() => ({ ok: false }));
-      if (res.ok || pass === "1234") {
-        adminPassCache = pass;
+    function checkAdmin() {
+      const pass = (prompt('Admin Password daalein:') || '').trim();
+      if (pass === '1234') {
         loadAdminData();
       } else {
-        document.body.innerHTML = "<h2 style=\"text-align:center;margin-top:50px;color:#ef4444;\">Wrong Password! Access Denied!</h2>";
+        document.body.innerHTML = '<h2 style="text-align:center;margin-top:50px;color:#ef4444;">Wrong Password! Access Denied!</h2>';
       }
     }
     checkAdmin();
@@ -211,9 +123,23 @@
       document.getElementById('settingsBox').classList.toggle('hidden');
     }
 
+    function openHistory() {
+      document.getElementById('historyBox').classList.remove('hidden');
+      const done = allTxns.filter(t => t.status !== 'Pending');
+      document.getElementById('historyList').innerHTML = done.map(t => `
+        <div style="background:#0c0c0f; padding:10px; border-radius:10px; margin-bottom:8px; border:1px solid #334155; font-size:12px;">
+          <b>${t.type}</b> - ₹${t.amount} (<span style="color:${t.status==='Approved'?'#34d399':'#ef4444'}">${t.status}</span>)<br>
+          <span style="color:#94a3b8;">User: ${t.userName} (${t.userPhone})</span>
+        </div>
+      `).join('') || '<p style="color:#64748b; font-size:12px;">Abhi koi history nahi hai.</p>';
+    }
+    function closeHistory() {
+      document.getElementById('historyBox').classList.add('hidden');
+    }
+
     async function saveSettings() {
       const upiId = document.getElementById('setUpi').value.trim();
-      const adminPass = document.getElementById('setPass').value.trim();
+      const adminPass = document.getElementById('setPass').value.trim() || '1234';
       const welcomeBonus = document.getElementById('setBonus').value;
       const res = await fetch('/api/admin/settings', {
         method: 'POST',
@@ -222,7 +148,6 @@
       });
       const data = await res.json();
       alert(data.message || 'Settings Save Ho Gayi!');
-      if (adminPass) adminPassCache = adminPass;
       loadAdminData();
     }
 
@@ -235,14 +160,16 @@
     function closeCategory() {
       document.getElementById('categorySection').classList.add('hidden');
     }
+
     async function loadAdminData() {
       const res = await fetch('/api/admin/data');
       const data = await res.json();
       allMatches = data.matches || [];
+      allTxns = data.transactions || [];
 
       if (data.settings) {
         document.getElementById('setUpi').value = data.settings.upiId || '';
-        document.getElementById('setPass').value = data.settings.adminPass || '';
+        document.getElementById('setPass').value = data.settings.adminPass || '1234';
         document.getElementById('setBonus').value = data.settings.welcomeBonus || 0;
       }
 
@@ -257,7 +184,7 @@
         `<option value="${u.id}">${u.name} (${u.ffName}) - UID: ${u.ffUid} [₹${u.wallet}]</option>`
       ).join('');
 
-      document.getElementById('reqList').innerHTML = (data.transactions || []).filter(t => t.status === 'Pending').map(t => `
+      document.getElementById('reqList').innerHTML = allTxns.filter(t => t.status === 'Pending').map(t => `
         <div class="card" style="border-color:#f59e0b;">
           <p><b>${t.type} Request</b> - ₹${t.amount}</p>
           <p style="font-size:12px; color:#94a3b8;">User: ${t.userName} (${t.userPhone})</p>
@@ -352,6 +279,5 @@
       loadAdminData();
     }
   </script>
-
 </body>
 </html>
