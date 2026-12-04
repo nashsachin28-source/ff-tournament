@@ -38,25 +38,22 @@
   </div>
 
   <div class="container">
-    <!-- SETTINGS BOX -->
     <div id="settingsBox" class="card hidden">
-      <h3 style="color:#fbbf24; margin-bottom:10px;">⚙️ Owner Settings (UPI & Password)</h3>
+      <h3 style="color:#fbbf24; margin-bottom:10px;">⚙️ Owner Settings (UPI, Bonus & Password)</h3>
       <input type="text" id="setUpi" placeholder="Owner UPI ID (e.g. 9890817966@fam)">
-      <input type="text" id="setPass" placeholder="New Admin Password (e.g. 1234)">
-      <input type="number" id="setBonus" placeholder="Welcome Bonus (₹)">
+      <input type="text" id="setPass" placeholder="Admin Password (e.g. 1234)">
+      <input type="number" id="setBonus" placeholder="Welcome Bonus Money (₹)">
       <button class="btn-green" onclick="saveSettings()">Settings Save Karein</button>
     </div>
 
-    <!-- HISTORY BOX -->
     <div id="historyBox" class="card hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="color:#fbbf24;">📜 Transaction & Match History</h3>
+        <h3 style="color:#fbbf24;">📜 Transaction History</h3>
         <button class="btn-red" style="width:auto; margin:0; padding:5px 10px; font-size:12px;" onclick="closeHistory()">Close ✕</button>
       </div>
       <div id="historyList"></div>
     </div>
 
-    <!-- 4 TOURNAMENT MODE POSTERS -->
     <p style="font-size:12px; color:#94a3b8; margin-bottom:8px; font-weight:bold;">SELECT TOURNAMENT MODE:</p>
     <div class="cat-grid">
       <div class="cat-box box-br" onclick="openCategory('Battle Royal')"><span class="cat-count" id="cnt-Battle Royal">0 Matches</span></div>
@@ -65,7 +62,6 @@
       <div class="cat-box box-cu" onclick="openCategory('Custom')"><span class="cat-count" id="cnt-Custom">0 Matches</span></div>
     </div>
 
-    <!-- SELECTED CATEGORY MATCH MANAGER -->
     <div id="categorySection" class="hidden">
       <div class="card" style="border-color:#fbbf24;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -74,11 +70,7 @@
         </div>
         <input type="text" id="mTitle" placeholder="Match Title (e.g. Bermuda Solo #1)">
         <select id="mType">
-          <option value="Solo">Solo</option>
-          <option value="Duo">Duo</option>
-          <option value="Squad">Squad</option>
-          <option value="1v1">1v1</option>
-          <option value="2v2">2v2</option>
+          <option value="Solo">Solo</option><option value="Duo">Duo</option><option value="Squad">Squad</option><option value="1v1">1v1</option><option value="2v2">2v2</option>
         </select>
         <input type="number" id="mFee" placeholder="Entry Fee (₹)">
         <input type="number" id="mPrize" placeholder="Total Winning Prize (₹)">
@@ -90,7 +82,6 @@
       <div id="adminMatchList"></div>
     </div>
 
-    <!-- SEND PRIZE MONEY -->
     <div class="card">
       <h3 style="color:#fbbf24; margin-bottom:10px;">🏆 Winner ko Prize Money Bhejein</h3>
       <select id="winUserSelect"></select>
@@ -98,7 +89,6 @@
       <button class="btn-green" onclick="sendPrize()">Wallet mein Prize Add Karein</button>
     </div>
 
-    <!-- PENDING REQUESTS -->
     <div class="card">
       <h3 style="color:#fbbf24; margin-bottom:10px;">⏳ Pending Deposit & Withdraw</h3>
       <div id="reqList"></div>
@@ -109,18 +99,18 @@
     let allTxns = [];
     let currentCategory = '';
 
-    async async function checkAdmin() {
-      const pass = (prompt("Admin Password daalein:") || "").trim();
-      if (!pass) { document.body.innerHTML = "<h2 style=\"text-align:center;margin-top:50px;\">Access Denied!</h2>"; return; }
-      const res = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+    async function checkAdmin() {
+      const pass = (prompt('Admin Password daalein:') || '').trim();
+      if (!pass) { document.body.innerHTML = '<h2 style="text-align:center;margin-top:50px;">Access Denied!</h2>'; return; }
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password: pass })
       });
       if (res.ok) {
         loadAdminData();
       } else {
-        document.body.innerHTML = "<h2 style=\"text-align:center;margin-top:50px;color:#ef4444;\">Wrong Password! Access Denied!</h2>";
+        document.body.innerHTML = '<h2 style="text-align:center;margin-top:50px;color:#ef4444;">Wrong Password! Access Denied!</h2>';
       }
     }
     checkAdmin();
@@ -144,22 +134,19 @@
     }
 
     async function saveSettings() {
-      try {
-        const upiId = document.getElementById("setUpi").value.trim();
-        const adminPass = document.getElementById("setPass").value.trim();
-        const welcomeBonus = document.getElementById("setBonus").value;
-        const res = await fetch("/api/admin/settings", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ upiId, adminPass, welcomeBonus })
-        });
-        const data = await res.json();
-        alert(data.message || "Settings Permanent Save Ho Gayi!");
-        loadAdminData();
-      } catch (e) {
-        alert("Error: " + e.message);
-      }
+      const upiId = document.getElementById('setUpi').value.trim();
+      const adminPass = document.getElementById('setPass').value.trim();
+      const welcomeBonus = document.getElementById('setBonus').value;
+      const res = await fetch('/api/admin/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ upiId, adminPass, welcomeBonus })
+      });
+      const data = await res.json();
+      alert(data.message || 'Settings Permanent Save Ho Gayi!');
+      loadAdminData();
     }
+
     function openCategory(cat) {
       currentCategory = cat;
       document.getElementById('selectedCatTitle').innerText = cat + ' Matches';
