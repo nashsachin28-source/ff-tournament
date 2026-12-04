@@ -133,8 +133,6 @@ app.post('/api/admin/login', (req, res) => {
   }
   res.status(401).json({ message: "Wrong Password!" });
 });
-  else res.status(401).json({ success: false });
-});
 
 app.post('/api/admin/settings', (req, res) => {
   const { upiId, adminPass, welcomeBonus } = req.body;
