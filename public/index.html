@@ -328,14 +328,31 @@
     }
 
     async function login() {
-      const phone = document.getElementById('loginPhone').value;
-      const password = document.getElementById('loginPass').value;
-      const res = await fetch('/api/login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ phone, password }) });
-      const data = await res.json();
-      if (!res.ok) return alert(data.message);
-      currentUser = data.user;
-      localStorage.setItem('nashUser', JSON.stringify(currentUser));
-      startApp();
+      const btn = document.querySelector('#loginBox button');
+      const phone = document.getElementById('loginPhone').value.trim();
+      const password = document.getElementById('loginPass').value.trim();
+      if (!phone || !password) return alert('Mobile Number aur Password dono daalein!');
+      const oldTxt = btn ? btn.innerText : 'LOGIN NOW';
+      if (btn) { btn.innerText = 'LOGGING IN... (Wait)'; btn.disabled = true; }
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.message || 'Mobile Number ya Password galat hai!');
+        } else {
+          currentUser = data.user;
+          localStorage.setItem('nashUser', JSON.stringify(currentUser));
+          startApp();
+        }
+      } catch (e) {
+        alert('Server start ho raha hai, 10 second baad dubara LOGIN NOW dabayein! (' + e.message + ')');
+      } finally {
+        if (btn) { btn.innerText = oldTxt; btn.disabled = false; }
+      }
     }
 
     async function sendForgotOtp() {
