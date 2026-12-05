@@ -535,11 +535,12 @@
       });
       const homeList = matches.filter(m => m.status === 'Upcoming' && (selectedMode === 'ALL' || (m.category || 'Battle Royal') === selectedMode));
       document.getElementById('homeMatchList').innerHTML = homeList.map(buildMatchCard).join('') || '<p style="color:#64748b; text-align:center;">Abhi koi upcoming match nahi hai.</p>';
+
       const joinedActive = currentUser ? matches.filter(m => m.joinedUsers.includes(currentUser.id) && m.status !== 'Finished') : [];
       document.getElementById('myJoinedList').innerHTML = joinedActive.map(buildMatchCard).join('') || '<p style="color:#64748b; text-align:center;">Abhi koi active joined match nahi hai.</p>';
 
       const finishedList = matches.filter(m => m.status === 'Finished');
-      document.getElementById('myFinishedList').innerHTML = finishedList.map(buildMatchCard).join('') || '<p style="color:#64748b; text-align:center;">Abhi koi finished match nahi hai.</p>'; text-align:center;">Aapne abhi koi match join nahi kiya hai.</p>';
+      document.getElementById('myFinishedList').innerHTML = finishedList.map(buildMatchCard).join('') || '<p style="color:#64748b; text-align:center;">Abhi koi finished match nahi hai.</p>';
     }
 
     async function joinMatch(matchId) {
