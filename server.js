@@ -1,3 +1,4 @@
+const QRCode = require('qrcode');
 const express = require('express');
 const fs = require('fs');
 const mongoose = require('mongoose');
@@ -306,6 +307,18 @@ app.post("/api/user/change-password", (req, res) => {
   u.password = String(newPassword).trim();
   writeDB(db);
   res.json({ message: "Password successfully update ho gaya!" });
+});
+
+
+app.get('/api/qr', async (req, res) => {
+  try {
+    const data = String(req.query.data || 'upi://pay?pa=9890817966@fam');
+    const png = await QRCode.toBuffer(data, { width: 240, margin: 1 });
+    res.set('Content-Type', 'image/png');
+    res.send(png);
+  } catch (e) {
+    res.status(500).send('QR Error');
+  }
 });
 
 app.listen(PORT, () => console.log(`Nash Scrims Server running on port ${PORT}`));
