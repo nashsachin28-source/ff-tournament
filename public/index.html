@@ -787,5 +787,64 @@
     if (currentUser) startApp();
     setInterval(() => { if (currentUser) { refreshUser(); loadMatches(); } }, 15000);
   </script>
+
+<style>
+  #nashToastBox {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translate(-50%, -140%) scale(0.95);
+    z-index: 99999;
+    min-width: 270px;
+    max-width: 92vw;
+    padding: 13px 18px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #181822, #0d111a);
+    border: 1.5px solid #fbbf24;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85), 0 0 18px rgba(251, 191, 36, 0.35);
+    color: #f8fafc;
+    font-size: 13.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+  }
+  #nashToastBox.show {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 1;
+  }
+  #nashToastBox.err {
+    border-color: #ef4444;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85), 0 0 18px rgba(239, 68, 68, 0.4);
+  }
+  #nashToastIcon {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+</style>
+<div id="nashToastBox"><span id="nashToastIcon">✨</span><span id="nashToastMsg"></span></div>
+<script>
+  (function() {
+    let toastTimer = null;
+    window.alert = function(msg) {
+      const box = document.getElementById('nashToastBox');
+      const txt = document.getElementById('nashToastMsg');
+      const ico = document.getElementById('nashToastIcon');
+      if (!box || !txt) return;
+      const str = String(msg || '');
+      const isErr = /galat|error|nahi|kam|wrong|denied|fail|minimum/i.test(str);
+      box.classList.toggle('err', isErr);
+      ico.innerText = isErr ? '⚠️' : '✅';
+      txt.innerText = str;
+      box.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { box.classList.remove('show'); }, 2800);
+    };
+  })();
+</script>
+
 </body>
 </html>
