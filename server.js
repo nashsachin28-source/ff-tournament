@@ -20,7 +20,7 @@ app.use(express.json({ limit: '15mb' }));
 app.use(express.static('public'));
 
 const DEFAULT_DB = {
-  settings: { upiId: '9890817966@fam', adminPass: '1234', welcomeBonus: 0 },
+  settings: { upiId: '9890817966@fam', adminPass: '1234', welcomeBonus: 0, referralBonus: 5 },
   users: [],
   matches: [],
   transactions: []
@@ -105,7 +105,7 @@ app.post('/api/send-otp', async (req, res) => {
 });
 
 app.post('/api/signup', (req, res) => {
-  const { name, email, phone, otp, ffUid, ffName, password } = req.body;
+  const { name, email, phone, otp, ffUid, ffName, password, referCode } = req.body;
   const cleanEmail = String(email || '').trim().toLowerCase();
   const cleanPhone = String(phone || '').trim();
   if (!otpStore[cleanEmail] || otpStore[cleanEmail] !== String(otp || '').trim()) {
@@ -116,11 +116,25 @@ app.post('/api/signup', (req, res) => {
     return res.status(400).json({ message: 'Ye Gmail ya Mobile Number pehle se registered hai!' });
   }
   delete otpStore[cleanEmail];
+  const myReferCode = 'NASH' + Math.floor(1000 + Math.random() * 9000);
+  const refBonus = Number(db.settings.referralBonus !== undefined ? db.settings.referralBonus : 5);
+  const cleanRef = String(referCode || '').trim().toUpperCase();
+  const referrer = cleanRef ? db.users.find(u => u.referCode === cleanRef) : null;
+  const startWallet = (Number(db.settings.welcomeBonus) || 0) + (referrer && refBonus > 0 ? refBonus : 0);
+
   const newUser = {
     id: 'U' + Date.now(), name: String(name || 'Player').trim(), email: cleanEmail, phone: cleanPhone,
     ffUid: String(ffUid || '').trim(), ffName: String(ffName || '').trim(), password: String(password || '').trim(),
-    wallet: Number(db.settings.welcomeBonus) || 0, matchesPlayed: 0, wins: 0, kills: 0, earnings: 0
+    referCode: myReferCode, referredBy: referrer ? referrer.id : '', referCount: 0, referEarnings: (referrer && refBonus > 0 ? refBonus : 0),
+    wallet: startWallet, matchesPlayed: 0, wins: 0, kills: 0, earnings: 0
   };
+  if (referrer && refBonus > 0) {
+    referrer.wallet = (referrer.wallet || 0) + refBonus;
+    referrer.referCount = (referrer.referCount || 0) + 1;
+    referrer.referEarnings = (referrer.referEarnings || 0) + refBonus;
+    db.transactions.push({ id: 'T' + Date.now() + 'R1', userId: referrer.id, userName: referrer.name, userPhone: referrer.phone, type: 'Refer Bonus', amount: refBonus, status: 'Approved', date: new Date().toLocaleString() });
+    db.transactions.push({ id: 'T' + Date.now() + 'R2', userId: newUser.id, userName: newUser.name, userPhone: newUser.phone, type: 'Refer Bonus', amount: refBonus, status: 'Approved', date: new Date().toLocaleString() });
+  }
   db.users.push(newUser);
   writeDB(db);
   res.json({ message: 'Account ban gaya!', user: newUser });
@@ -251,6 +265,7 @@ app.post('/api/admin/settings', (req, res) => {
   if (req.body.upiId !== undefined && String(req.body.upiId).trim()) db.settings.upiId = String(req.body.upiId).trim();
   if (req.body.adminPass !== undefined && String(req.body.adminPass).trim()) db.settings.adminPass = String(req.body.adminPass).trim();
   if (req.body.welcomeBonus !== undefined) db.settings.welcomeBonus = Number(req.body.welcomeBonus) || 0;
+  if (req.body.referralBonus !== undefined) db.settings.referralBonus = Number(req.body.referralBonus) || 0;
   writeDB(db);
   res.json({ success: true, message: 'Settings Permanent Save Ho Gayi!' });
 });
@@ -408,6 +423,24 @@ app.post('/api/auto-verify-upi', (req, res) => {
     return res.json({ success: true, message: 'Auto-Approved ₹' + pendingTxn.amount + ' for ' + user.name });
   }
   res.json({ success: false, message: 'User not found' });
+});
+
+
+app.get('/api/leaderboard', (req, res) => {
+  const db = readDB();
+  let changed = false;
+  (db.users || []).forEach(u => {
+    if (!u.referCode) {
+      u.referCode = 'NASH' + String(u.phone || Math.floor(1000 + Math.random()*9000)).slice(-4);
+      changed = true;
+    }
+  });
+  if (changed) writeDB(db);
+  const top = (db.users || [])
+    .map(u => ({ name: u.name, ffName: u.ffName || 'Player', wins: u.wins || 0, kills: u.kills || 0, earnings: u.earnings || 0 }))
+    .sort((a, b) => (b.earnings - a.earnings) || (b.wins - a.wins))
+    .slice(0, 10);
+  res.json({ top, referralBonus: Number(db.settings.referralBonus !== undefined ? db.settings.referralBonus : 5) });
 });
 
 app.listen(PORT, () => console.log(`Nash Scrims Server running on port ${PORT}`));

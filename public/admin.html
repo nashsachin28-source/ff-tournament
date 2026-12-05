@@ -43,6 +43,7 @@
       <input type="text" id="setUpi" placeholder="Owner UPI ID (e.g. 9890817966@fam)">
       <input type="text" id="setPass" placeholder="Admin Password (e.g. 1234)">
       <input type="number" id="setBonus" placeholder="Welcome Bonus Money (₹)">
+      <input type="number" id="setRefBonus" placeholder="Refer & Earn Bonus Per Invite (₹)">
       <button class="btn-green" onclick="saveSettings()">Settings Save Karein</button>
     </div>
 
@@ -137,10 +138,11 @@
       const upiId = document.getElementById('setUpi').value.trim();
       const adminPass = document.getElementById('setPass').value.trim();
       const welcomeBonus = document.getElementById('setBonus').value;
+      const referralBonus = document.getElementById('setRefBonus').value;
       const res = await fetch('/api/admin/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ upiId, adminPass, welcomeBonus })
+        body: JSON.stringify({ upiId, adminPass, welcomeBonus, referralBonus })
       });
       const data = await res.json();
       alert(data.message || 'Settings Permanent Save Ho Gayi!');
@@ -167,6 +169,7 @@
         document.getElementById('setUpi').value = data.settings.upiId || '';
         document.getElementById('setPass').value = data.settings.adminPass || '1234';
         document.getElementById('setBonus').value = data.settings.welcomeBonus || 0;
+        document.getElementById('setRefBonus').value = data.settings.referralBonus !== undefined ? data.settings.referralBonus : 5;
       }
 
       ['Battle Royal', 'Clash Squad', 'Lone Wolf', 'Custom'].forEach(c => {

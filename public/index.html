@@ -104,6 +104,7 @@
       <input type="text" id="regUid" placeholder="Free Fire UID">
       <input type="text" id="regFfName" placeholder="Free Fire In-Game Name">
       <input type="password" id="regPass" placeholder="Create Password">
+      <input type="text" id="regRefer" placeholder="Referral Code (Optional - e.g. NASH1234)">
       <button class="btn-green" onclick="signup()">VERIFY & REGISTER</button>
       <p style="text-align:center; margin-top:12px; font-size:13px;">Already registered? <span style="color:#fbbf24; font-weight:bold; cursor:pointer;" onclick="showAuth('loginBox')">Login</span></p>
     </div>
@@ -111,18 +112,31 @@
 
   <div class="container hidden" id="appSection">
     <div id="tabHome">
-      <p style="font-size:12px; color:#94a3b8; margin-bottom:8px; font-weight:bold;">SELECT GAME MODE:</p>
-      <div class="cat-grid">
-        <div class="cat-box box-br" onclick="filterMode('Battle Royal')"><span class="cat-count" id="uCnt-Battle Royal">0 Matches</span></div>
-        <div class="cat-box box-cs" onclick="filterMode('Clash Squad')"><span class="cat-count" id="uCnt-Clash Squad">0 Matches</span></div>
-        <div class="cat-box box-lw" onclick="filterMode('Lone Wolf')"><span class="cat-count" id="uCnt-Lone Wolf">0 Matches</span></div>
-        <div class="cat-box box-cu" onclick="filterMode('Custom')"><span class="cat-count" id="uCnt-Custom">0 Matches</span></div>
+      <div id="modeSelectView">
+        <p style="font-size:12px; color:#fbbf24; margin-bottom:8px; font-weight:800; letter-spacing:0.6px;">⚔️ SELECT TOURNAMENT MODE:</p>
+        <div class="cat-grid">
+          <div class="cat-box box-br" onclick="openModeView('Battle Royal')"><span class="cat-count" id="uCnt-Battle Royal">0 Matches</span></div>
+          <div class="cat-box box-cs" onclick="openModeView('Clash Squad')"><span class="cat-count" id="uCnt-Clash Squad">0 Matches</span></div>
+          <div class="cat-box box-lw" onclick="openModeView('Lone Wolf')"><span class="cat-count" id="uCnt-Lone Wolf">0 Matches</span></div>
+          <div class="cat-box box-cu" onclick="openModeView('Custom')"><span class="cat-count" id="uCnt-Custom">0 Matches</span></div>
+        </div>
+
+        <div class="card" style="border:1.5px solid rgba(251,191,36,0.45); background:linear-gradient(145deg,#181822,#0f111a);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="color:#fbbf24; font-size:16px; letter-spacing:0.5px;">👑 LEADERBOARD • TOP PLAYERS</h3>
+            <span style="font-size:10px; background:rgba(251,191,36,0.15); color:#fbbf24; padding:3px 8px; border-radius:20px; font-weight:bold;">TOP 10</span>
+          </div>
+          <div id="leaderboardList"><p style="color:#64748b; font-size:12px; text-align:center;">Loading top players...</p></div>
+        </div>
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 id="modeHeading" style="color:#fbbf24; font-size:15px;">🔥 Upcoming Matches</h3>
-        <span id="resetModeBtn" class="hidden" style="font-size:12px; color:#38bdf8; cursor:pointer;" onclick="filterMode('ALL')">Show All</span>
+
+      <div id="modeMatchesView" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; background:rgba(18,18,24,0.9); padding:10px 12px; border-radius:12px; border:1px solid rgba(251,191,36,0.3);">
+          <h3 id="modeHeading" style="color:#fbbf24; font-size:15px;">🔥 Matches</h3>
+          <button onclick="closeModeView()" style="width:auto; margin:0; padding:6px 12px; font-size:12px;">⬅ All Modes</button>
+        </div>
+        <div id="homeMatchList"></div>
       </div>
-      <div id="homeMatchList"></div>
     </div>
 
     <div id="tabMatches" class="hidden">
@@ -212,6 +226,26 @@
         
         <div style="margin-top:14px; border-top:1px solid rgba(251,191,36,0.25); padding-top:12px;">
           <p style="font-size:11px; color:#fbbf24; font-weight:bold; margin-bottom:8px;">⚙️ ACCOUNT SETTINGS & PRIVACY</p>
+          
+          <div onclick="toggleAccPanel('accReferBox')" style="background:linear-gradient(135deg,rgba(251,191,36,0.16),rgba(217,119,6,0.08)); padding:11px 12px; border-radius:10px; margin-bottom:7px; border:1px solid #fbbf2488; display:flex; justify-content:space-between; cursor:pointer; font-size:13px; font-weight:bold; color:#fbbf24;">
+            <span>🎁 Refer & Earn (Invite Friends)</span><span>▼</span>
+          </div>
+          <div id="accReferBox" class="hidden" style="background:#0c0c0f; padding:12px; border-radius:10px; margin-bottom:8px; border:1px solid #fbbf2455; text-align:center;">
+            <p style="font-size:12px; color:#cbd5e1;">Apne doston ko invite karein! Jab dost aapka code daal kar register karega, dono ko <b id="refBonusAmtText" style="color:#34d399;">₹5</b> turant milega!</p>
+            <div style="background:#16161c; border:1px dashed #fbbf24; padding:10px; border-radius:10px; margin:10px 0;">
+              <span style="font-size:10px; color:#94a3b8; display:block;">YOUR REFERRAL CODE</span>
+              <b id="myReferCodeText" style="font-size:20px; color:#fbbf24; letter-spacing:2px;">NASH0000</b>
+            </div>
+            <div style="display:flex; justify-content:space-around; font-size:12px; margin-bottom:10px; background:#16161c; padding:8px; border-radius:8px;">
+              <div><span style="color:#94a3b8;">Total Invites:</span> <b id="myReferCount" style="color:#38bdf8;">0</b></div>
+              <div><span style="color:#94a3b8;">Refer Earnings:</span> <b id="myReferEarn" style="color:#34d399;">₹0</b></div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button type="button" style="margin:0; padding:9px; font-size:12px;" onclick="copyReferCode(this)">📋 Copy Code</button>
+              <button type="button" class="btn-green" style="margin:0; padding:9px; font-size:12px;" onclick="shareReferWhatsApp()">💬 WhatsApp Share</button>
+            </div>
+          </div>
+
           <div onclick="toggleAccPanel('accPassBox')" style="background:#0c0c0f; padding:11px 12px; border-radius:10px; margin-bottom:7px; border:1px solid #334155; display:flex; justify-content:space-between; cursor:pointer; font-size:13px;">
             <span>🔑 Change Password</span><span style="color:#fbbf24;">▼</span>
           </div>
@@ -319,7 +353,8 @@
         otp: document.getElementById('regOtp').value,
         ffUid: document.getElementById('regUid').value,
         ffName: document.getElementById('regFfName').value,
-        password: document.getElementById('regPass').value
+        password: document.getElementById('regPass').value,
+        referCode: document.getElementById('regRefer').value
       };
       const res = await fetch('/api/signup', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
       const data = await res.json();
@@ -387,6 +422,7 @@
       initAvatars();
       refreshUser();
       loadMatches();
+      loadLeaderboard();
     }
 
     async function refreshUser() {
@@ -411,6 +447,11 @@
       document.getElementById('stKills').innerText = currentUser.kills || 0;
       document.getElementById('stEarn').innerText = '₹' + (currentUser.earnings || 0);
       document.getElementById('stPlayed').innerText = currentUser.matchesPlayed || 0;
+      if (document.getElementById('myReferCodeText')) {
+        document.getElementById('myReferCodeText').innerText = currentUser.referCode || ('NASH' + String(currentUser.phone || '0000').slice(-4));
+        document.getElementById('myReferCount').innerText = currentUser.referCount || 0;
+        document.getElementById('myReferEarn').innerText = '₹' + (currentUser.referEarnings || 0);
+      }
 
       document.getElementById('txnList').innerHTML = (data.txns || []).map(t => `
         <div style="background:#0c0c0f; padding:10px; border-radius:10px; margin-bottom:8px; border:1px solid #334155; display:flex; justify-content:space-between; font-size:12px;">
@@ -488,11 +529,55 @@
       document.getElementById('subBtnFinished').style.opacity = isJ ? '0.6' : '1';
     }
 
-    function filterMode(mode) {
+    function openModeView(mode) {
       selectedMode = mode;
-      document.getElementById('modeHeading').innerText = mode === 'ALL' ? '🔥 Upcoming Matches' : '🔥 ' + mode + ' Matches';
-      document.getElementById('resetModeBtn').classList.toggle('hidden', mode === 'ALL');
+      document.getElementById('modeSelectView').classList.add('hidden');
+      document.getElementById('modeMatchesView').classList.remove('hidden');
+      document.getElementById('modeHeading').innerText = '🔥 ' + mode + ' Matches';
       loadMatches();
+    }
+    function closeModeView() {
+      selectedMode = 'ALL';
+      document.getElementById('modeMatchesView').classList.add('hidden');
+      document.getElementById('modeSelectView').classList.remove('hidden');
+      loadLeaderboard();
+    }
+    function copyReferCode(btn) {
+      const code = document.getElementById('myReferCodeText').innerText;
+      copyText(code, btn);
+    }
+    function shareReferWhatsApp() {
+      const code = document.getElementById('myReferCodeText').innerText;
+      const msg = '🔥 Join Nash Scrims Free Fire Tournaments & Win Real Cash!\nUse my Referral Code: *' + code + '* while signing up to get instant bonus!\nDownload / Play Now: ' + window.location.origin;
+      window.open('https://wa.me' + encodeURIComponent(msg), '_blank');
+    }
+    async function loadLeaderboard() {
+      try {
+        const res = await fetch('/api/leaderboard');
+        const data = await res.json();
+        if (document.getElementById('refBonusAmtText')) {
+          document.getElementById('refBonusAmtText').innerText = '₹' + (data.referralBonus !== undefined ? data.referralBonus : 5);
+        }
+        const medals = ['🥇', '🥈', '🥉'];
+        document.getElementById('leaderboardList').innerHTML = (data.top || []).map((p, idx) => {
+          const rankBadge = idx < 3 ? medals[idx] : '#' + (idx + 1);
+          const borderCol = idx === 0 ? '#fbbf24' : idx === 1 ? '#cbd5e1' : idx === 2 ? '#d97706' : '#334155';
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#0c0c0f; padding:9px 11px; border-radius:10px; margin-bottom:7px; border:1px solid ${borderCol};">
+              <div style="display:flex; align-items:center; gap:9px;">
+                <span style="font-size:15px; font-weight:800; min-width:26px; text-align:center; color:#fbbf24;">${rankBadge}</span>
+                <div>
+                  <b style="font-size:13px; color:#fff;">${p.name}</b>
+                  <span style="display:block; font-size:11px; color:#94a3b8;">IGN: ${p.ffName} • Wins: ${p.wins}</span>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <b style="color:#34d399; font-size:13px;">₹${p.earnings}</b>
+                <span style="display:block; font-size:9px; color:#64748b;">EARNED</span>
+              </div>
+            </div>`;
+        }).join('') || '<p style="color:#64748b; font-size:12px; text-align:center;">Abhi koi player rank nahi hai.</p>';
+      } catch (e) {}
     }
 
     function getModeThumbClass(cat) {
