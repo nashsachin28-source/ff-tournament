@@ -594,17 +594,49 @@
       const file = inp.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => { depScreenshotBase64 = reader.result; };
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 600;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          depScreenshotBase64 = canvas.toDataURL('image/jpeg', 0.6);
+        };
+        img.src = e.target.result;
+      };
       reader.readAsDataURL(file);
     }
 
     async function submitDeposit() {
+      const btn = document.querySelector('#tabWallet .btn-green');
       const amount = document.getElementById('depAmt').value;
       const utr = document.getElementById('depUtr').value;
-      const res = await fetch('/api/deposit', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ userId: currentUser.id, amount, utr, screenshot: depScreenshotBase64 }) });
-      const data = await res.json();
-      alert(data.message);
-      refreshUser();
+      if (!amount || Number(amount) <= 0 || !utr) return alert('Amount aur 12-digit UTR number daalein!');
+      const oldTxt = btn ? btn.innerText : 'SUBMIT PAYMENT PROOF';
+      if (btn) { btn.innerText = 'SUBMITTING... (Wait)'; btn.disabled = true; }
+      try {
+        const res = await fetch('/api/deposit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: currentUser.id, amount, utr, screenshot: depScreenshotBase64 })
+        });
+        const data = await res.json();
+        alert(data.message || 'Payment proof submit ho gaya!');
+        if (res.ok) {
+          document.getElementById('depUtr').value = '';
+          document.getElementById('depFile').value = '';
+          depScreenshotBase64 = '';
+          refreshUser();
+        }
+      } catch (e) {
+        alert('Error: ' + e.message);
+      } finally {
+        if (btn) { btn.innerText = oldTxt; btn.disabled = false; }
+      }
     }
 
     async function submitWithdraw() {
