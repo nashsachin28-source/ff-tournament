@@ -7,14 +7,18 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
     body {
-      background-color: #09090b;
+      background-color: #0d1324;
       background-image:
-        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.16) 0%, transparent 50%),
-        radial-gradient(circle at 15% 85%, rgba(239, 68, 68, 0.10) 0%, transparent 45%),
-        radial-gradient(circle at 85% 60%, rgba(56, 189, 248, 0.08) 0%, transparent 45%);
+        radial-gradient(circle at 12% 8%, rgba(251, 191, 36, 0.38) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.34) 0%, transparent 45%),
+        radial-gradient(circle at 50% 55%, rgba(236, 72, 153, 0.25) 0%, transparent 52%),
+        radial-gradient(circle at 18% 92%, rgba(16, 185, 129, 0.28) 0%, transparent 45%),
+        linear-gradient(rgba(251, 191, 36, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 26px 26px, 26px 26px;
       background-attachment: fixed;
       color: #f8fafc;
-      padding-bottom: 80px;
+      padding-bottom: 85px;
     }
     .header { background: rgba(18, 18, 22, 0.96); padding: 12px 15px; border-bottom: 1px solid rgba(251, 191, 36, 0.25); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
     .container { max-width: 480px; margin: auto; padding: 14px; }
@@ -55,6 +59,7 @@
     .nav div { color: #94a3b8; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; }
     .nav div.active { color: #fbbf24; border-bottom: 2px solid #fbbf24; padding-bottom: 3px; }
   </style>
+  <script src="https://cloudflare.com"></script>
 </head>
 <body>
   <div class="header">
@@ -132,9 +137,15 @@
         <button onclick="generateQR()">GENERATE PAYMENT QR</button>
         <div id="qrBox" class="hidden" style="background:#fff; color:#09090b; padding:14px; border-radius:12px; text-align:center; margin-top:10px;">
           <span id="qrTimer" style="background:#ef4444; color:#fff; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:bold;">Expires in 02:00</span>
-          <img id="qrImg" style="width:170px; height:170px; display:block; margin:10px auto;">
+          <canvas id="qrCanvas" style="width:180px; height:180px; display:block; margin:10px auto; border:4px solid #09090b; border-radius:10px;"></canvas>
           <p style="font-weight:800; font-size:13px;">UPI: <span id="ownerUpiText">9890817966@fam</span></p>
-          <p style="font-size:11px; color:#475569; margin-top:3px;">Scan & Pay exact amount, then upload screenshot below</p>
+          <p style="font-size:11px; color:#475569; margin:4px 0 8px;">Ya neeche apna UPI App chunein (Seedha PIN daal kar Pay karein):</p>
+          <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px;">
+            <button type="button" style="margin:0; padding:8px; font-size:12px; background:#5f259f; color:#fff;" onclick="payWithApp('phonepe')">🟣 PhonePe</button>
+            <button type="button" style="margin:0; padding:8px; font-size:12px; background:#1a73e8; color:#fff;" onclick="payWithApp('gpay')">🔵 Google Pay</button>
+            <button type="button" style="margin:0; padding:8px; font-size:12px; background:#00baf2; color:#09090b;" onclick="payWithApp('paytm')">💠 Paytm</button>
+            <button type="button" style="margin:0; padding:8px; font-size:12px; background:#f59e0b; color:#09090b;" onclick="payWithApp('fampay')">⚡ FamPay / UPI</button>
+          </div>
         </div>
         <input type="text" id="depUtr" placeholder="12-Digit UPI UTR / Ref No.">
         <p style="font-size:11px; color:#94a3b8; margin-top:4px;">Upload Payment Screenshot:</p>
@@ -191,6 +202,41 @@
         <div style="background:#0c0c0f; padding:10px; border-radius:10px; margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
           <div><span style="font-size:10px; color:#94a3b8;">💰 Tournament Earnings</span><h3 id="stEarn" style="color:#fbbf24;">₹0</h3></div>
           <div style="text-align:right;"><span style="font-size:10px; color:#94a3b8;">Tournaments Played</span><h3 id="stPlayed" style="color:#38bdf8;">0</h3></div>
+        </div>
+        
+        <div style="margin-top:14px; border-top:1px solid rgba(251,191,36,0.25); padding-top:12px;">
+          <p style="font-size:11px; color:#fbbf24; font-weight:bold; margin-bottom:8px;">⚙️ ACCOUNT SETTINGS & PRIVACY</p>
+          <div onclick="toggleAccPanel('accPassBox')" style="background:#0c0c0f; padding:11px 12px; border-radius:10px; margin-bottom:7px; border:1px solid #334155; display:flex; justify-content:space-between; cursor:pointer; font-size:13px;">
+            <span>🔑 Change Password</span><span style="color:#fbbf24;">▼</span>
+          </div>
+          <div id="accPassBox" class="hidden" style="background:#0c0c0f; padding:10px; border-radius:10px; margin-bottom:8px; border:1px solid #fbbf2444;">
+            <input type="password" id="newProfPass" placeholder="Enter New Password (min 4 chars)">
+            <button class="btn-green" onclick="changeProfilePass()">Update Password</button>
+          </div>
+
+          <div onclick="toggleAccPanel('accPrivacyBox')" style="background:#0c0c0f; padding:11px 12px; border-radius:10px; margin-bottom:7px; border:1px solid #334155; display:flex; justify-content:space-between; cursor:pointer; font-size:13px;">
+            <span>🛡️ Privacy & Fair Play Policy</span><span style="color:#38bdf8;">▼</span>
+          </div>
+          <div id="accPrivacyBox" class="hidden" style="background:#0c0c0f; padding:10px; border-radius:10px; margin-bottom:8px; font-size:12px; color:#cbd5e1; line-height:1.5;">
+            • Hack, panel, ya emulator use karne par account permanently ban hoga.<br>
+            • Aapka mobile number aur Gmail 100% safe aur encrypted hai.<br>
+            • Galat/fake UTR submit karne par wallet freeze ho sakta hai.
+          </div>
+
+          <div onclick="toggleAccPanel('accTermsBox')" style="background:#0c0c0f; padding:11px 12px; border-radius:10px; margin-bottom:7px; border:1px solid #334155; display:flex; justify-content:space-between; cursor:pointer; font-size:13px;">
+            <span>📜 Terms & Refund Rules</span><span style="color:#a78bfa;">▼</span>
+          </div>
+          <div id="accTermsBox" class="hidden" style="background:#0c0c0f; padding:10px; border-radius:10px; margin-bottom:8px; font-size:12px; color:#cbd5e1; line-height:1.5;">
+            • Match start hone se 10 minute pehle Room ID & Password mil jayega.<br>
+            • Agar admin match cancel karta hai toh 100% entry fee wallet mein refund hogi.
+          </div>
+
+          <div onclick="toggleAccPanel('accSupportBox')" style="background:#0c0c0f; padding:11px 12px; border-radius:10px; margin-bottom:7px; border:1px solid #334155; display:flex; justify-content:space-between; cursor:pointer; font-size:13px;">
+            <span>🎧 24/7 Tournament Support</span><span style="color:#34d399;">▼</span>
+          </div>
+          <div id="accSupportBox" class="hidden" style="background:#0c0c0f; padding:10px; border-radius:10px; margin-bottom:8px; font-size:12px; color:#cbd5e1; line-height:1.5;">
+            • Deposit/Withdraw help ke liye email karein: <b style="color:#fbbf24;">nashsachin28@gmail.com</b>
+          </div>
         </div>
         <button class="btn-red" style="margin-top:14px;" onclick="logout()">LOGOUT ACCOUNT</button>
       </div>
@@ -349,6 +395,33 @@
       `).join('') || '<p style="color:#64748b; font-size:12px;">Koi transaction nahi hai.</p>';
     }
 
+    
+    function payWithApp(app) {
+      const amt = document.getElementById('depAmt').value;
+      if (!amt || Number(amt) <= 0) return alert('Sahi amount daalein!');
+      const params = `pa=${encodeURIComponent(ownerUpi)}&pn=NashScrims&am=${amt}&cu=INR`;
+      let link = 'upi://pay?' + params;
+      if (app === 'phonepe') link = 'phonepe://pay?' + params;
+      else if (app === 'gpay') link = 'tez://upi/pay?' + params;
+      else if (app === 'paytm') link = 'paytmmp://pay?' + params;
+      window.location.href = link;
+    }
+    function toggleAccPanel(id) {
+      document.getElementById(id).classList.toggle('hidden');
+    }
+    async function changeProfilePass() {
+      const np = document.getElementById('newProfPass').value.trim();
+      if (np.length < 4) return alert('Kam se kam 4 digit ka password daalein!');
+      const res = await fetch('/api/user/change-password', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ userId: currentUser.id, newPassword: np })
+      });
+      const data = await res.json();
+      alert(data.message);
+      document.getElementById('newProfPass').value = '';
+      document.getElementById('accPassBox').classList.add('hidden');
+    }
+
     function toggleEditProfile() {
       const box = document.getElementById('editProfBox');
       box.classList.toggle('hidden');
@@ -461,7 +534,9 @@
       document.getElementById('qrBox').classList.remove('hidden');
       document.getElementById('ownerUpiText').innerText = ownerUpi;
       const upiUrl = `upi://pay?pa=${encodeURIComponent(ownerUpi)}&pn=NashScrims&am=${amt}&cu=INR`;
-      document.getElementById('qrImg').src = `https://qrserver.com{encodeURIComponent(upiUrl)}`;
+      if (window.QRious) {
+        new QRious({ element: document.getElementById('qrCanvas'), value: upiUrl, size: 200, level: 'H' });
+      }
       clearInterval(qrInterval);
       let sec = 120;
       qrInterval = setInterval(() => {

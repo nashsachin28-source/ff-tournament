@@ -297,4 +297,15 @@ app.post('/api/admin/handle-txn', (req, res) => {
   res.json({ message: `Request ${t.status} ho gayi!` });
 });
 
+
+app.post("/api/user/change-password", (req, res) => {
+  const { userId, newPassword } = req.body;
+  const db = readDB();
+  const u = db.users.find(x => x.id === userId);
+  if (!u) return res.status(404).json({ message: "User nahi mila!" });
+  u.password = String(newPassword).trim();
+  writeDB(db);
+  res.json({ message: "Password successfully update ho gaya!" });
+});
+
 app.listen(PORT, () => console.log(`Nash Scrims Server running on port ${PORT}`));
