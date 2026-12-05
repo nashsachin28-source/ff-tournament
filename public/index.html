@@ -535,10 +535,11 @@
       if (!amt || Number(amt) <= 0) return alert('Sahi amount daalein!');
       document.getElementById('qrBox').classList.remove('hidden');
       document.getElementById('ownerUpiText').innerText = ownerUpi;
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(ownerUpi)}&pn=NashScrims&am=${amt}&cu=INR`;
+      const upiUrl = 'upi://pay?pa=' + encodeURIComponent(ownerUpi) + '&pn=NashScrims&am=' + amt + '&cu=INR';
       const qrEl = document.getElementById('qrImg');
-      qrEl.onerror = function() { this.onerror = null; this.src = 'https://qrserver.com' + encodeURIComponent(upiUrl); };
-      qrEl.src = 'https://quickchart.io' + encodeURIComponent(upiUrl););
+      if (qrEl) {
+        qrEl.onerror = function() { this.onerror = null; this.src = 'https://qrserver.com' + encodeURIComponent(upiUrl); };
+        qrEl.src = 'https://quickchart.io' + encodeURIComponent(upiUrl);
       }
       clearInterval(qrInterval);
       let sec = 120;
@@ -546,7 +547,7 @@
         sec--;
         const m = String(Math.floor(sec / 60)).padStart(2, '0');
         const s = String(sec % 60).padStart(2, '0');
-        document.getElementById('qrTimer').innerText = `Expires in ${m}:${s}`;
+        document.getElementById('qrTimer').innerText = 'Expires in ' + m + ':' + s;
         if (sec <= 0) { clearInterval(qrInterval); document.getElementById('qrBox').classList.add('hidden'); }
       }, 1000);
     }
