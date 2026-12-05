@@ -218,7 +218,7 @@ app.post('/api/deposit', (req, res) => {
   const db = readDB();
   const user = db.users.find(u => u.id === userId);
   if (!user) return res.status(404).json({ message: 'User not found' });
-  if (!amount || Number(amount) <= 0 || !utr) return res.status(400).json({ message: 'Amount aur 12-digit UTR number daalein!' });
+  if (!amount || Number(amount) < 10 || !utr) return res.status(400).json({ message: 'Minimum ₹10 add karna zaroori hai aur 12-digit UTR daalein!' });
   db.transactions.push({ id: 'T' + Date.now(), userId: user.id, userName: user.name, userPhone: user.phone, type: 'Deposit', amount: Number(amount), utr: String(utr).trim(), screenshot: screenshot || '', status: 'Pending', date: new Date().toLocaleString() });
   writeDB(db);
   res.json({ message: 'Payment proof submit ho gaya! Admin approve karte hi coins add ho jayenge.' });
@@ -230,7 +230,7 @@ app.post('/api/withdraw', (req, res) => {
   const user = db.users.find(u => u.id === userId);
   const amt = Number(amount);
   if (!user) return res.status(404).json({ message: 'User not found' });
-  if (!amt || amt < 10 || !upi) return res.status(400).json({ message: 'Kam se kam ₹10 aur apni UPI ID daalein!' });
+  if (!amt || amt < 100 || !upi) return res.status(400).json({ message: 'Minimum ₹100 withdraw kar sakte hain! Apni UPI ID bhi daalein.' });
   if (user.wallet < amt) return res.status(400).json({ message: 'Wallet balance kam hai!' });
   user.wallet -= amt;
   db.transactions.push({ id: 'T' + Date.now(), userId: user.id, userName: user.name, userPhone: user.phone, type: 'Withdraw', amount: amt, upi: String(upi).trim(), status: 'Pending', date: new Date().toLocaleString() });
