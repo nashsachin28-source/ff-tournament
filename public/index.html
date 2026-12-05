@@ -510,9 +510,10 @@
 
     function buildMatchCard(m) {
       const isJoined = currentUser && m.joinedUsers.includes(currentUser.id);
+      const isFin = String(m.status || '').toLowerCase() === 'finished';
       const statusBadge = m.status === 'Upcoming' ? '<span class="badge b-up">UPCOMING</span>' : m.status === 'Started' ? '<span class="badge b-live">LIVE</span>' : '<span class="badge b-fin">FINISHED</span>';
       let actionArea = '';
-      if (isJoined && m.status !== 'Finished') {
+      if (isJoined && !isFin) {
         actionArea = `<div class="room-box">
           <p style="color:#34d399; font-weight:bold; font-size:12px;">✅ Joined! Room Details:</p>
           <div class="copy-row"><span style="font-size:13px;"><b>Room ID:</b> <span style="color:#fbbf24;">${m.roomId}</span></span><button class="copy-btn" onclick="copyText('${m.roomId}', this)">📋 Copy</button></div>

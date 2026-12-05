@@ -50,11 +50,16 @@ function autoFinishExpiredMatches(db) {
   let changed = false;
   const nowIST = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
   (db.matches || []).forEach(m => {
-    if (m.status !== 'Finished' && m.matchTimestamp) {
-      const mTime = new Date(m.matchTimestamp);
-      if (!isNaN(mTime.getTime()) && nowIST > mTime) {
+    if (m.status !== 'Finished') {
+      if (!m.matchTimestamp) {
         m.status = 'Finished';
         changed = true;
+      } else {
+        const mTime = new Date(m.matchTimestamp);
+        if (!isNaN(mTime.getTime()) && nowIST > mTime) {
+          m.status = 'Finished';
+          changed = true;
+        }
       }
     }
   });
