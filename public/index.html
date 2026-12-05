@@ -30,7 +30,7 @@
     .btn-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important; color: #fff !important; }
     .hidden { display: none !important; }
     .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
-    .cat-box { position: relative; border-radius: 16px; height: 155px; overflow: hidden; cursor: pointer; border: 2px solid #25489c; background-image: url('/modes.png'); background-size: 215% 215%; background-repeat: no-repeat; box-shadow: 0 6px 18px rgba(0,0,0,0.6); }
+    .cat-box { position: relative; border-radius: 16px; height: 155px; overflow: hidden; cursor: pointer; border: 2px solid #25489c; background-color: #0f172a; background-image: url('/modes.png'); background-size: 204% 204%; background-repeat: no-repeat; box-shadow: 0 6px 18px rgba(0,0,0,0.6); transform: translateZ(0); }
     .box-br { background-position: 2% 2%; border-color: #38bdf8; }
     .box-cs { background-position: 98% 2%; border-color: #f43f5e; }
     .box-lw { background-position: 2% 98%; border-color: #60a5fa; }
@@ -137,7 +137,7 @@
         <button onclick="generateQR()">GENERATE PAYMENT QR</button>
         <div id="qrBox" class="hidden" style="background:#fff; color:#09090b; padding:14px; border-radius:12px; text-align:center; margin-top:10px;">
           <span id="qrTimer" style="background:#ef4444; color:#fff; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:bold;">Expires in 02:00</span>
-          <canvas id="qrCanvas" style="width:180px; height:180px; display:block; margin:10px auto; border:4px solid #09090b; border-radius:10px;"></canvas>
+          <img id="qrImg" style="width:185px; height:185px; display:block; margin:10px auto; border:4px solid #09090b; border-radius:10px; background:#fff;">
           <p style="font-weight:800; font-size:13px;">UPI: <span id="ownerUpiText">9890817966@fam</span></p>
           <p style="font-size:11px; color:#475569; margin:4px 0 8px;">Ya neeche apna UPI App chunein (Seedha PIN daal kar Pay karein):</p>
           <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px;">
@@ -234,8 +234,10 @@
           <div onclick="toggleAccPanel('accSupportBox')" style="background:#0c0c0f; padding:11px 12px; border-radius:10px; margin-bottom:7px; border:1px solid #334155; display:flex; justify-content:space-between; cursor:pointer; font-size:13px;">
             <span>🎧 24/7 Tournament Support</span><span style="color:#34d399;">▼</span>
           </div>
-          <div id="accSupportBox" class="hidden" style="background:#0c0c0f; padding:10px; border-radius:10px; margin-bottom:8px; font-size:12px; color:#cbd5e1; line-height:1.5;">
-            • Deposit/Withdraw help ke liye email karein: <b style="color:#fbbf24;">nashsachin28@gmail.com</b>
+          <div id="accSupportBox" class="hidden" style="background:#0c0c0f; padding:12px; border-radius:10px; margin-bottom:8px; font-size:12px; color:#cbd5e1; line-height:1.6;">
+            • Deposit/Withdraw help ke liye email karein: <b style="color:#fbbf24;">nashsachin28@gmail.com</b><br>
+            • Match updates, Room ID alerts aur giveaways ke liye hamara WhatsApp Channel join karein:
+            <a href="https://whatsapp.com/channel/0029Vb8SvoG6LwHsoL5roh1O" target="_blank" style="display:block; text-align:center; margin-top:8px; padding:10px; border-radius:9px; background:linear-gradient(135deg,#25D366,#128C7E); color:#fff; font-weight:800; text-decoration:none; font-size:13px;">💬 Join Official WhatsApp Channel</a>
           </div>
         </div>
         <button class="btn-red" style="margin-top:14px;" onclick="logout()">LOGOUT ACCOUNT</button>
@@ -534,8 +536,9 @@
       document.getElementById('qrBox').classList.remove('hidden');
       document.getElementById('ownerUpiText').innerText = ownerUpi;
       const upiUrl = `upi://pay?pa=${encodeURIComponent(ownerUpi)}&pn=NashScrims&am=${amt}&cu=INR`;
-      if (window.QRious) {
-        new QRious({ element: document.getElementById('qrCanvas'), value: upiUrl, size: 200, level: 'H' });
+      const qrEl = document.getElementById('qrImg');
+      qrEl.onerror = function() { this.onerror = null; this.src = 'https://qrserver.com' + encodeURIComponent(upiUrl); };
+      qrEl.src = 'https://quickchart.io' + encodeURIComponent(upiUrl););
       }
       clearInterval(qrInterval);
       let sec = 120;
