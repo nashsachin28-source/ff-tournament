@@ -45,6 +45,22 @@ mongoose.connect(MONGO_URI).then(async () => {
   }
 }).catch(err => console.error('MongoDB Error:', err.message));
 
+
+function autoFinishExpiredMatches(db) {
+  let changed = false;
+  const nowIST = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+  (db.matches || []).forEach(m => {
+    if (m.status !== 'Finished' && m.matchTimestamp) {
+      const mTime = new Date(m.matchTimestamp);
+      if (!isNaN(mTime.getTime()) && nowIST > mTime) {
+        m.status = 'Finished';
+        changed = true;
+      }
+    }
+  });
+  if (changed) writeDB(db);
+}
+
 function readDB() {
   if (cachedDB) return cachedDB;
   try { return Object.assign({}, DEFAULT_DB, JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))); }
@@ -170,6 +186,7 @@ app.post('/api/user/edit-profile', (req, res) => {
 });
 
 app.get('/api/matches', (req, res) => {
+  const dbCheck = readDB(); autoFinishExpiredMatches(dbCheck);
   res.json(readDB().matches.slice().reverse());
 });
 
@@ -234,13 +251,41 @@ app.post('/api/admin/settings', (req, res) => {
 });
 
 app.get('/api/admin/data', (req, res) => {
+  const dbCheck = readDB(); autoFinishExpiredMatches(dbCheck);
   res.json(readDB());
 });
 
 app.post('/api/admin/create-match', (req, res) => {
-  const { category, title, type, entryFee, prizePool, perKill, time, maxSlots } = req.body;
+  const { category, title, type, entryFee, prizePool, perKill, time, matchDateTime, maxSlots } = req.body;
   const db = readDB();
-  db.matches.push({ id: 'M' + Date.now(), category: category || 'Battle Royal', title: String(title).trim(), type: type || 'Solo', entryFee: Number(entryFee) || 0, prizePool: Number(prizePool) || 0, perKill: Number(perKill) || 0, time: String(time || 'Soon').trim(), maxSlots: Number(maxSlots) || 48, roomId: 'Waiting...', roomPass: 'Waiting...', status: 'Upcoming', winnerInfo: '', joinedUsers: [] });
+  let displayTime = String(time || 'Soon').trim();
+  let matchTimestamp = '';
+  if (matchDateTime) {
+    const dt = new Date(matchDateTime);
+    if (!isNaN(dt.getTime())) {
+      matchTimestamp = matchDateTime;
+      const dStr = dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      const tStr = dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+      displayTime = dStr + ' • ' + tStr;
+    }
+  }
+  db.matches.push({
+    id: 'M' + Date.now(),
+    category: category || 'Battle Royal',
+    title: String(title).trim(),
+    type: type || 'Solo',
+    entryFee: Number(entryFee) || 0,
+    prizePool: Number(prizePool) || 0,
+    perKill: Number(perKill) || 0,
+    time: displayTime,
+    matchTimestamp,
+    maxSlots: Number(maxSlots) || 48,
+    roomId: 'Waiting...',
+    roomPass: 'Waiting...',
+    status: 'Upcoming',
+    winnerInfo: '',
+    joinedUsers: []
+  });
   writeDB(db);
   res.json({ message: 'Naya Match Create Ho Gaya!' });
 });

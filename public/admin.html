@@ -75,7 +75,7 @@
         <input type="number" id="mFee" placeholder="Entry Fee (₹)">
         <input type="number" id="mPrize" placeholder="Total Winning Prize (₹)">
         <input type="number" id="mKill" placeholder="Per Kill Prize (₹)">
-        <input type="text" id="mTime" placeholder="Match Time (e.g. Today 8:00 PM)">
+        <label style="font-size:11px;color:#94a3b8;display:block;margin-top:4px;">Match Date & Time (Auto-Finish at this time):</label><input type="datetime-local" id="mDateTime">
         <input type="number" id="mSlots" placeholder="Total Slots (e.g. 48)">
         <button onclick="createMatch()">+ Create Match</button>
       </div>
@@ -223,7 +223,7 @@
         entryFee: document.getElementById('mFee').value,
         prizePool: document.getElementById('mPrize').value,
         perKill: document.getElementById('mKill').value,
-        time: document.getElementById('mTime').value,
+        matchDateTime: document.getElementById('mDateTime').value,
         maxSlots: document.getElementById('mSlots').value || 48
       };
       if (!body.title || !body.entryFee) return alert('Match Title aur Entry Fee bharein!');
