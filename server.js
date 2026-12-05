@@ -371,4 +371,43 @@ app.get('/api/qr', async (req, res) => {
   }
 });
 
+
+// AUTO-VERIFY UPI NOTIFICATION WEBHOOK (For MacroDroid / FamPay / GPay / PhonePe)
+app.post('/api/auto-verify-upi', (req, res) => {
+  const secret = String(req.body.secret || req.query.secret || '').trim();
+  if (secret !== 'NashAuto2026') {
+    return res.status(401).json({ message: 'Invalid Secret Key!' });
+  }
+  const text = String(req.body.text || req.body.notification || '').trim();
+  const db = readDB();
+
+  const utrMatch = text.match(/\b(\d{12})\b/);
+  const foundUtr = utrMatch ? utrMatch[1] : '';
+
+  const amtMatch = text.match(/(?:₹|Rs\.?|INR)\s*(\d+(?:\.\d{1,2})?)/i);
+  const foundAmt = amtMatch ? Math.floor(Number(amtMatch[1])) : 0;
+
+  let pendingTxn = null;
+  if (foundUtr) {
+    pendingTxn = db.transactions.find(t => t.type === 'Deposit' && t.status === 'Pending' && t.utr === foundUtr);
+  }
+  if (!pendingTxn && foundAmt > 0) {
+    const matches = db.transactions.filter(t => t.type === 'Deposit' && t.status === 'Pending' && Number(t.amount) === foundAmt);
+    if (matches.length === 1) pendingTxn = matches[0];
+  }
+
+  if (!pendingTxn) {
+    return res.json({ success: false, message: 'No unique matching pending deposit found', foundAmt, foundUtr });
+  }
+
+  const user = db.users.find(u => u.id === pendingTxn.userId);
+  if (user) {
+    pendingTxn.status = 'Approved';
+    user.wallet += Number(pendingTxn.amount);
+    writeDB(db);
+    return res.json({ success: true, message: 'Auto-Approved ₹' + pendingTxn.amount + ' for ' + user.name });
+  }
+  res.json({ success: false, message: 'User not found' });
+});
+
 app.listen(PORT, () => console.log(`Nash Scrims Server running on port ${PORT}`));
