@@ -217,9 +217,15 @@
           <img id="qrImg" style="width:185px; height:185px; display:block; margin:10px auto; border:4px solid #09090b; border-radius:10px; background:#fff;">
           <p style="font-weight:800; font-size:14px; margin-bottom:4px;">UPI: <span id="ownerUpiText">9890817966@fam</span></p>
           <p style="font-size:11px; color:#334155; margin-bottom:8px;">QR Scan karein ya <b>UPI ID Copy</b> karke PhonePe / GPay / Paytm / FamPay se pay karein:</p>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <button type="button" style="margin:0; padding:10px; font-size:12px; background:#09090b; color:#fbbf24;" onclick="copyText(ownerUpi, this)">📋 Copy UPI ID</button>
-            <button type="button" class="btn-green" style="margin:0; padding:10px; font-size:12px;" onclick="downloadQrImage()">⬇️ Save QR Image</button>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px;">
+            <button type="button" style="margin:0; padding:9px; font-size:12px; background:#09090b; color:#fbbf24;" onclick="copyText(ownerUpi, this)">📋 Copy UPI ID</button>
+            <button type="button" class="btn-green" style="margin:0; padding:9px; font-size:12px;" onclick="downloadQrImage()">⬇️ Save QR Image</button>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px;">
+            <button type="button" style="margin:0; padding:8px; font-size:12px; background:#5f259f; color:#fff;" onclick="payWithApp('phonepe')">🟣 PhonePe</button>
+            <button type="button" style="margin:0; padding:8px; font-size:12px; background:#1a73e8; color:#fff;" onclick="payWithApp('gpay')">🔵 Google Pay</button>
+            <button type="button" style="margin:0; padding:8px; font-size:12px; background:#00baf2; color:#09090b;" onclick="payWithApp('paytm')">💠 Paytm</button>
+            <button type="button" style="margin:0; padding:8px; font-size:12px; background:#f59e0b; color:#09090b;" onclick="payWithApp('fampay')">⚡ FamPay / UPI</button>
           </div>
         </div>
         <input type="text" id="depUtr" placeholder="12-Digit UPI UTR / Ref No.">

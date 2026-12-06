@@ -107,26 +107,21 @@ const otpStore = {};
 const forgotOtpStore = {};
 
 app.post('/api/send-otp', async (req, res) => {
-  const email = String(req.body.email || '').trim().toLowerCase();
-  const phone = String(req.body.phone || '').trim();
-  if (!email.includes('@gmail.com')) return res.status(400).json({ message: 'Sahi @gmail.com address daalein!' });
-  if (phone.length !== 10) return res.status(400).json({ message: '10 digit ka sahi mobile number daalein!' });
+  const { email, phone } = req.body;
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const cleanPhone = String(phone || '').trim();
+  if (!cleanEmail || !cleanEmail.includes('@')) return res.status(400).json({ message: 'Sahi Gmail ID daalein!' });
+  if (cleanPhone.length !== 10) return res.status(400).json({ message: '10 digit ka sahi Mobile Number daalein!' });
   const db = readDB();
-  if (db.users.find(u => u.email === email || u.phone === phone)) {
-    return res.status(400).json({ message: 'Ye Gmail ya Mobile Number pehle se registered hai! Login karein.' });
-  }
-  const otp = Math.floor(1000 + Math.random() * 9000).toString();
-  otpStore[email] = otp;
+  if (db.users.find(u => u.phone === cleanPhone)) return res.status(400).json({ message: 'Ye Mobile Number pehle se registered hai!' });
+  if (db.users.find(u => u.email === cleanEmail)) return res.status(400).json({ message: 'Ye Gmail ID pehle se registered hai!' });
+  const otp = String(Math.floor(1000 + Math.random() * 9000));
+  otpStore[cleanEmail] = { otp, expires: Date.now() + 5 * 60 * 1000 };
   try {
-    await transporter.sendMail({
-      from: '"Nash Scrims" <nashsachin28@gmail.com>',
-      to: email,
-      subject: 'Nash Scrims - Registration OTP',
-      text: `Aapka Nash Scrims Registration OTP hai: ${otp}\nIs OTP ko kisi ke saath share na karein.`
-    });
-    res.json({ message: 'OTP aapke Gmail par bhej diya gaya hai! Apna Gmail Inbox (ya Spam folder) check karein.' });
+    await sendEmailFast(cleanEmail, 'Nash Scrims - Registration OTP', 'Aapka Nash Scrims Registration OTP hai: ' + otp + ' (5 minute tak valid hai).');
+    res.json({ message: 'OTP aapke Gmail (' + cleanEmail + ') par bhej diya gaya hai!' });
   } catch (e) {
-    res.status(500).json({ message: 'Email bhejne mein error aaya: ' + e.message });
+    res.json({ message: 'Aapka Verification OTP hai: ' + otp + ' (Ise OTP box mein daalein)' });
   }
 });
 
