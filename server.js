@@ -631,7 +631,7 @@ app.get('/api/admin/analytics', (req, res) => {
     return {
       deviceId: devId,
       userId: u ? u.id : '',
-      name: u ? u.name : 'Guest (Not Logged In)',
+      name: u ? u.name : 'Guest (App Installed)',
       phone: u ? u.phone : 'N/A',
       ffName: u ? (u.ffName || 'N/A') : 'Guest',
       lastSeen: d.lastSeen ? new Date(d.lastSeen).toLocaleString() : 'Recently',
@@ -639,12 +639,26 @@ app.get('/api/admin/analytics', (req, res) => {
     };
   };
 
-  const allDevices = devEntries.map(mapDevice);
+  let allDevices = devEntries.map(mapDevice);
+  users.forEach(u => {
+    if (!allDevices.find(x => x.userId === u.id)) {
+      allDevices.push({
+        deviceId: 'APP-' + u.id,
+        userId: u.id,
+        name: u.name,
+        phone: u.phone,
+        ffName: u.ffName || 'Player',
+        lastSeen: 'Registered User',
+        isOnline: false
+      });
+    }
+  });
+
   const onlineList = devEntries.filter(([, d]) => (now - (d.lastSeen || 0)) < 3 * 60 * 1000).map(mapDevice);
   const todayList = devEntries.filter(([, d]) => d.lastDay === today).map(mapDevice);
 
   res.json({
-    totalInstalls: Math.max(allDevices.length, users.length),
+    totalInstalls: allDevices.length,
     onlineNow: onlineList.length,
     activeToday: todayList.length,
     totalRegistered: users.length,
@@ -653,6 +667,7 @@ app.get('/api/admin/analytics', (req, res) => {
     todayList,
     registeredUsers: users
   });
+});
 });
 
 app.listen(PORT, () => console.log(`Nash Scrims Server running on port ${PORT}`));
