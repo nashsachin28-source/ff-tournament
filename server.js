@@ -240,38 +240,82 @@ app.post('/api/auto-deposit-intent', (req, res) => {
   const amt = Number(amount);
   if (!amt || amt < 10) return res.status(400).json({ message: 'Minimum ₹10!' });
   const db = readDB();
-  if (!db.upiLogs) db.upiLogs = [];
+  if (!db.paySessions) db.paySessions = [];
   const user = db.users.find(u => u.id === userId);
   if (!user) return res.status(404).json({ message: 'User nahi mila!' });
 
-  const recentPending = db.transactions.find(t =>
-    t.userId === user.id && t.type === 'Deposit' && t.status === 'Pending' && Number(t.amount) === amt
-  );
-  if (recentPending) {
-    return res.json({ success: true, txnId: recentPending.id, message: 'Request pehle se Admin Panel mein bhej di gayi hai!' });
-  }
-
-  const matchedLog = db.upiLogs.find(l => !l.used && Number(l.amount) === amt && (Date.now() - l.time) < 5 * 60 * 1000);
-  if (matchedLog) {
-    matchedLog.used = true;
-    user.wallet += amt;
-    db.transactions.push({
-      id: 'T' + Date.now(), userId: user.id, userName: user.name, userPhone: user.phone,
-      type: 'Deposit', amount: amt, utr: matchedLog.utr || ('AUTO-' + (method || 'QR')), screenshot: '',
-      status: 'Approved', date: new Date().toLocaleString()
-    });
-    writeDB(db);
-    return res.json({ success: true, autoApproved: true, message: '✅ Payment Auto-Verified! ₹' + amt + ' aapke wallet mein add ho gaye!' });
-  }
-
-  const txnId = 'T' + Date.now();
-  db.transactions.push({
-    id: txnId, userId: user.id, userName: user.name, userPhone: user.phone,
-    type: 'Deposit', amount: amt, utr: 'AUTO-' + (method || 'QR') + ' (No UTR)', screenshot: '',
-    status: 'Pending', date: new Date().toLocaleString()
-  });
+  db.paySessions = db.paySessions.filter(s => s.userId !== user.id && (Date.now() - s.time) < 5 * 60 * 1000);
+  db.paySessions.push({ userId: user.id, userName: user.name, userPhone: user.phone, amount: amt, method: method || 'QR', time: Date.now() });
   writeDB(db);
-  res.json({ success: true, txnId, message: 'Admin ko automatic deposit request bhej di gayi hai!' });
+  res.json({ success: true });
+});
+
+app.post('/api/auto-verify-upi', (req, res) => {
+  const secret = String(req.body.secret || req.query.secret || '').trim();
+  if (secret !== 'NashAuto2026') return res.status(401).json({ message: 'Invalid Secret Key!' });
+
+  const text = String(req.body.text || req.body.notification || '').trim();
+  const db = readDB();
+  if (!db.upiLogs) db.upiLogs = [];
+  if (!db.paySessions) db.paySessions = [];
+
+  const utrMatch = text.match(/\b(\d{12})\b/);
+  const foundUtr = utrMatch ? utrMatch[1] : '';
+  const amtMatch = text.match(/(?:₹|Rs\.?|INR)\s*(\d+(?:\.\d{1,2})?)/i);
+  const foundAmt = amtMatch ? Math.floor(Number(amtMatch[1])) : 0;
+
+  let pendingTxn = null;
+  if (foundUtr) {
+    pendingTxn = db.transactions.find(t => t.type === 'Deposit' && t.status === 'Pending' && t.utr === foundUtr);
+  }
+  if (!pendingTxn && foundAmt > 0) {
+    const matches = db.transactions.filter(t => t.type === 'Deposit' && t.status === 'Pending' && Number(t.amount) === foundAmt);
+    if (matches.length === 1) pendingTxn = matches[0];
+  }
+  if (pendingTxn) {
+    const user = db.users.find(u => u.id === pendingTxn.userId);
+    if (user) {
+      pendingTxn.status = 'Approved';
+      user.wallet += Number(pendingTxn.amount);
+      writeDB(db);
+      return res.json({ success: true, message: 'Auto-Approved ₹' + pendingTxn.amount + ' for ' + user.name });
+    }
+  }
+
+  if (foundAmt > 0) {
+    const activeSessions = db.paySessions.filter(s => Number(s.amount) === foundAmt && (Date.now() - s.time) < 5 * 60 * 1000);
+    if (activeSessions.length === 1) {
+      const s = activeSessions[0];
+      const user = db.users.find(u => u.id === s.userId);
+      if (user) {
+        user.wallet += foundAmt;
+        db.transactions.push({
+          id: 'T' + Date.now(), userId: user.id, userName: user.name, userPhone: user.phone,
+          type: 'Deposit', amount: foundAmt, utr: foundUtr || ('FAMPAY-AUTO-' + s.method), screenshot: '',
+          status: 'Approved', date: new Date().toLocaleString()
+        });
+        db.paySessions = db.paySessions.filter(x => x.userId !== user.id);
+        writeDB(db);
+        return res.json({ success: true, message: 'Auto-Credited ₹' + foundAmt + ' to ' + user.name + '!' });
+      }
+    } else if (activeSessions.length > 1) {
+      const s = activeSessions[activeSessions.length - 1];
+      db.transactions.push({
+        id: 'T' + Date.now(), userId: s.userId, userName: s.userName, userPhone: s.userPhone,
+        type: 'Deposit', amount: foundAmt, utr: foundUtr || ('FAMPAY-PAID-' + s.method), screenshot: '',
+        status: 'Pending', date: new Date().toLocaleString()
+      });
+      writeDB(db);
+      return res.json({ success: true, message: 'Sent verified request to Admin Panel!' });
+    }
+  }
+
+  if (foundAmt > 0 || foundUtr) {
+    db.upiLogs.push({ id: 'L' + Date.now(), text, utr: foundUtr, amount: foundAmt, used: false, time: Date.now() });
+    if (db.upiLogs.length > 50) db.upiLogs = db.upiLogs.slice(-50);
+    writeDB(db);
+  }
+  res.json({ success: true, message: 'Logged notification' });
 });
 
 app.post('/api/deposit', (req, res) => {
