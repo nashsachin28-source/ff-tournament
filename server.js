@@ -391,6 +391,30 @@ app.post('/api/admin/login', (req, res) => {
   res.status(401).json({ message: 'Wrong Password!' });
 });
 
+
+app.post('/api/admin/update-room', (req, res) => {
+  const db = readDB();
+  if ((req.headers['x-admin-pass'] || '') !== db.settings.adminPass) return res.status(401).json({ message: 'Unauthorized' });
+  const id = req.body.id || req.body.matchId;
+  const m = (db.matches || []).find(x => String(x.id) === String(id));
+  if (!m) return res.status(404).json({ message: 'Match nahi mila!' });
+  m.roomId = String(req.body.roomId || '').trim();
+  m.roomPass = String(req.body.roomPass || '').trim();
+  writeDB(db);
+  res.json({ message: '✅ Room ID aur Password update ho gaya!' });
+});
+
+app.post('/api/admin/delete-match', (req, res) => {
+  const db = readDB();
+  if ((req.headers['x-admin-pass'] || '') !== db.settings.adminPass) return res.status(401).json({ message: 'Unauthorized' });
+  const id = req.body.id || req.body.matchId;
+  const before = (db.matches || []).length;
+  db.matches = (db.matches || []).filter(x => String(x.id) !== String(id));
+  if (db.matches.length === before) return res.status(404).json({ message: 'Match nahi mila!' });
+  writeDB(db);
+  res.json({ message: '🗑️ Match delete ho gaya!' });
+});
+
 app.post('/api/admin/settings', (req, res) => {
   const db = readDB();
   if (!db.settings) db.settings = {};
