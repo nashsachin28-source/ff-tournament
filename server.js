@@ -620,7 +620,7 @@ app.get('/api/admin/analytics', (req, res) => {
   const todayList = devEntries.filter(([, d]) => d.lastDay === today).map(mapDevice);
 
   res.json({
-    totalInstalls: allDevices.length,
+    totalInstalls: Math.max(allDevices.length, users.length),
     onlineNow: onlineList.length,
     activeToday: todayList.length,
     totalRegistered: users.length,
