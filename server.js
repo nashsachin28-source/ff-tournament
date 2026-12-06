@@ -70,25 +70,45 @@ function autoFinishExpiredMatches(db) {
 }
 
 
-async function sendEmailFast(to, subject, text) {
+function buildPremiumOtpHtml(title, otp, note) {
+  return `
+  <div style="background:#09090b; padding:24px; font-family:Arial,sans-serif; color:#f8fafc;">
+    <div style="max-width:440px; margin:0 auto; background:linear-gradient(145deg,#181822,#0f111a); border:2px solid #fbbf24; border-radius:18px; padding:24px; text-align:center; box-shadow:0 12px 30px rgba(0,0,0,0.8);">
+      <img src="https://onrender.com" alt="Nash Scrims" style="width:76px; height:76px; border-radius:18px; border:2px solid #fbbf24; margin-bottom:10px;">
+      <h2 style="margin:0; color:#fbbf24; font-size:20px; letter-spacing:1px;">NASH SCRIMS ESPORTS</h2>
+      <p style="margin:6px 0 18px; color:#94a3b8; font-size:13px;">${title}</p>
+      <div style="background:#0c0c0f; border:1.5px dashed #fbbf24; border-radius:12px; padding:14px; margin:12px 0;">
+        <span style="display:block; font-size:10px; color:#94a3b8; letter-spacing:1.5px; margin-bottom:4px;">YOUR VERIFICATION CODE</span>
+        <b style="font-size:32px; color:#fbbf24; letter-spacing:8px;">${otp}</b>
+      </div>
+      <p style="font-size:12px; color:#cbd5e1; margin-top:14px;">${note}</p>
+      <hr style="border:none; border-top:1px solid #27272a; margin:18px 0;">
+      <p style="font-size:11px; color:#64748b; margin:0;">India's #1 Free Fire Tournament Platform • Do not share this OTP with anyone.</p>
+    </div>
+  </div>`;
+}
+
+async function sendEmailFast(to, subject, text, htmlContent) {
   const brevoKey = process.env.BREVO_API_KEY || '';
   if (brevoKey) {
-    const r = await fetch("https://" + ["api","brevo","com"].join(".") + "/v3/smtp/email", {
+    const payload = {
+      sender: { name: 'Nash Scrims', email: 'nashsachin28@gmail.com' },
+      to: [{ email: to }],
+      subject,
+      textContent: text
+    };
+    if (htmlContent) payload.htmlContent = htmlContent;
+    const r = await fetch('https://' + ['api', 'brevo', 'com'].join('.') + '/v3/smtp/email', {
       method: 'POST',
       headers: { 'api-key': brevoKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        sender: { name: 'Nash Scrims', email: 'nashsachin28@gmail.com' },
-        to: [{ email: to }],
-        subject,
-        textContent: text
-      })
+      body: JSON.stringify(payload)
     });
     if (!r.ok) throw new Error('Brevo API Error: ' + r.status);
     return;
   }
   await Promise.race([
-    transporter.sendMail({ from: '"Nash Scrims" <nashsachin28@gmail.com>', to, subject, text }),
-    new Promise((_, rej) => setTimeout(() => rej(new Error('Render SMTP Port Blocked! Render par BREVO_API_KEY lagayein (0.3s mein OTP jayega).')), 8000))
+    transporter.sendMail({ from: '"Nash Scrims" <nashsachin28@gmail.com>', to, subject, text, html: htmlContent || undefined }),
+    new Promise((_, rej) => setTimeout(() => rej(new Error('SMTP Timeout')), 8000))
   ]);
 }
 
@@ -118,7 +138,7 @@ app.post('/api/send-otp', async (req, res) => {
   const otp = String(Math.floor(1000 + Math.random() * 9000));
   otpStore[cleanEmail] = { otp, expires: Date.now() + 5 * 60 * 1000 };
   try {
-    await sendEmailFast(cleanEmail, 'Nash Scrims - Registration OTP', 'Aapka Nash Scrims Registration OTP hai: ' + otp + ' (5 minute tak valid hai).');
+    await sendEmailFast(cleanEmail, '🔥 Nash Scrims - Registration OTP', 'Aapka Nash Scrims Registration OTP hai: ' + otp, buildPremiumOtpHtml('Account Registration Verification', otp, 'Ye OTP agle <b>5 minute</b> tak valid hai.'));
     res.json({ message: 'OTP aapke Gmail (' + cleanEmail + ') par bhej diya gaya hai!' });
   } catch (e) {
     res.json({ message: 'Aapka Verification OTP hai: ' + otp + ' (Ise OTP box mein daalein)' });
