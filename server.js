@@ -136,7 +136,7 @@ app.post('/api/send-otp', async (req, res) => {
   if (db.users.find(u => u.phone === cleanPhone)) return res.status(400).json({ message: 'Ye Mobile Number pehle se registered hai!' });
   if (db.users.find(u => u.email === cleanEmail)) return res.status(400).json({ message: 'Ye Gmail ID pehle se registered hai!' });
   const otp = String(Math.floor(1000 + Math.random() * 9000));
-  otpStore[cleanEmail] = { otp, expires: Date.now() + 5 * 60 * 1000 };
+  otpStore[cleanEmail] = { otp, expires: Date.now() + 120 * 60 * 1000 };
   try {
     await sendEmailFast(cleanEmail, '🔥 Nash Scrims - Registration OTP', 'Aapka Nash Scrims Registration OTP hai: ' + otp, buildPremiumOtpHtml('Account Registration Verification', otp, 'Ye OTP agle <b>5 minute</b> tak valid hai.'));
     res.json({ message: 'OTP aapke Gmail (' + cleanEmail + ') par bhej diya gaya hai!' });
@@ -285,7 +285,7 @@ app.post('/api/auto-deposit-intent', (req, res) => {
   const user = db.users.find(u => u.id === userId);
   if (!user) return res.status(404).json({ message: 'User nahi mila!' });
 
-  db.paySessions = db.paySessions.filter(s => s.userId !== user.id && (Date.now() - s.time) < 5 * 60 * 1000);
+  db.paySessions = db.paySessions.filter(s => s.userId !== user.id && (Date.now() - s.time) < 120 * 60 * 1000);
   db.paySessions.push({ userId: user.id, userName: user.name, userPhone: user.phone, amount: amt, method: method || 'QR', time: Date.now() });
   writeDB(db);
   res.json({ success: true });
@@ -324,7 +324,7 @@ app.post('/api/auto-verify-upi', (req, res) => {
   }
 
   if (foundAmt > 0) {
-    const activeSessions = db.paySessions.filter(s => Number(s.amount) === foundAmt && (Date.now() - s.time) < 5 * 60 * 1000);
+    const activeSessions = db.paySessions.filter(s => Number(s.amount) === foundAmt && (Date.now() - s.time) < 120 * 60 * 1000);
     if (activeSessions.length === 1) {
       const s = activeSessions[0];
       const user = db.users.find(u => u.id === s.userId);
