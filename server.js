@@ -73,7 +73,7 @@ function autoFinishExpiredMatches(db) {
 async function sendEmailFast(to, subject, text) {
   const brevoKey = process.env.BREVO_API_KEY || '';
   if (brevoKey) {
-    const r = await fetch('https://brevo.com', {
+    const r = await fetch('https://api.https://brevo.com', {
       method: 'POST',
       headers: { 'api-key': brevoKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({
