@@ -492,6 +492,7 @@ app.get('/api/qr', async (req, res) => {
     const data = String(req.query.data || 'upi://pay?pa=9890817966@fam');
     const png = await QRCode.toBuffer(data, { width: 240, margin: 1 });
     res.set('Content-Type', 'image/png');
+    if (req.query.dl === '1') res.set('Content-Disposition', 'attachment; filename="NashScrims-QR.png"');
     res.send(png);
   } catch (e) {
     res.status(500).send('QR Error');

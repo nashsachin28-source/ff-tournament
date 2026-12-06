@@ -750,13 +750,9 @@
     function downloadQrImage() {
       const qrEl = document.getElementById('qrImg');
       if (!qrEl || !qrEl.src) return;
-      const a = document.createElement('a');
-      a.href = qrEl.src;
-      a.download = 'NashScrims-QR.png';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      alert('✅ QR Image save ho gayi! Ab PhonePe/GPay mein Gallery se scan karke pay karein.');
+      const dlUrl = qrEl.src + (qrEl.src.includes('?') ? '&dl=1' : '?dl=1');
+      window.location.href = dlUrl;
+      alert('✅ QR Image Downloads/Gallery mein save ho rahi hai!');
     }
 
     function generateQR() {
