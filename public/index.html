@@ -215,13 +215,11 @@
         <div id="qrBox" class="hidden" style="background:#fff; color:#09090b; padding:14px; border-radius:12px; text-align:center; margin-top:10px;">
           <span id="qrTimer" style="background:#ef4444; color:#fff; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:bold;">Expires in 02:00</span>
           <img id="qrImg" style="width:185px; height:185px; display:block; margin:10px auto; border:4px solid #09090b; border-radius:10px; background:#fff;">
-          <p style="font-weight:800; font-size:13px;">UPI: <span id="ownerUpiText">9890817966@fam</span> <button type="button" class="copy-btn" style="padding:3px 8px; font-size:11px; margin-left:4px;" onclick="copyText(ownerUpi, this)">📋 Copy</button></p>
-          <p style="font-size:11px; color:#334155; margin:4px 0 8px;"><b>Tip:</b> PhonePe/GPay mein agar direct link decline ho toh upar se <b>UPI ID Copy</b> karke ya <b>QR Scan</b> karke pay karein!</p>
-          <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px;">
-            <button type="button" style="margin:0; padding:8px; font-size:12px; background:#5f259f; color:#fff;" onclick="payWithApp('phonepe')">🟣 PhonePe</button>
-            <button type="button" style="margin:0; padding:8px; font-size:12px; background:#1a73e8; color:#fff;" onclick="payWithApp('gpay')">🔵 Google Pay</button>
-            <button type="button" style="margin:0; padding:8px; font-size:12px; background:#00baf2; color:#09090b;" onclick="payWithApp('paytm')">💠 Paytm</button>
-            <button type="button" style="margin:0; padding:8px; font-size:12px; background:#f59e0b; color:#09090b;" onclick="payWithApp('fampay')">⚡ FamPay / UPI</button>
+          <p style="font-weight:800; font-size:14px; margin-bottom:4px;">UPI: <span id="ownerUpiText">9890817966@fam</span></p>
+          <p style="font-size:11px; color:#334155; margin-bottom:8px;">QR Scan karein ya <b>UPI ID Copy</b> karke PhonePe / GPay / Paytm / FamPay se pay karein:</p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" style="margin:0; padding:10px; font-size:12px; background:#09090b; color:#fbbf24;" onclick="copyText(ownerUpi, this)">📋 Copy UPI ID</button>
+            <button type="button" class="btn-green" style="margin:0; padding:10px; font-size:12px;" onclick="downloadQrImage()">⬇️ Save QR Image</button>
           </div>
         </div>
         <input type="text" id="depUtr" placeholder="12-Digit UPI UTR / Ref No.">
@@ -740,6 +738,19 @@
           refreshUser();
         }
       } catch (e) {}
+    }
+
+    
+    function downloadQrImage() {
+      const qrEl = document.getElementById('qrImg');
+      if (!qrEl || !qrEl.src) return;
+      const a = document.createElement('a');
+      a.href = qrEl.src;
+      a.download = 'NashScrims-QR.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      alert('✅ QR Image save ho gayi! Ab PhonePe/GPay mein Gallery se scan karke pay karein.');
     }
 
     function generateQR() {

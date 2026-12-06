@@ -5,6 +5,9 @@ const mongoose = require('mongoose');
 const nodemailer = require('nodemailer');
 const transporter = nodemailer.createTransport({
   service: 'gmail',
+  connectionTimeout: 8000,
+  greetingTimeout: 8000,
+  socketTimeout: 8000,
   auth: {
     user: 'nashsachin28@gmail.com',
     pass: 'szwfaaqihvqvzpsw'
@@ -64,6 +67,29 @@ function autoFinishExpiredMatches(db) {
     }
   });
   if (changed) writeDB(db);
+}
+
+
+async function sendEmailFast(to, subject, text) {
+  const brevoKey = process.env.BREVO_API_KEY || '';
+  if (brevoKey) {
+    const r = await fetch('https://brevo.com', {
+      method: 'POST',
+      headers: { 'api-key': brevoKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sender: { name: 'Nash Scrims', email: 'nashsachin28@gmail.com' },
+        to: [{ email: to }],
+        subject,
+        textContent: text
+      })
+    });
+    if (!r.ok) throw new Error('Brevo API Error: ' + r.status);
+    return;
+  }
+  await Promise.race([
+    transporter.sendMail({ from: '"Nash Scrims" <nashsachin28@gmail.com>', to, subject, text }),
+    new Promise((_, rej) => setTimeout(() => rej(new Error('Render SMTP Port Blocked! Render par BREVO_API_KEY lagayein (0.3s mein OTP jayega).')), 8000))
+  ]);
 }
 
 function readDB() {
