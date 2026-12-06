@@ -597,14 +597,38 @@ app.post('/api/track-device', (req, res) => {
 
 app.get('/api/admin/analytics', (req, res) => {
   const db = readDB();
-  const devs = Object.values(db.devices || {});
+  const devEntries = Object.entries(db.devices || {});
   const now = Date.now();
   const today = new Date().toISOString().slice(0, 10);
-  const totalInstalls = devs.length;
-  const onlineNow = devs.filter(d => (now - (d.lastSeen || 0)) < 3 * 60 * 1000).length;
-  const activeToday = devs.filter(d => d.lastDay === today).length;
-  const totalRegistered = (db.users || []).length;
-  res.json({ totalInstalls, onlineNow, activeToday, totalRegistered });
+  const users = db.users || [];
+
+  const mapDevice = ([devId, d]) => {
+    const u = d.userId ? users.find(x => x.id === d.userId) : null;
+    return {
+      deviceId: devId,
+      userId: u ? u.id : '',
+      name: u ? u.name : 'Guest (Not Logged In)',
+      phone: u ? u.phone : 'N/A',
+      ffName: u ? (u.ffName || 'N/A') : 'Guest',
+      lastSeen: d.lastSeen ? new Date(d.lastSeen).toLocaleString() : 'Recently',
+      isOnline: (now - (d.lastSeen || 0)) < 3 * 60 * 1000
+    };
+  };
+
+  const allDevices = devEntries.map(mapDevice);
+  const onlineList = devEntries.filter(([, d]) => (now - (d.lastSeen || 0)) < 3 * 60 * 1000).map(mapDevice);
+  const todayList = devEntries.filter(([, d]) => d.lastDay === today).map(mapDevice);
+
+  res.json({
+    totalInstalls: allDevices.length,
+    onlineNow: onlineList.length,
+    activeToday: todayList.length,
+    totalRegistered: users.length,
+    allDevices,
+    onlineList,
+    todayList,
+    registeredUsers: users
+  });
 });
 
 app.listen(PORT, () => console.log(`Nash Scrims Server running on port ${PORT}`));

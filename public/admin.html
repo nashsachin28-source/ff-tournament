@@ -61,29 +61,47 @@
     </div>
 
     <div class="container">
-      <!-- LIVE APP DOWNLOADS & ACTIVE USERS -->
+      <!-- LIVE APP DOWNLOADS & ACTIVE USERS (CLICKABLE) -->
       <div class="card" style="border:1.5px solid #fbbf24; background:linear-gradient(145deg,#181822,#0f111a);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <h3 style="color:#fbbf24; margin:0; font-size:15px;">📊 LIVE APP DOWNLOADS & USERS</h3>
           <button type="button" onclick="loadAdminAnalytics()" style="width:auto; margin:0; padding:5px 10px; font-size:11px;">🔄 Refresh</button>
         </div>
         <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:8px; text-align:center;">
-          <div style="background:#0c0c0f; padding:10px; border-radius:10px; border:1px solid #38bdf855;">
+          <div onclick="openAnalyticsList('installs')" style="cursor:pointer; background:#0c0c0f; padding:10px; border-radius:10px; border:1px solid #38bdf888;">
             <b id="anInstalls" style="font-size:20px; color:#38bdf8; display:block;">0</b>
-            <span style="font-size:11px; color:#94a3b8;">📲 Total Downloads</span>
+            <span style="font-size:11px; color:#94a3b8;">📲 Total Downloads ▾</span>
           </div>
-          <div style="background:#0c0c0f; padding:10px; border-radius:10px; border:1px solid #10b98155;">
+          <div onclick="openAnalyticsList('online')" style="cursor:pointer; background:#0c0c0f; padding:10px; border-radius:10px; border:1px solid #10b98188;">
             <b id="anOnline" style="font-size:20px; color:#10b981; display:block;">0</b>
-            <span style="font-size:11px; color:#94a3b8;">🟢 Online Right Now</span>
+            <span style="font-size:11px; color:#94a3b8;">🟢 Online Right Now ▾</span>
           </div>
-          <div style="background:#0c0c0f; padding:10px; border-radius:10px; border:1px solid #fbbf2455;">
+          <div onclick="openAnalyticsList('today')" style="cursor:pointer; background:#0c0c0f; padding:10px; border-radius:10px; border:1px solid #fbbf2488;">
             <b id="anToday" style="font-size:20px; color:#fbbf24; display:block;">0</b>
-            <span style="font-size:11px; color:#94a3b8;">📅 Active Today</span>
+            <span style="font-size:11px; color:#94a3b8;">📅 Active Today ▾</span>
           </div>
-          <div style="background:#0c0c0f; padding:10px; border-radius:10px; border:1px solid #a855f755;">
+          <div onclick="openAnalyticsList('registered')" style="cursor:pointer; background:#0c0c0f; padding:10px; border-radius:10px; border:1px solid #a855f788;">
             <b id="anReg" style="font-size:20px; color:#c084fc; display:block;">0</b>
-            <span style="font-size:11px; color:#94a3b8;">👤 Registered IDs</span>
+            <span style="font-size:11px; color:#94a3b8;">👤 Registered IDs ▾</span>
           </div>
+        </div>
+
+        <!-- EXPANDABLE LIST OF USERS / DEVICES -->
+        <div id="anDetailDrawer" class="hidden" style="margin-top:12px; background:#0c0c0f; border:1px solid #fbbf2455; border-radius:12px; padding:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <b id="anDrawerTitle" style="color:#fbbf24; font-size:13px;">Details</b>
+            <button type="button" onclick="document.getElementById('anDetailDrawer').classList.add('hidden')" style="width:auto; margin:0; padding:3px 9px; font-size:11px; background:#27272a; color:#fff;">✖ Close</button>
+          </div>
+          <div id="anDrawerList" style="max-height:240px; overflow-y:auto;"></div>
+        </div>
+
+        <!-- FULL PLAYER DETAIL INSPECTOR -->
+        <div id="playerFullInspector" class="hidden" style="margin-top:10px; background:linear-gradient(145deg,#1e1b2e,#0f111a); border:1.5px solid #38bdf8; border-radius:12px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <b style="color:#38bdf8; font-size:14px;">🪪 PLAYER FULL PROFILE</b>
+            <button type="button" onclick="document.getElementById('playerFullInspector').classList.add('hidden')" style="width:auto; margin:0; padding:3px 9px; font-size:11px; background:#27272a; color:#fff;">✖</button>
+          </div>
+          <div id="playerFullInspectorBody" style="font-size:12px; line-height:1.7; color:#e2e8f0;"></div>
         </div>
       </div>
 
@@ -234,15 +252,65 @@
       loadAdminData();
     }
 
+    let latestAnalyticsData = { allDevices: [], onlineList: [], todayList: [], registeredUsers: [] };
+
     async function loadAdminAnalytics() {
       try {
         const res = await fetch('/api/admin/analytics');
         const d = await res.json();
+        latestAnalyticsData = d;
         document.getElementById('anInstalls').innerText = d.totalInstalls || 0;
         document.getElementById('anOnline').innerText = d.onlineNow || 0;
         document.getElementById('anToday').innerText = d.activeToday || 0;
         document.getElementById('anReg').innerText = d.totalRegistered || 0;
       } catch (e) {}
+    }
+
+    function openAnalyticsList(type) {
+      const drawer = document.getElementById('anDetailDrawer');
+      const title = document.getElementById('anDrawerTitle');
+      const list = document.getElementById('anDrawerList');
+      document.getElementById('playerFullInspector').classList.add('hidden');
+      drawer.classList.remove('hidden');
+
+      if (type === 'registered') {
+        title.innerText = '👤 Registered Players (' + (latestAnalyticsData.registeredUsers || []).length + ')';
+        list.innerHTML = (latestAnalyticsData.registeredUsers || []).map(u => `
+          <div onclick="inspectUser('${u.id}')" style="cursor:pointer; background:#16161c; padding:8px 10px; border-radius:8px; margin-bottom:6px; border:1px solid #a855f755; display:flex; justify-content:space-between; align-items:center;">
+            <div><b style="color:#fff;">${u.name}</b> <span style="color:#fbbf24;">(IGN: ${u.ffName || 'N/A'})</span><br><span style="font-size:10px; color:#94a3b8;">ID: ${u.id} • 📱 ${u.phone}</span></div>
+            <span style="color:#34d399; font-weight:bold;">₹${u.wallet || 0} ➔</span>
+          </div>
+        `).join('') || '<p style="color:#64748b; font-size:12px;">Abhi koi registered player nahi hai.</p>';
+        return;
+      }
+
+      const arr = type === 'online' ? latestAnalyticsData.onlineList : (type === 'today' ? latestAnalyticsData.todayList : latestAnalyticsData.allDevices);
+      title.innerText = (type === 'online' ? '🟢 Online Right Now' : type === 'today' ? '📅 Active Today' : '📲 Total Downloads') + ' (' + (arr || []).length + ')';
+      list.innerHTML = (arr || []).map(d => `
+        <div onclick="${d.userId ? "inspectUser('" + d.userId + "')" : "alert('Ye Guest user hai — abhi Sign Up nahi kiya hai.')"}" style="cursor:pointer; background:#16161c; padding:8px 10px; border-radius:8px; margin-bottom:6px; border:1px solid #27272a; display:flex; justify-content:space-between; align-items:center;">
+          <div><b style="color:#fff;">${d.name}</b> ${d.isOnline ? '🟢' : ''}<br><span style="font-size:10px; color:#94a3b8;">Device: ${d.deviceId} • Last: ${d.lastSeen}</span></div>
+          <span style="color:#38bdf8; font-size:11px; font-weight:bold;">${d.userId ? 'View ID ➔' : 'Guest'}</span>
+        </div>
+      `).join('') || '<p style="color:#64748b; font-size:12px;">Abhi koi data nahi hai.</p>';
+    }
+
+    function inspectUser(userId) {
+      const u = (latestAnalyticsData.registeredUsers || []).find(x => x.id === userId);
+      if (!u) return alert('Player details nahi mili!');
+      const box = document.getElementById('playerFullInspector');
+      const body = document.getElementById('playerFullInspectorBody');
+      box.classList.remove('hidden');
+      body.innerHTML = `
+        <div><b>👤 Full Name:</b> ${u.name}</div>
+        <div><b>🆔 Account ID:</b> ${u.id}</div>
+        <div><b>🎮 Free Fire IGN:</b> <span style="color:#fbbf24;">${u.ffName || 'N/A'}</span> | <b>UID:</b> <span style="color:#38bdf8;">${u.ffUid || 'N/A'}</span></div>
+        <div><b>📱 Mobile:</b> ${u.phone}</div>
+
+        <div><b>📧 Gmail:</b> ${u.email || 'N/A'}</div>
+        <div><b>💰 Wallet Balance:</b> <b style="color:#34d399;">₹${u.wallet || 0}</b></div>
+        <div><b>🏆 Matches:</b> ${u.matchesPlayed || 0} | <b>Wins:</b> ${u.wins || 0} | <b>Total Earned:</b> ₹${u.earnings || 0}</div>
+        <div><b>🎁 Refer Code:</b> ${u.referCode || 'N/A'} | <b>Invites:</b> ${u.referCount || 0} (₹${u.referEarnings || 0})</div>
+      `;
     }
 
     async function loadAdminData() {
