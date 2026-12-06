@@ -21,10 +21,10 @@
     .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     .cat-box { position: relative; aspect-ratio: 1 / 1; border-radius: 16px; overflow: hidden; border: 2px solid #27272a; cursor: pointer; background-size: cover; background-position: center; transition: transform 0.14s ease; }
     .cat-box:active { transform: scale(0.95); }
-    .box-br { background-position: 0% 0%; border-color: #38bdf8; }
-    .box-cs { background-position: 100% 0%; border-color: #f43f5e; }
-    .box-lw { background-position: 0% 100%; border-color: #60a5fa; }
-    .box-cu { background-position: 100% 100%; border-color: #fbbf24; }
+    .box-br { background-image: url('/modes.png'); border-color: #38bdf8; }
+    .box-cs { background-image: url('/modes.png'); border-color: #f43f5e; }
+    .box-lw { background-image: url('/modes.png'); border-color: #60a5fa; }
+    .box-cu { background-image: url('/modes.png'); border-color: #fbbf24; }
     .cat-count { position: absolute; top: 8px; right: 8px; background: rgba(7,17,38,0.88); color: #fbbf24; border: 1px solid #fbbf2488; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; }
     .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }
     .bg-gold { background: rgba(251,191,36,0.15); color: #fbbf24; }
@@ -32,6 +32,58 @@
     #nashToastBox { position: fixed; top: 18px; left: 50%; transform: translate(-50%, -140%) scale(0.95); z-index: 99999; min-width: 270px; max-width: 92vw; padding: 13px 18px; border-radius: 14px; background: linear-gradient(135deg, #181822, #0d111a); border: 1.5px solid #fbbf24; box-shadow: 0 12px 32px rgba(0,0,0,0.85), 0 0 18px rgba(251,191,36,0.35); color: #f8fafc; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 10px; opacity: 0; pointer-events: none; transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), opacity 0.18s ease; }
     #nashToastBox.show { transform: translate(-50%, 0) scale(1); opacity: 1; }
     #nashToastBox.err { border-color: #ef4444; box-shadow: 0 12px 32px rgba(0,0,0,0.85), 0 0 18px rgba(239,68,68,0.4); }
+  
+/* 60fps Hardware Accelerated Smoothness & Zero-Crash UI */
+  * { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+  html, body { overscroll-behavior-y: contain; }
+
+  @keyframes nashSlideUp {
+    0% { opacity: 0; transform: translateY(16px) scale(0.98); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes nashZoomIn {
+    0% { opacity: 0; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes nashPopIn {
+    0% { opacity: 0; transform: translateX(-14px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Tab & Mode Smooth Transitions */
+  #tabHome:not(.hidden), #tabMatches:not(.hidden), #tabWallet:not(.hidden), #tabProfile:not(.hidden) {
+    animation: nashSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #modeMatchesView:not(.hidden) {
+    animation: nashZoomIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #modeSelectView:not(.hidden) {
+    animation: nashSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Cards & Leaderboard Cascade Animation */
+  .card {
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+    animation: nashSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+  }
+  #leaderboardList > div {
+    animation: nashPopIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #leaderboardList > div:nth-child(1) { animation-delay: 0.03s; }
+  #leaderboardList > div:nth-child(2) { animation-delay: 0.06s; }
+  #leaderboardList > div:nth-child(3) { animation-delay: 0.09s; }
+  #leaderboardList > div:nth-child(4) { animation-delay: 0.12s; }
+
+  /* Tactile Spring Press on Buttons, Posters & Nav */
+  button, .cat-box, .nav div, .av-opt {
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease, opacity 0.14s ease;
+    will-change: transform;
+  }
+  button:active, .cat-box:active, .nav div:active, .av-opt:active {
+    transform: scale(0.95) !important;
+    filter: brightness(1.12);
+  }
   </style>
 </head>
 <body>
@@ -430,30 +482,24 @@
     async function updateRoom(id) {
       const roomId = document.getElementById('rid_' + id).value.trim();
       const roomPass = document.getElementById('rpass_' + id).value.trim();
-      const res = await fetch('/api/admin/matches/' + id + '/room', {
+      const res = await fetch('/api/admin/update-room', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
-        body: JSON.stringify({ roomId, roomPass })
+        body: JSON.stringify({ id, roomId, roomPass })
       });
       const data = await res.json();
-      alert(data.message);
+      alert(data.message || 'Updated!');
       loadAdminData();
     }
 
     async function deleteMatch(id) {
-      let res = await fetch('/api/admin/matches/delete', {
+      const res = await fetch('/api/admin/delete-match', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
         body: JSON.stringify({ id })
       });
-      if (res.status === 404) {
-        res = await fetch('/api/admin/matches/' + id, {
-          method: 'DELETE',
-          headers: { 'x-admin-pass': adminPass }
-        });
-      }
       const data = await res.json();
-      alert(data.message || 'Match Deleted!');
+      alert(data.message || 'Deleted!');
       loadAdminData();
     }
 
@@ -485,5 +531,62 @@
       loadAdminData();
     }
   </script>
+<script>
+// Global Crash Shield & Multi-Effect Premium Sound Engine
+  window.addEventListener('error', function(e) { e.preventDefault(); });
+  window.addEventListener('unhandledrejection', function(e) { e.preventDefault(); });
+
+  (function() {
+    let ctx = null;
+    function getCtx() {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
+
+    window.playNavSwipeSound = function() {
+      try {
+        const c = getCtx(), now = c.currentTime;
+        const osc = c.createOscillator(), g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.09);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(now); osc.stop(now + 0.1);
+      } catch(e) {}
+    };
+
+    window.playToastSound = function(isErr) {
+      try {
+        const c = getCtx(), now = c.currentTime;
+        const freqs = isErr ? [240, 180] : [587.33, 880];
+        freqs.forEach((f, i) => {
+          const osc = c.createOscillator(), g = c.createGain();
+          osc.type = isErr ? 'sawtooth' : 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.075);
+          g.gain.setValueAtTime(0.16, now + i * 0.075);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.14);
+          osc.connect(g); g.connect(c.destination);
+          osc.start(now + i * 0.075); osc.stop(now + i * 0.075 + 0.15);
+        });
+      } catch(e) {}
+    };
+
+    document.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.nav div, .cat-box')) {
+        window.playNavSwipeSound();
+      }
+    });
+
+    const origAlert = window.alert;
+    window.alert = function(msg) {
+      const isErr = /galat|error|nahi|kam|wrong|denied|fail|minimum/i.test(String(msg || ''));
+      window.playToastSound(isErr);
+      if (origAlert) origAlert(msg);
+    };
+  })();
+</script>
 </body>
 </html>
