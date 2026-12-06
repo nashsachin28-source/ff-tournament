@@ -114,6 +114,732 @@
     </div>
 
     <p style="font-size:12px; color:#94a3b8; margin-bottom:8px; font-weight:bold;">SELECT TOURNAMENT MODE:</p>
+    <div id="admModesView">
+      <p style="font-size:12px; color:#fbbf24; margin-bottom:8px; font-weight:800;">⚔️ SELECT MODE TO CREATE / MANAGE MATCH:</p>
+      
+    </div>
+    <div id="admInsideModeView" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; background:rgba(18,18,24,0.95); padding:10px 12px; border-radius:12px; border:1px solid rgba(251,191,36,0.4);">
+        <h3 id="admModeHeading" style="color:#fbbf24; margin:0; font-size:15px;">🔥 Mode</h3>
+        <button type="button" onclick="closeAdminMode()" style="width:auto; margin:0; padding:6px 12px; font-size:12px;">⬅ All Modes</button>
+      </div>
+      
+    </div>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nash Admin Pro</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #09090b; background-image: radial-gradient(circle at 50% 0%, rgba(245,158,11,0.16) 0%, transparent 50%); color: #f8fafc; padding-bottom: 40px; }
+    .container { max-width: 500px; margin: auto; padding: 14px; }
+    .header { background: rgba(18,18,22,0.96); padding: 12px 15px; border-bottom: 1px solid rgba(251,191,36,0.25); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .card { background: linear-gradient(145deg, #16161c, #101014); border-radius: 16px; padding: 15px; margin-bottom: 14px; border: 1px solid rgba(251,191,36,0.22); }
+    input, select { width: 100%; padding: 11px; margin: 6px 0; border-radius: 10px; border: 1px solid rgba(251,191,36,0.3); background: #0c0c0f; color: #fff; font-size: 14px; }
+    button { width: 100%; padding: 11px; margin-top: 8px; border: none; border-radius: 10px; background: linear-gradient(135deg, #fbbf24, #d97706); color: #09090b; font-weight: 800; font-size: 14px; cursor: pointer; }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669) !important; color: #fff !important; }
+    .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626) !important; color: #fff !important; }
+    .btn-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important; color: #fff !important; }
+    .hidden { display: none !important; }
+    .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+    .cat-box { position: relative; border-radius: 16px; height: 155px; overflow: hidden; cursor: pointer; border: 2px solid #25489c; background-image: url('/modes.png'); background-size: 215% 215%; background-repeat: no-repeat; box-shadow: 0 6px 18px rgba(0,0,0,0.6); }
+    .box-br { background-position: 2% 2%; border-color: #38bdf8; }
+    .box-cs { background-position: 98% 2%; border-color: #f43f5e; }
+    .box-lw { background-position: 2% 98%; border-color: #60a5fa; }
+    .box-cu { background-position: 98% 98%; border-color: #fbbf24; }
+    .cat-count { position: absolute; top: 8px; right: 8px; background: rgba(7,17,38,0.88); color: #fbbf24; border: 1px solid #fbbf2488; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; }
+  
+  /* 60fps Hardware Accelerated Smoothness & Zero-Crash UI */
+  * { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+  html, body { overscroll-behavior-y: contain; }
+
+  @keyframes nashSlideUp {
+    0% { opacity: 0; transform: translateY(16px) scale(0.98); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes nashZoomIn {
+    0% { opacity: 0; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes nashPopIn {
+    0% { opacity: 0; transform: translateX(-14px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Tab & Mode Smooth Transitions */
+  #tabHome:not(.hidden), #tabMatches:not(.hidden), #tabWallet:not(.hidden), #tabProfile:not(.hidden) {
+    animation: nashSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #modeMatchesView:not(.hidden) {
+    animation: nashZoomIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #modeSelectView:not(.hidden) {
+    animation: nashSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Cards & Leaderboard Cascade Animation */
+  .card {
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+    animation: nashSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+  }
+  #leaderboardList > div {
+    animation: nashPopIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #leaderboardList > div:nth-child(1) { animation-delay: 0.03s; }
+  #leaderboardList > div:nth-child(2) { animation-delay: 0.06s; }
+  #leaderboardList > div:nth-child(3) { animation-delay: 0.09s; }
+  #leaderboardList > div:nth-child(4) { animation-delay: 0.12s; }
+
+  /* Tactile Spring Press on Buttons, Posters & Nav */
+  button, .cat-box, .nav div, .av-opt {
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease, opacity 0.14s ease;
+    will-change: transform;
+  }
+  button:active, .cat-box:active, .nav div:active, .av-opt:active {
+    transform: scale(0.95) !important;
+    filter: brightness(1.12);
+  }
+
+  /* Smooth Accordion Reveal in Profile */
+  #accReferBox:not(.hidden), #accPassBox:not(.hidden), #accPrivacyBox:not(.hidden), #accTermsBox:not(.hidden), #accSupportBox:not(.hidden), #editProfBox:not(.hidden) {
+    animation: nashZoomIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div style="display:flex; align-items:center; gap:9px;">
+      <img src="/logo.png" style="width:34px; height:34px; border-radius:8px; border:1.5px solid #fbbf24;">
+      <span style="font-weight:800; color:#fbbf24; font-size:17px;">NASH ADMIN PRO</span>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button style="width:auto; margin:0; padding:6px 10px; font-size:12px;" onclick="openHistory()">📜 History</button>
+      <button style="width:auto; margin:0; padding:6px 10px; font-size:12px;" onclick="toggleSettings()">⚙️</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="settingsBox" class="card hidden">
+      <h3 style="color:#fbbf24; margin-bottom:10px;">⚙️ Owner Settings (UPI, Bonus & Password)</h3>
+      <input type="text" id="setUpi" placeholder="Owner UPI ID (e.g. 9890817966@fam)">
+      <input type="text" id="setPass" placeholder="Admin Password (e.g. 1234)">
+      <input type="number" id="setBonus" placeholder="Welcome Bonus Money (₹)">
+      <input type="number" id="setRefBonus" placeholder="Refer & Earn Bonus Per Invite (₹)">
+      <button class="btn-green" onclick="saveSettings()">Settings Save Karein</button>
+    </div>
+
+    <div id="historyBox" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="color:#fbbf24;">📜 Transaction History</h3>
+        <button class="btn-red" style="width:auto; margin:0; padding:5px 10px; font-size:12px;" onclick="closeHistory()">Close ✕</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+
+    <p style="font-size:12px; color:#94a3b8; margin-bottom:8px; font-weight:bold;">SELECT TOURNAMENT MODE:</p>
+    <div class="cat-grid">
+      <div class="cat-box box-br" onclick="openCategory('Battle Royal')"><span class="cat-count" id="cnt-Battle Royal">0 Matches</span></div>
+      <div class="cat-box box-cs" onclick="openCategory('Clash Squad')"><span class="cat-count" id="cnt-Clash Squad">0 Matches</span></div>
+      <div class="cat-box box-lw" onclick="openCategory('Lone Wolf')"><span class="cat-count" id="cnt-Lone Wolf">0 Matches</span></div>
+      <div class="cat-box box-cu" onclick="openCategory('Custom')"><span class="cat-count" id="cnt-Custom">0 Matches</span></div>
+    </div>
+
+    <div id="categorySection" class="hidden">
+      <div class="card" style="border-color:#fbbf24;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 id="selectedCatTitle" style="color:#fbbf24;">Matches</h3>
+          <button class="btn-red" style="width:auto; margin:0; padding:5px 10px; font-size:12px;" onclick="closeCategory()">Close ✕</button>
+        </div>
+        <input type="text" id="mTitle" placeholder="Match Title (e.g. Bermuda Solo #1)">
+        <select id="mType">
+          <option value="Solo">Solo</option><option value="Duo">Duo</option><option value="Squad">Squad</option><option value="1v1">1v1</option><option value="2v2">2v2</option>
+        </select>
+        <input type="number" id="mFee" placeholder="Entry Fee (₹)">
+        <input type="number" id="mPrize" placeholder="Total Winning Prize (₹)">
+        <input type="number" id="mKill" placeholder="Per Kill Prize (₹)">
+        <label style="font-size:11px;color:#94a3b8;display:block;margin-top:4px;">Match Date & Time (Auto-Finish at this time):</label><input type="datetime-local" id="mDateTime">
+        <input type="number" id="mSlots" placeholder="Total Slots (e.g. 48)">
+        <button onclick="createMatch()">+ Create Match</button>
+      </div>
+      <div id="adminMatchList"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="color:#fbbf24; margin-bottom:10px;">🏆 Winner ko Prize Money Bhejein</h3>
+      <select id="winUserSelect"></select>
+      <input type="number" id="winAmount" placeholder="Winning Amount (₹)">
+      <button class="btn-green" onclick="sendPrize()">Wallet mein Prize Add Karein</button>
+    </div>
+
+    <div class="card">
+      <h3 style="color:#fbbf24; margin-bottom:10px;">⏳ Pending Deposit & Withdraw</h3>
+      <div id="reqList"></div>
+    </div>
+  </div>
+  <script>
+    let allMatches = [];
+    let allTxns = [];
+    let currentCategory = '';
+
+    async function checkAdmin() {
+      const pass = (prompt('Admin Password daalein:') || '').trim();
+      if (!pass) { document.body.innerHTML = '<h2 style="text-align:center;margin-top:50px;">Access Denied!</h2>'; return; }
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pass })
+      });
+      if (res.ok) {
+        loadAdminData();
+      } else {
+        document.body.innerHTML = '<h2 style="text-align:center;margin-top:50px;color:#ef4444;">Wrong Password! Access Denied!</h2>';
+      }
+    }
+    checkAdmin();
+
+    function toggleSettings() {
+      document.getElementById('settingsBox').classList.toggle('hidden');
+    }
+
+    function openHistory() {
+      document.getElementById('historyBox').classList.remove('hidden');
+      const done = allTxns.filter(t => t.status !== 'Pending');
+      document.getElementById('historyList').innerHTML = done.map(t => `
+        <div style="background:#0c0c0f; padding:10px; border-radius:10px; margin-bottom:8px; border:1px solid #334155; font-size:12px;">
+          <b>${t.type}</b> - ₹${t.amount} (<span style="color:${t.status==='Approved'?'#34d399':'#ef4444'}">${t.status}</span>)<br>
+          <span style="color:#94a3b8;">User: ${t.userName} (${t.userPhone})</span>
+        </div>
+      `).join('') || '<p style="color:#64748b; font-size:12px;">Abhi koi history nahi hai.</p>';
+    }
+    function closeHistory() {
+      document.getElementById('historyBox').classList.add('hidden');
+    }
+
+    async function saveSettings() {
+      const upiId = document.getElementById('setUpi').value.trim();
+      const adminPass = document.getElementById('setPass').value.trim();
+      const welcomeBonus = document.getElementById('setBonus').value;
+      const referralBonus = document.getElementById('setRefBonus').value;
+      const res = await fetch('/api/admin/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ upiId, adminPass, welcomeBonus, referralBonus })
+      });
+      const data = await res.json();
+      alert(data.message || 'Settings Permanent Save Ho Gayi!');
+      loadAdminData();
+    }
+
+    function openCategory(cat) {
+      currentCategory = cat;
+      document.getElementById('selectedCatTitle').innerText = cat + ' Matches';
+      document.getElementById('categorySection').classList.remove('hidden');
+      renderCategoryMatches();
+    }
+    function closeCategory() {
+      document.getElementById('categorySection').classList.add('hidden');
+    }
+
+    
+    async function loadAdminAnalytics() {
+      try {
+        const res = await fetch('/api/admin/analytics');
+        const d = await res.json();
+        if (document.getElementById('anInstalls')) {
+          document.getElementById('anInstalls').innerText = d.totalInstalls || 0;
+          document.getElementById('anOnline').innerText = d.onlineNow || 0;
+          document.getElementById('anToday').innerText = d.activeToday || 0;
+          document.getElementById('anReg').innerText = d.totalRegistered || 0;
+        }
+      } catch (e) {}
+    }
+  
+    async function loadAdminData() {
+      loadAdminAnalytics();
+      const res = await fetch('/api/admin/data');
+      const data = await res.json();
+      allMatches = data.matches || [];
+      allTxns = data.transactions || [];
+
+      if (data.settings) {
+        document.getElementById('setUpi').value = data.settings.upiId || '';
+        document.getElementById('setPass').value = data.settings.adminPass || '1234';
+        document.getElementById('setBonus').value = data.settings.welcomeBonus || 0;
+        document.getElementById('setRefBonus').value = data.settings.referralBonus !== undefined ? data.settings.referralBonus : 5;
+      }
+
+      ['Battle Royal', 'Clash Squad', 'Lone Wolf', 'Custom'].forEach(c => {
+        const cnt = allMatches.filter(m => (m.category || 'Battle Royal') === c).length;
+        const el = document.getElementById('cnt-' + c);
+        if (el) el.innerText = cnt + ' Matches';
+      });
+      if (currentCategory) renderCategoryMatches();
+
+      document.getElementById('winUserSelect').innerHTML = (data.users || []).map(u =>
+        `<option value="${u.id}">${u.name} (${u.ffName}) - UID: ${u.ffUid} [₹${u.wallet}]</option>`
+      ).join('');
+
+      document.getElementById('reqList').innerHTML = allTxns.filter(t => t.status === 'Pending').map(t => `
+        <div class="card" style="border-color:#f59e0b;">
+          <p><b>${t.type} Request</b> - ₹${t.amount}</p>
+          <p style="font-size:12px; color:#94a3b8;">User: ${t.userName} (${t.userPhone})</p>
+          ${t.utr ? `<p style="font-size:12px; color:#fbbf24;">UTR: ${t.utr}</p>` : ''}
+          ${t.upi ? `<p style="font-size:12px; color:#38bdf8;">Pay to UPI: ${t.upi}</p>` : ''}
+          ${t.screenshot ? `<a href="${t.screenshot}" target="_blank" style="color:#34d399; font-size:12px; display:block; margin:5px 0;">View Payment Screenshot</a>` : ''}
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn-green" onclick="handleTxn('${t.id}', 'approve')">Approve</button>
+            <button class="btn-red" onclick="handleTxn('${t.id}', 'reject')">Reject</button>
+          </div>
+        </div>`).join('') || '<p style="color:#64748b;">Koi pending request nahi hai.</p>';
+    }
+
+    function renderCategoryMatches() {
+      const list = allMatches.filter(m => (m.category || 'Battle Royal') === currentCategory);
+      document.getElementById('adminMatchList').innerHTML = list.map(m => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b>${m.title} (${m.type})</b>
+            <span style="font-size:11px; color:#fbbf24;">${m.status}</span>
+          </div>
+          <p style="font-size:12px; color:#94a3b8; margin-top:4px;">Time: ${m.time} | Entry: ₹${m.entryFee} | Slots: ${m.joinedUsers.length}/${m.maxSlots || 48}</p>
+          <div style="display:flex; gap:5px; margin-top:8px;">
+            <input type="text" id="rid-${m.id}" value="${m.roomId !== 'Waiting...' ? m.roomId : ''}" placeholder="Room ID">
+            <input type="text" id="rpass-${m.id}" value="${m.roomPass !== 'Waiting...' ? m.roomPass : ''}" placeholder="Password">
+            <button class="btn-blue" style="width:auto;" onclick="updateRoom('${m.id}')">Save</button>
+          </div>
+          <div style="display:flex; gap:5px; margin-top:8px;">
+            ${m.status === 'Upcoming' ? `<button class="btn-green" onclick="changeStatus('${m.id}', 'Started')">Start Match</button>` : ''}
+            ${m.status !== 'Finished' ? `<button class="btn-red" onclick="finishMatch('${m.id}')">Finish Match</button>` : ''}
+          </div>
+        </div>`).join('') || '<p style="color:#64748b; text-align:center;">Is mode mein abhi koi match nahi hai.</p>';
+    }
+
+    async function createMatch() {
+      const body = {
+        category: currentCategory,
+        title: document.getElementById('mTitle').value,
+        type: document.getElementById('mType').value,
+        entryFee: document.getElementById('mFee').value,
+        prizePool: document.getElementById('mPrize').value,
+        perKill: document.getElementById('mKill').value,
+        matchDateTime: document.getElementById('mDateTime').value,
+        maxSlots: document.getElementById('mSlots').value || 48
+      };
+      if (!body.title || !body.entryFee) return alert('Match Title aur Entry Fee bharein!');
+      const res = await fetch('/api/admin/create-match', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
+      const data = await res.json();
+      alert(data.message);
+      loadAdminData();
+    }
+
+    async function updateRoom(matchId) {
+      const roomId = document.getElementById('rid-' + matchId).value;
+      const roomPass = document.getElementById('rpass-' + matchId).value;
+      const res = await fetch('/api/admin/update-room', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ matchId, roomId, roomPass }) });
+      const data = await res.json();
+      alert(data.message);
+      loadAdminData();
+    }
+
+    async function changeStatus(matchId, status) {
+      const res = await fetch('/api/admin/match-status', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ matchId, status }) });
+      const data = await res.json();
+      alert(data.message);
+      loadAdminData();
+    }
+
+    async function finishMatch(matchId) {
+      const winnerInfo = prompt('Winner ka naam / result likhein (e.g. Winner: Team Soul - 12 Kills):');
+      if (winnerInfo === null) return;
+      const res = await fetch('/api/admin/match-status', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ matchId, status: 'Finished', winnerInfo }) });
+      const data = await res.json();
+      alert(data.message);
+      loadAdminData();
+    }
+
+    async function sendPrize() {
+      const userId = document.getElementById('winUserSelect').value;
+      const amount = document.getElementById('winAmount').value;
+      if (!amount) return alert('Winning amount daalein!');
+      const res = await fetch('/api/admin/add-prize', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ userId, amount }) });
+      const data = await res.json();
+      alert(data.message);
+      loadAdminData();
+    }
+
+    async function handleTxn(txnId, action) {
+      const res = await fetch('/api/admin/handle-txn', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ txnId, action }) });
+      const data = await res.json();
+      alert(data.message);
+      loadAdminData();
+    }
+  </script>
+
+<style>
+  #nashToastBox {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translate(-50%, -140%) scale(0.95);
+    z-index: 99999;
+    min-width: 270px;
+    max-width: 92vw;
+    padding: 13px 18px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #181822, #0d111a);
+    border: 1.5px solid #fbbf24;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85), 0 0 18px rgba(251, 191, 36, 0.35);
+    color: #f8fafc;
+    font-size: 13.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+  }
+  #nashToastBox.show {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 1;
+  }
+  #nashToastBox.err {
+    border-color: #ef4444;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85), 0 0 18px rgba(239, 68, 68, 0.4);
+  }
+  #nashToastIcon {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+</style>
+<div id="nashToastBox"><span id="nashToastIcon">✨</span><span id="nashToastMsg"></span></div>
+<script>
+  (function() {
+    let toastTimer = null;
+    window.alert = function(msg) {
+      const box = document.getElementById('nashToastBox');
+      const txt = document.getElementById('nashToastMsg');
+      const ico = document.getElementById('nashToastIcon');
+      if (!box || !txt) return;
+      const str = String(msg || '');
+      const isErr = /galat|error|nahi|kam|wrong|denied|fail|minimum/i.test(str);
+      box.classList.toggle('err', isErr);
+      ico.innerText = isErr ? '⚠️' : '✅';
+      txt.innerText = str;
+      box.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { box.classList.remove('show'); }, 2800);
+    };
+  })();
+</script>
+
+<script>
+  // Global Crash Shield & Multi-Effect Premium Sound Engine
+  window.addEventListener('error', function(e) { e.preventDefault(); });
+  window.addEventListener('unhandledrejection', function(e) { e.preventDefault(); });
+
+  (function() {
+    let ctx = null;
+    function getCtx() {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
+
+    window.playNavSwipeSound = function() {
+      try {
+        const c = getCtx(), now = c.currentTime;
+        const osc = c.createOscillator(), g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.09);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(now); osc.stop(now + 0.1);
+      } catch(e) {}
+    };
+
+    window.playToastSound = function(isErr) {
+      try {
+        const c = getCtx(), now = c.currentTime;
+        const freqs = isErr ? [240, 180] : [587.33, 880];
+        freqs.forEach((f, i) => {
+          const osc = c.createOscillator(), g = c.createGain();
+          osc.type = isErr ? 'sawtooth' : 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.075);
+          g.gain.setValueAtTime(0.16, now + i * 0.075);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.14);
+          osc.connect(g); g.connect(c.destination);
+          osc.start(now + i * 0.075); osc.stop(now + i * 0.075 + 0.15);
+        });
+      } catch(e) {}
+    };
+
+    document.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.nav div, .cat-box')) {
+        window.playNavSwipeSound();
+      }
+    });
+
+    const origAlert = window.alert;
+    window.alert = function(msg) {
+      const isErr = /galat|error|nahi|kam|wrong|denied|fail|minimum/i.test(String(msg || ''));
+      window.playToastSound(isErr);
+      if (origAlert) origAlert(msg);
+    };
+  })();
+</script>
+</body>
+</html>function openAdminMode(mode) {
+      selectedAdminMode = mode;
+      if (document.getElementById('mMode')) document.getElementById('mMode').value = mode;
+      document.getElementById('admModesView').classList.add('hidden');
+      document.getElementById('admInsideModeView').classList.remove('hidden');
+      document.getElementById('admModeHeading').innerText = '🔥 ' + mode;
+      loadAdminData();
+    }
+    function closeAdminMode() {
+      selectedAdminMode = 'ALL';
+      document.getElementById('admInsideModeView').classList.add('hidden');
+      document.getElementById('admModesView').classList.remove('hidden');
+      loadAdminData();
+    }
+    body { background: #09090b; background-image: radial-gradient(circle at 50% 0%, rgba(245,158,11,0.16) 0%, transparent 50%); color: #f8fafc; padding-bottom: 40px; }
+    .container { max-width: 500px; margin: auto; padding: 14px; }
+    .header { background: rgba(18,18,22,0.96); padding: 12px 15px; border-bottom: 1px solid rgba(251,191,36,0.25); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .card { background: linear-gradient(145deg, #16161c, #101014); border-radius: 16px; padding: 15px; margin-bottom: 14px; border: 1px solid rgba(251,191,36,0.22); }
+    input, select { width: 100%; padding: 11px; margin: 6px 0; border-radius: 10px; border: 1px solid rgba(251,191,36,0.3); background: #0c0c0f; color: #fff; font-size: 14px; }
+    button { width: 100%; padding: 11px; margin-top: 8px; border: none; border-radius: 10px; background: linear-gradient(135deg, #fbbf24, #d97706); color: #09090b; font-weight: 800; font-size: 14px; cursor: pointer; }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669) !important; color: #fff !important; }
+    .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626) !important; color: #fff !important; }
+    .btn-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important; color: #fff !important; }
+    .hidden { display: none !important; }
+    .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+    .cat-box { position: relative; border-radius: 16px; height: 155px; overflow: hidden; cursor: pointer; border: 2px solid #25489c; background-image: url('/modes.png'); background-size: 215% 215%; background-repeat: no-repeat; box-shadow: 0 6px 18px rgba(0,0,0,0.6); }
+    .box-br { background-position: 2% 2%; border-color: #38bdf8; }
+    .box-cs { background-position: 98% 2%; border-color: #f43f5e; }
+    .box-lw { background-position: 2% 98%; border-color: #60a5fa; }
+    .box-cu { background-position: 98% 98%; border-color: #fbbf24; }
+    .cat-count { position: absolute; top: 8px; right: 8px; background: rgba(7,17,38,0.88); color: #fbbf24; border: 1px solid #fbbf2488; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; }
+  
+  /* 60fps Hardware Accelerated Smoothness & Zero-Crash UI */
+  * { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+  html, body { overscroll-behavior-y: contain; }
+
+  @keyframes nashSlideUp {
+    0% { opacity: 0; transform: translateY(16px) scale(0.98); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes nashZoomIn {
+    0% { opacity: 0; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes nashPopIn {
+    0% { opacity: 0; transform: translateX(-14px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Tab & Mode Smooth Transitions */
+  #tabHome:not(.hidden), #tabMatches:not(.hidden), #tabWallet:not(.hidden), #tabProfile:not(.hidden) {
+    animation: nashSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #modeMatchesView:not(.hidden) {
+    animation: nashZoomIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #modeSelectView:not(.hidden) {
+    animation: nashSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Cards & Leaderboard Cascade Animation */
+  .card {
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+    animation: nashSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+  }
+  #leaderboardList > div {
+    animation: nashPopIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #leaderboardList > div:nth-child(1) { animation-delay: 0.03s; }
+  #leaderboardList > div:nth-child(2) { animation-delay: 0.06s; }
+  #leaderboardList > div:nth-child(3) { animation-delay: 0.09s; }
+  #leaderboardList > div:nth-child(4) { animation-delay: 0.12s; }
+
+  /* Tactile Spring Press on Buttons, Posters & Nav */
+  button, .cat-box, .nav div, .av-opt {
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease, opacity 0.14s ease;
+    will-change: transform;
+  }
+  button:active, .cat-box:active, .nav div:active, .av-opt:active {
+    transform: scale(0.95) !important;
+    filter: brightness(1.12);
+  }
+
+  /* Smooth Accordion Reveal in Profile */
+  #accReferBox:not(.hidden), #accPassBox:not(.hidden), #accPrivacyBox:not(.hidden), #accTermsBox:not(.hidden), #accSupportBox:not(.hidden), #editProfBox:not(.hidden) {
+    animation: nashZoomIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div style="display:flex; align-items:center; gap:9px;">
+      <img src="/logo.png" style="width:34px; height:34px; border-radius:8px; border:1.5px solid #fbbf24;">
+      <span style="font-weight:800; color:#fbbf24; font-size:17px;">NASH ADMIN PRO</span>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button style="width:auto; margin:0; padding:6px 10px; font-size:12px;" onclick="openHistory()">📜 History</button>
+      <button style="width:auto; margin:0; padding:6px 10px; font-size:12px;" onclick="toggleSettings()">⚙️</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="settingsBox" class="card hidden">
+      <h3 style="color:#fbbf24; margin-bottom:10px;">⚙️ Owner Settings (UPI, Bonus & Password)</h3>
+      <input type="text" id="setUpi" placeholder="Owner UPI ID (e.g. 9890817966@fam)">
+      <input type="text" id="setPass" placeholder="Admin Password (e.g. 1234)">
+      <input type="number" id="setBonus" placeholder="Welcome Bonus Money (₹)">
+      <input type="number" id="setRefBonus" placeholder="Refer & Earn Bonus Per Invite (₹)">
+      <button class="btn-green" onclick="saveSettings()">Settings Save Karein</button>
+    </div>
+
+    <div id="historyBox" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="color:#fbbf24;">📜 Transaction History</h3>
+        <button class="btn-red" style="width:auto; margin:0; padding:5px 10px; font-size:12px;" onclick="closeHistory()">Close ✕</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+
+    <p style="font-size:12px; color:#94a3b8; margin-bottom:8px; font-weight:bold;">SELECT TOURNAMENT MODE:</p>
+    <div id="admModesView">
+      <p style="font-size:12px; color:#fbbf24; margin-bottom:8px; font-weight:800;">⚔️ SELECT MODE TO CREATE / MANAGE MATCH:</p>
+      
+    </div>
+    <div id="admInsideModeView" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; background:rgba(18,18,24,0.95); padding:10px 12px; border-radius:12px; border:1px solid rgba(251,191,36,0.4);">
+        <h3 id="admModeHeading" style="color:#fbbf24; margin:0; font-size:15px;">🔥 Mode</h3>
+        <button type="button" onclick="closeAdminMode()" style="width:auto; margin:0; padding:6px 12px; font-size:12px;">⬅ All Modes</button>
+      </div>
+      
+    </div>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nash Admin Pro</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #09090b; background-image: radial-gradient(circle at 50% 0%, rgba(245,158,11,0.16) 0%, transparent 50%); color: #f8fafc; padding-bottom: 40px; }
+    .container { max-width: 500px; margin: auto; padding: 14px; }
+    .header { background: rgba(18,18,22,0.96); padding: 12px 15px; border-bottom: 1px solid rgba(251,191,36,0.25); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .card { background: linear-gradient(145deg, #16161c, #101014); border-radius: 16px; padding: 15px; margin-bottom: 14px; border: 1px solid rgba(251,191,36,0.22); }
+    input, select { width: 100%; padding: 11px; margin: 6px 0; border-radius: 10px; border: 1px solid rgba(251,191,36,0.3); background: #0c0c0f; color: #fff; font-size: 14px; }
+    button { width: 100%; padding: 11px; margin-top: 8px; border: none; border-radius: 10px; background: linear-gradient(135deg, #fbbf24, #d97706); color: #09090b; font-weight: 800; font-size: 14px; cursor: pointer; }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669) !important; color: #fff !important; }
+    .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626) !important; color: #fff !important; }
+    .btn-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important; color: #fff !important; }
+    .hidden { display: none !important; }
+    .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+    .cat-box { position: relative; border-radius: 16px; height: 155px; overflow: hidden; cursor: pointer; border: 2px solid #25489c; background-image: url('/modes.png'); background-size: 215% 215%; background-repeat: no-repeat; box-shadow: 0 6px 18px rgba(0,0,0,0.6); }
+    .box-br { background-position: 2% 2%; border-color: #38bdf8; }
+    .box-cs { background-position: 98% 2%; border-color: #f43f5e; }
+    .box-lw { background-position: 2% 98%; border-color: #60a5fa; }
+    .box-cu { background-position: 98% 98%; border-color: #fbbf24; }
+    .cat-count { position: absolute; top: 8px; right: 8px; background: rgba(7,17,38,0.88); color: #fbbf24; border: 1px solid #fbbf2488; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; }
+  
+  /* 60fps Hardware Accelerated Smoothness & Zero-Crash UI */
+  * { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+  html, body { overscroll-behavior-y: contain; }
+
+  @keyframes nashSlideUp {
+    0% { opacity: 0; transform: translateY(16px) scale(0.98); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes nashZoomIn {
+    0% { opacity: 0; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes nashPopIn {
+    0% { opacity: 0; transform: translateX(-14px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Tab & Mode Smooth Transitions */
+  #tabHome:not(.hidden), #tabMatches:not(.hidden), #tabWallet:not(.hidden), #tabProfile:not(.hidden) {
+    animation: nashSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #modeMatchesView:not(.hidden) {
+    animation: nashZoomIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #modeSelectView:not(.hidden) {
+    animation: nashSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Cards & Leaderboard Cascade Animation */
+  .card {
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+    animation: nashSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+  }
+  #leaderboardList > div {
+    animation: nashPopIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #leaderboardList > div:nth-child(1) { animation-delay: 0.03s; }
+  #leaderboardList > div:nth-child(2) { animation-delay: 0.06s; }
+  #leaderboardList > div:nth-child(3) { animation-delay: 0.09s; }
+  #leaderboardList > div:nth-child(4) { animation-delay: 0.12s; }
+
+  /* Tactile Spring Press on Buttons, Posters & Nav */
+  button, .cat-box, .nav div, .av-opt {
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease, opacity 0.14s ease;
+    will-change: transform;
+  }
+  button:active, .cat-box:active, .nav div:active, .av-opt:active {
+    transform: scale(0.95) !important;
+    filter: brightness(1.12);
+  }
+
+  /* Smooth Accordion Reveal in Profile */
+  #accReferBox:not(.hidden), #accPassBox:not(.hidden), #accPrivacyBox:not(.hidden), #accTermsBox:not(.hidden), #accSupportBox:not(.hidden), #editProfBox:not(.hidden) {
+    animation: nashZoomIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div style="display:flex; align-items:center; gap:9px;">
+      <img src="/logo.png" style="width:34px; height:34px; border-radius:8px; border:1.5px solid #fbbf24;">
+      <span style="font-weight:800; color:#fbbf24; font-size:17px;">NASH ADMIN PRO</span>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button style="width:auto; margin:0; padding:6px 10px; font-size:12px;" onclick="openHistory()">📜 History</button>
+      <button style="width:auto; margin:0; padding:6px 10px; font-size:12px;" onclick="toggleSettings()">⚙️</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="settingsBox" class="card hidden">
+      <h3 style="color:#fbbf24; margin-bottom:10px;">⚙️ Owner Settings (UPI, Bonus & Password)</h3>
+      <input type="text" id="setUpi" placeholder="Owner UPI ID (e.g. 9890817966@fam)">
+      <input type="text" id="setPass" placeholder="Admin Password (e.g. 1234)">
+      <input type="number" id="setBonus" placeholder="Welcome Bonus Money (₹)">
+      <input type="number" id="setRefBonus" placeholder="Refer & Earn Bonus Per Invite (₹)">
+      <button class="btn-green" onclick="saveSettings()">Settings Save Karein</button>
+    </div>
+
+    <div id="historyBox" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="color:#fbbf24;">📜 Transaction History</h3>
+        <button class="btn-red" style="width:auto; margin:0; padding:5px 10px; font-size:12px;" onclick="closeHistory()">Close ✕</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+
+    <p style="font-size:12px; color:#94a3b8; margin-bottom:8px; font-weight:bold;">SELECT TOURNAMENT MODE:</p>
     <div class="cat-grid">
       <div class="cat-box box-br" onclick="openCategory('Battle Royal')"><span class="cat-count" id="cnt-Battle Royal">0 Matches</span></div>
       <div class="cat-box box-cs" onclick="openCategory('Clash Squad')"><span class="cat-count" id="cnt-Clash Squad">0 Matches</span></div>
