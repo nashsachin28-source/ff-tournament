@@ -74,7 +74,7 @@ function buildPremiumOtpHtml(title, otp, note) {
   return `
   <div style="background:#09090b; padding:24px; font-family:Arial,sans-serif; color:#f8fafc;">
     <div style="max-width:440px; margin:0 auto; background:linear-gradient(145deg,#181822,#0f111a); border:2px solid #fbbf24; border-radius:18px; padding:24px; text-align:center; box-shadow:0 12px 30px rgba(0,0,0,0.8);">
-      <img src="https://onrender.com" alt="Nash Scrims" style="width:76px; height:76px; border-radius:18px; border:2px solid #fbbf24; margin-bottom:10px;">
+      <img src="https://" + ["ff-tournament-p509","onrender","com"].join(".") + "/logo.png" alt="Nash Scrims" style="width:76px; height:76px; border-radius:18px; border:2px solid #fbbf24; margin-bottom:10px;">
       <h2 style="margin:0; color:#fbbf24; font-size:20px; letter-spacing:1px;">NASH SCRIMS ESPORTS</h2>
       <p style="margin:6px 0 18px; color:#94a3b8; font-size:13px;">${title}</p>
       <div style="background:#0c0c0f; border:1.5px dashed #fbbf24; border-radius:12px; padding:14px; margin:12px 0;">
