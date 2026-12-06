@@ -4,10 +4,7 @@ const fs = require('fs');
 const mongoose = require('mongoose');
 const nodemailer = require('nodemailer');
 const transporter = nodemailer.createTransport({
-  host: 'https://gmail.com',
-  port: 465,
-  secure: true,
-  connectionTimeout: 10000,
+  service: 'gmail',
   auth: {
     user: 'nashsachin28@gmail.com',
     pass: 'szwfaaqihvqvzpsw'
