@@ -216,7 +216,7 @@
           <span id="qrTimer" style="background:#ef4444; color:#fff; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:bold;">Expires in 02:00</span>
           <img id="qrImg" style="width:185px; height:185px; display:block; margin:10px auto; border:4px solid #09090b; border-radius:10px; background:#fff;">
           <p style="font-weight:800; font-size:13px;">UPI: <span id="ownerUpiText">9890817966@fam</span> <button type="button" class="copy-btn" style="padding:3px 8px; font-size:11px; margin-left:4px;" onclick="copyText(ownerUpi, this)">📋 Copy</button></p>
-          <p style="font-size:11px; color:#475569; margin:4px 0 8px;">Ya neeche apna UPI App chunein (Seedha PIN daal kar Pay karein):</p>
+          <p style="font-size:11px; color:#334155; margin:4px 0 8px;"><b>Tip:</b> PhonePe/GPay mein agar direct link decline ho toh upar se <b>UPI ID Copy</b> karke ya <b>QR Scan</b> karke pay karein!</p>
           <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px;">
             <button type="button" style="margin:0; padding:8px; font-size:12px; background:#5f259f; color:#fff;" onclick="payWithApp('phonepe')">🟣 PhonePe</button>
             <button type="button" style="margin:0; padding:8px; font-size:12px; background:#1a73e8; color:#fff;" onclick="payWithApp('gpay')">🔵 Google Pay</button>
@@ -532,8 +532,9 @@
     
     function payWithApp(app) {
       const amt = Number(document.getElementById('depAmt').value);
-      if (amt >= 10) sendAutoDepositIntent(amt, app.toUpperCase());
-      const params = 'pa=' + encodeURIComponent(ownerUpi) + '&pn=NashScrims&cu=INR';
+      if (!amt || amt < 10) return alert('Minimum ₹10 daalein!');
+      sendAutoDepositIntent(amt, app.toUpperCase());
+      const params = 'pa=' + encodeURIComponent(ownerUpi) + '&pn=NashScrims&am=' + amt + '&cu=INR';
       let link = 'upi://pay?' + params;
       if (app === 'phonepe') link = 'phonepe://pay?' + params;
       else if (app === 'gpay') link = 'tez://upi/pay?' + params;
