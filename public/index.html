@@ -215,7 +215,7 @@
         <div id="qrBox" class="hidden" style="background:#fff; color:#09090b; padding:14px; border-radius:12px; text-align:center; margin-top:10px;">
           <span id="qrTimer" style="background:#ef4444; color:#fff; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:bold;">Expires in 02:00</span>
           <img id="qrImg" style="width:185px; height:185px; display:block; margin:10px auto; border:4px solid #09090b; border-radius:10px; background:#fff;">
-          <p style="font-weight:800; font-size:13px;">UPI: <span id="ownerUpiText">9890817966@fam</span></p>
+          <p style="font-weight:800; font-size:13px;">UPI: <span id="ownerUpiText">9890817966@fam</span> <button type="button" class="copy-btn" style="padding:3px 8px; font-size:11px; margin-left:4px;" onclick="copyText(ownerUpi, this)">📋 Copy</button></p>
           <p style="font-size:11px; color:#475569; margin:4px 0 8px;">Ya neeche apna UPI App chunein (Seedha PIN daal kar Pay karein):</p>
           <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px;">
             <button type="button" style="margin:0; padding:8px; font-size:12px; background:#5f259f; color:#fff;" onclick="payWithApp('phonepe')">🟣 PhonePe</button>
@@ -396,11 +396,21 @@
     }
 
     async function sendOtp() {
+      const btn = document.querySelector('#signupBox button.btn-green');
       const email = document.getElementById('regEmail').value.trim();
       const phone = document.getElementById('regPhone').value.trim();
-      const res = await fetch('/api/send-otp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ email, phone }) });
-      const data = await res.json();
-      alert(data.message);
+      if (!email || !phone) return alert('Mobile Number aur Gmail ID dono daalein!');
+      const oldTxt = btn ? btn.innerText : 'Send OTP';
+      if (btn) { btn.innerText = 'Sending...'; btn.disabled = true; }
+      try {
+        const res = await fetch('/api/send-otp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ email, phone }) });
+        const data = await res.json();
+        alert(data.message);
+      } catch (e) {
+        alert('Server start ho raha hai, 10 sec baad dubara Send OTP dabayein!');
+      } finally {
+        if (btn) { btn.innerText = oldTxt; btn.disabled = false; }
+      }
     }
 
     async function signup() {
@@ -523,8 +533,7 @@
     function payWithApp(app) {
       const amt = Number(document.getElementById('depAmt').value);
       if (amt >= 10) sendAutoDepositIntent(amt, app.toUpperCase());
-      if (!amt || Number(amt) <= 0) return alert('Sahi amount daalein!');
-      const params = `pa=${encodeURIComponent(ownerUpi)}&pn=NashScrims&am=${amt}&cu=INR`;
+      const params = 'pa=' + encodeURIComponent(ownerUpi) + '&pn=NashScrims&cu=INR';
       let link = 'upi://pay?' + params;
       if (app === 'phonepe') link = 'phonepe://pay?' + params;
       else if (app === 'gpay') link = 'tez://upi/pay?' + params;
