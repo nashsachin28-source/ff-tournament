@@ -217,7 +217,22 @@
       document.getElementById('categorySection').classList.add('hidden');
     }
 
+    
+    async function loadAdminAnalytics() {
+      try {
+        const res = await fetch('/api/admin/analytics');
+        const d = await res.json();
+        if (document.getElementById('anInstalls')) {
+          document.getElementById('anInstalls').innerText = d.totalInstalls || 0;
+          document.getElementById('anOnline').innerText = d.onlineNow || 0;
+          document.getElementById('anToday').innerText = d.activeToday || 0;
+          document.getElementById('anReg').innerText = d.totalRegistered || 0;
+        }
+      } catch (e) {}
+    }
+  
     async function loadAdminData() {
+      loadAdminAnalytics();
       const res = await fetch('/api/admin/data');
       const data = await res.json();
       allMatches = data.matches || [];

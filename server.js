@@ -576,4 +576,35 @@ app.get('/api/leaderboard', (req, res) => {
   res.json({ top, referralBonus: Number(db.settings.referralBonus !== undefined ? db.settings.referralBonus : 5) });
 });
 
+
+app.post('/api/track-device', (req, res) => {
+  const deviceId = String(req.body.deviceId || '').trim();
+  if (!deviceId) return res.json({ ok: false });
+  const db = readDB();
+  if (!db.devices) db.devices = {};
+  const today = new Date().toISOString().slice(0, 10);
+  const now = Date.now();
+  const isNew = !db.devices[deviceId];
+  db.devices[deviceId] = {
+    firstSeen: isNew ? now : (db.devices[deviceId].firstSeen || now),
+    lastSeen: now,
+    lastDay: today,
+    userId: req.body.userId || (db.devices[deviceId] && db.devices[deviceId].userId) || ''
+  };
+  writeDB(db);
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/analytics', (req, res) => {
+  const db = readDB();
+  const devs = Object.values(db.devices || {});
+  const now = Date.now();
+  const today = new Date().toISOString().slice(0, 10);
+  const totalInstalls = devs.length;
+  const onlineNow = devs.filter(d => (now - (d.lastSeen || 0)) < 3 * 60 * 1000).length;
+  const activeToday = devs.filter(d => d.lastDay === today).length;
+  const totalRegistered = (db.users || []).length;
+  res.json({ totalInstalls, onlineNow, activeToday, totalRegistered });
+});
+
 app.listen(PORT, () => console.log(`Nash Scrims Server running on port ${PORT}`));
