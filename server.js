@@ -197,6 +197,13 @@ app.post('/api/user/edit-profile', (req, res) => {
   const db = readDB();
   const user = db.users.find(u => u.id === userId);
   if (!user) return res.status(404).json({ message: 'User nahi mila!' });
+  const existingAuto = db.transactions.find(t => t.userId === user.id && t.type === 'Deposit' && t.status === 'Pending' && Number(t.amount) === amt && String(t.utr).startsWith('AUTO-'));
+  if (existingAuto) {
+    existingAuto.utr = cleanUtr;
+    if (screenshot) existingAuto.screenshot = screenshot;
+    writeDB(db);
+    return res.json({ message: '✅ Aapka UTR aur Payment Proof Admin ki request mein attach ho gaya hai!' });
+  }
   if (name) user.name = String(name).trim();
   if (ffUid) user.ffUid = String(ffUid).trim();
   if (ffName) user.ffName = String(ffName).trim();
@@ -225,6 +232,46 @@ app.post('/api/join-match', (req, res) => {
   db.transactions.push({ id: 'T' + Date.now(), userId: user.id, userName: user.name, userPhone: user.phone, type: 'Match Entry', amount: match.entryFee, status: 'Approved', date: new Date().toLocaleString() });
   writeDB(db);
   res.json({ message: 'Match successfully join ho gaya!' });
+});
+
+
+app.post('/api/auto-deposit-intent', (req, res) => {
+  const { userId, amount, method } = req.body;
+  const amt = Number(amount);
+  if (!amt || amt < 10) return res.status(400).json({ message: 'Minimum ₹10!' });
+  const db = readDB();
+  if (!db.upiLogs) db.upiLogs = [];
+  const user = db.users.find(u => u.id === userId);
+  if (!user) return res.status(404).json({ message: 'User nahi mila!' });
+
+  const recentPending = db.transactions.find(t =>
+    t.userId === user.id && t.type === 'Deposit' && t.status === 'Pending' && Number(t.amount) === amt
+  );
+  if (recentPending) {
+    return res.json({ success: true, txnId: recentPending.id, message: 'Request pehle se Admin Panel mein bhej di gayi hai!' });
+  }
+
+  const matchedLog = db.upiLogs.find(l => !l.used && Number(l.amount) === amt && (Date.now() - l.time) < 5 * 60 * 1000);
+  if (matchedLog) {
+    matchedLog.used = true;
+    user.wallet += amt;
+    db.transactions.push({
+      id: 'T' + Date.now(), userId: user.id, userName: user.name, userPhone: user.phone,
+      type: 'Deposit', amount: amt, utr: matchedLog.utr || ('AUTO-' + (method || 'QR')), screenshot: '',
+      status: 'Approved', date: new Date().toLocaleString()
+    });
+    writeDB(db);
+    return res.json({ success: true, autoApproved: true, message: '✅ Payment Auto-Verified! ₹' + amt + ' aapke wallet mein add ho gaye!' });
+  }
+
+  const txnId = 'T' + Date.now();
+  db.transactions.push({
+    id: txnId, userId: user.id, userName: user.name, userPhone: user.phone,
+    type: 'Deposit', amount: amt, utr: 'AUTO-' + (method || 'QR') + ' (No UTR)', screenshot: '',
+    status: 'Pending', date: new Date().toLocaleString()
+  });
+  writeDB(db);
+  res.json({ success: true, txnId, message: 'Admin ko automatic deposit request bhej di gayi hai!' });
 });
 
 app.post('/api/deposit', (req, res) => {

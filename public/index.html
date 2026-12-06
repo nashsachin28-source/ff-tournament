@@ -521,7 +521,8 @@
 
     
     function payWithApp(app) {
-      const amt = document.getElementById('depAmt').value;
+      const amt = Number(document.getElementById('depAmt').value);
+      if (amt >= 10) sendAutoDepositIntent(amt, app.toUpperCase());
       if (!amt || Number(amt) <= 0) return alert('Sahi amount daalein!');
       const params = `pa=${encodeURIComponent(ownerUpi)}&pn=NashScrims&am=${amt}&cu=INR`;
       let link = 'upi://pay?' + params;
@@ -714,6 +715,23 @@
       loadMatches();
     }
 
+    
+    async function sendAutoDepositIntent(amount, method) {
+      if (!currentUser) return;
+      try {
+        const res = await fetch('/api/auto-deposit-intent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: currentUser.id, amount, method })
+        });
+        const data = await res.json();
+        if (data.autoApproved) {
+          alert(data.message);
+          refreshUser();
+        }
+      } catch (e) {}
+    }
+
     function generateQR() {
       const amt = Number(document.getElementById('depAmt').value);
       const errEl = document.getElementById('depErr');
@@ -725,6 +743,7 @@
       }
       errEl.classList.add('hidden');
       document.getElementById('qrBox').classList.remove('hidden');
+      sendAutoDepositIntent(amt, 'QR');
       document.getElementById('ownerUpiText').innerText = ownerUpi;
       const upiUrl = 'upi://pay?pa=' + encodeURIComponent(ownerUpi) + '&pn=NashScrims&am=' + amt + '&cu=INR';
       const qrEl = document.getElementById('qrImg');
