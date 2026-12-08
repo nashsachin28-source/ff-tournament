@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Nash Scrims - Free Fire Tournaments</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
@@ -671,7 +671,7 @@
     function buildMatchCard(m) {
       const isJoined = currentUser && m.joinedUsers.includes(currentUser.id);
       const isFin = String(m.status || '').toLowerCase() === 'finished';
-      const statusBadge = m.status === 'Upcoming' ? '<span class="badge b-up">UPCOMING</span>' : m.status === 'Started' ? '<span class="badge b-live">LIVE</span>' : '<span class="badge b-fin">FINISHED</span>';
+      const statusBadge = m.status !== 'Finished' ? '<span class="badge b-up">UPCOMING</span>' : m.status === 'Started' ? '<span class="badge b-live">LIVE</span>' : '<span class="badge b-fin">FINISHED</span>';
       let actionArea = '';
       if (isJoined && !isFin) {
         actionArea = `<div class="room-box">
@@ -679,7 +679,7 @@
           <div class="copy-row"><span style="font-size:13px;"><b>Room ID:</b> <span style="color:#fbbf24;">${m.roomId}</span></span><button class="copy-btn" onclick="copyText('${m.roomId}', this)">📋 Copy</button></div>
           <div class="copy-row"><span style="font-size:13px;"><b>Password:</b> <span style="color:#fbbf24;">${m.roomPass}</span></span><button class="copy-btn" onclick="copyText('${m.roomPass}', this)">📋 Copy</button></div>
         </div>`;
-      } else if (!isJoined && m.status === 'Upcoming') {
+      } else if (!isJoined && m.status !== 'Finished') {
         actionArea = `<button onclick="joinMatch('${m.id}')">JOIN MATCH (₹${m.entryFee})</button>`;
       }
       return `
@@ -707,11 +707,11 @@
       const res = await fetch('/api/matches');
       const matches = await res.json();
       ['Battle Royal', 'Clash Squad', 'Lone Wolf', 'Custom'].forEach(c => {
-        const cnt = matches.filter(m => (m.category || 'Battle Royal') === c && m.status === 'Upcoming').length;
+        const cnt = matches.filter(m => (m.category || 'Battle Royal') === c && m.status !== 'Finished').length;
         const el = document.getElementById('uCnt-' + c);
         if (el) el.innerText = cnt + ' Matches';
       });
-      const homeList = matches.filter(m => m.status === 'Upcoming' && (selectedMode === 'ALL' || (m.category || 'Battle Royal') === selectedMode));
+      const homeList = matches.filter(m => m.status !== 'Finished' && (selectedMode === 'ALL' || (m.category || 'Battle Royal') === selectedMode));
       document.getElementById('homeMatchList').innerHTML = homeList.map(buildMatchCard).join('') || '<p style="color:#64748b; text-align:center;">Abhi koi upcoming match nahi hai.</p>';
 
       const joinedActive = currentUser ? matches.filter(m => m.joinedUsers.includes(currentUser.id) && m.status !== 'Finished') : [];
