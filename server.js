@@ -260,22 +260,7 @@ app.post('/api/user/edit-profile', (req, res) => {
   res.json({ message: 'Profile update ho gayi!', user });
 });
 
-app.get('/api/matches', (req, res) => {
-  const db = readDB();
-  const now = Date.now();
-  let changed = false;
-  (db.matches || []).forEach(m => {
-    if (m.status === 'Finished') return;
-    const tStr = String(m.time || '').trim();
-    if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(tStr)) {
-      const iso = tStr.replace(' ', 'T') + (tStr.includes('+') || tStr.endsWith('Z') ? '' : ':00+05:30');
-      const ts = Date.parse(iso);
-      if (!isNaN(ts) && now > ts) { m.status = 'Finished'; m.roomId = ''; m.roomPass = ''; changed = true; }
-    }
-  });
-  if (changed) writeDB(db);
-  res.json(db.matches || []);
-});
+
 
 app.post('/api/join-match', (req, res) => {
   const { userId, matchId } = req.body;
@@ -502,6 +487,18 @@ app.post('/api/admin/matches', (req, res) => {
   });
   writeDB(db);
   res.json({ message: '🚀 Match Successfully Published!' });
+});
+
+
+app.get('/api/matches', (req, res) => {
+  const db = readDB();
+  const list = (db.matches || []).map(m => ({
+    ...m,
+    mode: m.mode || m.category || 'Battle Royal',
+    category: m.mode || m.category || 'Battle Royal',
+    status: m.status || 'Upcoming'
+  }));
+  res.json(list);
 });
 
 app.post('/api/admin/settings', (req, res) => {
