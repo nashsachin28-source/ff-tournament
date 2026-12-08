@@ -246,6 +246,35 @@
         <button id="subBtnJoined" onclick="switchMatchSub('Joined')" style="margin:0;">🎮 Joined Matches</button>
         <button id="subBtnFinished" onclick="switchMatchSub('Finished')" class="btn-blue" style="margin:0; opacity:0.65;">🏆 Finished Matches</button>
       </div>
+
+<div id="exactJoinedMatchesBox" style="margin-top:12px;"></div>
+<script>
+window.renderExactJoinedTab = async function(modeType) {
+  const box = document.getElementById('exactJoinedMatchesBox');
+  if (!box) return;
+  let uid = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : '';
+  if (!uid) {
+    try {
+      const raw = localStorage.getItem('ff_user') || localStorage.getItem('user') || '';
+      uid = raw.startsWith('{') ? (JSON.parse(raw).id || '') : raw;
+    } catch (e) {}
+  }
+  box.innerHTML = '<p style="color:#fbbf24;text-align:center;padding:20px;">⏳ Loading matches...</p>';
+  try {
+    const matches = await (await fetch('/api/matches?t=' + Date.now())).json();
+    const mine = (matches || []).filter(m => Array.isArray(m.joinedPlayers) && m.joinedPlayers.some(p => String(typeof p === 'object' ? p.id : p) === String(uid)));
+    const isFin = (modeType === 'finished');
+    const list = mine.filter(m => isFin ? (m.status === 'Finished') : (m.status !== 'Finished'));
+    box.innerHTML = list.map(m => renderLuxuryMatchCard(m, m.mode)).join('') || ('<p style="color:#64748b;text-align:center;padding:24px;">' + (isFin ? 'Abhi koi finished match nahi hai.' : 'Aapne abhi koi upcoming match join nahi kiya hai.') + '</p>');
+  } catch (e) { box.innerHTML = '<p style="color:#ef4444;text-align:center;">Network error!</p>'; }
+};
+document.addEventListener('click', function(e) {
+  const txt = (e.target.innerText || '').trim();
+  if (txt.includes('Joined Matches')) renderExactJoinedTab('joined');
+  else if (txt.includes('Finished Matches')) renderExactJoinedTab('finished');
+  else if (txt === 'Matches') setTimeout(() => renderExactJoinedTab('joined'), 60);
+});
+</script>
       <div id="myJoinedList"></div>
       <div id="myFinishedList" class="hidden"></div>
     </div>
