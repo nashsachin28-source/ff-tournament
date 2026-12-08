@@ -707,11 +707,11 @@
       const res = await fetch('/api/matches');
       const matches = await res.json();
       ['Battle Royal', 'Clash Squad', 'Lone Wolf', 'Custom'].forEach(c => {
-        const cnt = matches.filter(m => (m.category || 'Battle Royal') === c && m.status !== 'Finished').length;
+        const cnt = matches.filter(m => (m.mode || m.category || 'Battle Royal') === c && m.status !== 'Finished').length;
         const el = document.getElementById('uCnt-' + c);
         if (el) el.innerText = cnt + ' Matches';
       });
-      const homeList = matches.filter(m => m.status !== 'Finished' && (selectedMode === 'ALL' || (m.category || 'Battle Royal') === selectedMode));
+      const homeList = matches.filter(m => m.status !== 'Finished' && (selectedMode === 'ALL' || (m.mode || m.category || 'Battle Royal') === selectedMode));
       document.getElementById('homeMatchList').innerHTML = homeList.map(buildMatchCard).join('') || '<p style="color:#64748b; text-align:center;">Abhi koi upcoming match nahi hai.</p>';
 
       const joinedActive = currentUser ? matches.filter(m => m.joinedUsers.includes(currentUser.id) && m.status !== 'Finished') : [];

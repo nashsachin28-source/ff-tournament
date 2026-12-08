@@ -488,7 +488,7 @@ app.post('/api/admin/matches', (req, res) => {
   db.matches.push({
     id: 'M-' + Date.now(),
     title: String(title).trim(),
-    mode: mode || 'Battle Royal',
+    mode: mode || 'Battle Royal', category: mode || 'Battle Royal',
     entryFee: Number(entryFee) || 0,
     prizePool: Number(prizePool) || 0,
     totalSlots: s,
