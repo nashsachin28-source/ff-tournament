@@ -261,8 +261,20 @@ app.post('/api/user/edit-profile', (req, res) => {
 });
 
 app.get('/api/matches', (req, res) => {
-  const dbCheck = readDB(); autoFinishExpiredMatches(dbCheck);
-  res.json(readDB().matches.slice().reverse());
+  const db = readDB();
+  const now = Date.now();
+  let changed = false;
+  (db.matches || []).forEach(m => {
+    if (m.status === 'Finished') return;
+    const tStr = String(m.time || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(tStr)) {
+      const iso = tStr.replace(' ', 'T') + (tStr.includes('+') || tStr.endsWith('Z') ? '' : ':00+05:30');
+      const ts = Date.parse(iso);
+      if (!isNaN(ts) && now > ts) { m.status = 'Finished'; m.roomId = ''; m.roomPass = ''; changed = true; }
+    }
+  });
+  if (changed) writeDB(db);
+  res.json(db.matches || []);
 });
 
 app.post('/api/join-match', (req, res) => {
