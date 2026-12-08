@@ -602,6 +602,51 @@
       document.getElementById('subBtnFinished').style.opacity = isJ ? '0.6' : '1';
     }
 
+    function renderLuxuryMatchCard(m, fallbackMode) {
+      const modeName = m.mode || m.category || fallbackMode || 'Battle Royal';
+      const joined = Array.isArray(m.joinedPlayers) ? m.joinedPlayers : [];
+      const isJoined = typeof currentUser !== 'undefined' && currentUser && joined.some(p => (typeof p === 'object' ? p.id : p) === currentUser.id);
+      const slots = Number(m.totalSlots || m.slots) || 48;
+      const pct = Math.min(100, Math.round((joined.length / slots) * 100));
+      const isFull = joined.length >= slots;
+      const feeText = Number(m.entryFee) > 0 ? ('🪙 ₹' + m.entryFee) : '🎁 FREE';
+      const modeIcon = modeName.toLowerCase().includes('clash') ? '⚔️' : modeName.toLowerCase().includes('lone') ? '🐺' : modeName.toLowerCase().includes('custom') ? '⚙️' : '👑';
+      return '<div class="card" style="background:linear-gradient(145deg,rgba(24,24,32,0.98),rgba(11,13,20,0.99));border:1.5px solid rgba(251,191,36,0.55);border-radius:18px;padding:15px;margin-bottom:14px;box-shadow:0 12px 30px rgba(0,0,0,0.85),0 0 18px rgba(251,191,36,0.12);animation:nashSlideUp 0.25s ease;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
+          '<span style="background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.45);color:#fbbf24;font-size:10px;font-weight:900;padding:3px 9px;border-radius:999px;letter-spacing:0.6px;">' + modeIcon + ' ' + modeName.toUpperCase() + '</span>' +
+          '<span style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.4);color:#34d399;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;">🟢 OPEN</span>' +
+        '</div>' +
+        '<div style="font-size:16px;font-weight:900;color:#ffffff;letter-spacing:0.3px;margin-bottom:8px;">🔥 ' + m.title + '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;background:#09090d;border:1px solid #27272a;border-radius:10px;padding:7px 10px;font-size:11.5px;color:#cbd5e1;margin-bottom:10px;">' +
+          '<span>🗺️ Map: <b style="color:#38bdf8;">' + (m.map || 'Bermuda') + '</b></span>' +
+          '<span>•</span>' +
+          '<span>⏰ <b style="color:#f8fafc;">' + (m.time || 'Today') + '</b></span>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;text-align:center;margin-bottom:10px;">' +
+          '<div style="background:#0c0c10;border:1px solid #fbbf2444;border-radius:11px;padding:8px 4px;">' +
+            '<span style="font-size:10px;color:#94a3b8;display:block;">ENTRY FEE</span>' +
+            '<b style="font-size:13.5px;color:#fbbf24;">' + feeText + '</b>' +
+          '</div>' +
+          '<div style="background:#0c0c10;border:1px solid #10b98144;border-radius:11px;padding:8px 4px;">' +
+            '<span style="font-size:10px;color:#94a3b8;display:block;">PRIZE POOL</span>' +
+            '<b style="font-size:13.5px;color:#34d399;">🏆 ₹' + (m.prizePool || 0) + '</b>' +
+          '</div>' +
+          '<div style="background:#0c0c10;border:1px solid #38bdf844;border-radius:11px;padding:8px 4px;">' +
+            '<span style="font-size:10px;color:#94a3b8;display:block;">SLOTS</span>' +
+            '<b style="font-size:13.5px;color:#38bdf8;">👥 ' + joined.length + '/' + slots + '</b>' +
+          '</div>' +
+        '</div>' +
+        '<div style="background:#18181f;height:7px;border-radius:999px;overflow:hidden;margin-bottom:12px;border:1px solid #27272a;">' +
+          '<div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#fbbf24,#f59e0b,#10b981);border-radius:999px;transition:width 0.3s ease;"></div>' +
+        '</div>' +
+        (isJoined
+          ? '<div style="background:linear-gradient(135deg,#064e3b,#022c22);border:1px solid #10b981;color:#34d399;padding:10px;border-radius:12px;text-align:center;font-size:12.5px;font-weight:800;">✅ JOINED • 🔑 Room ID: <span style="color:#fbbf24;">' + (m.roomId || 'Wait') + '</span> | 🔒 Pass: <span style="color:#fbbf24;">' + (m.roomPass || 'Wait') + '</span></div>'
+          : (isFull
+              ? '<button type="button" disabled style="background:#27272a;color:#94a3b8;margin:0;">🚫 SLOTS FULL</button>'
+              : '<button type="button" onclick="joinMatch(\'' + m.id + '\')" style="margin:0;padding:12px;font-size:13.5px;letter-spacing:0.6px;box-shadow:0 6px 20px rgba(245,158,11,0.35);">⚡ JOIN TOURNAMENT NOW</button>')
+        ) +
+      '</div>';
+    }
     function openModeView(mode) {
       selectedMode = mode;
       document.getElementById('modeSelectView').classList.add('hidden');
@@ -611,12 +656,7 @@
       box.innerHTML = '<p style="color:#fbbf24;text-align:center;padding:20px;">⏳ Loading matches...</p>';
       fetch('/api/matches?t=' + Date.now()).then(r => r.json()).then(matches => {
         const list = (matches || []).filter(m => m.status !== 'Finished' && String(m.mode || m.category || 'Battle Royal').trim().toLowerCase() === String(mode).trim().toLowerCase());
-        box.innerHTML = list.map(m => {
-          const joined = Array.isArray(m.joinedPlayers) ? m.joinedPlayers : [];
-          const isJoined = typeof currentUser !== 'undefined' && currentUser && joined.some(p => (typeof p === 'object' ? p.id : p) === currentUser.id);
-          const slots = m.totalSlots || m.slots || 48;
-          return '<div class="card" style="border:1.5px solid #fbbf24;margin-bottom:12px;"><div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:15px;color:#fff;">' + m.title + '</b><span class="badge bg-gold">' + (m.mode || mode) + '</span></div><p style="font-size:12px;color:#94a3b8;margin:6px 0;">🗺️ ' + (m.map || 'Bermuda') + ' • ⏰ ' + (m.time || '') + '</p><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:10px;"><span>Entry: <b style="color:#fbbf24;">₹' + (m.entryFee || 0) + '</b></span><span>Prize: <b style="color:#34d399;">₹' + (m.prizePool || 0) + '</b></span><span>Slots: <b>' + joined.length + '/' + slots + '</b></span></div>' + (isJoined ? '<div style="background:#064e3b;color:#34d399;padding:9px;border-radius:8px;text-align:center;font-weight:bold;">✅ JOINED • Room ID: ' + (m.roomId || 'Wait') + ' | Pass: ' + (m.roomPass || 'Wait') + '</div>' : '<button type="button" onclick="joinMatch(\'' + m.id + '\')">⚡ JOIN MATCH NOW</button>') + '</div>';
-        }).join('') || '<p style="color:#64748b;text-align:center;padding:20px;">Abhi koi upcoming match nahi hai.</p>';
+        box.innerHTML = list.map(m => renderLuxuryMatchCard(m, mode)).join('') || '<p style="color:#64748b;text-align:center;padding:20px;">Abhi koi upcoming match nahi hai.</p>';
       }).catch(() => { box.innerHTML = '<p style="color:#ef4444;text-align:center;">Network error!</p>'; });
     }
     function closeModeView() {
