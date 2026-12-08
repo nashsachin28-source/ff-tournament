@@ -926,83 +926,7 @@
   }
 </style>
 <div id="nashToastBox"><span id="nashToastIcon">✨</span><span id="nashToastMsg"></span></div>
-<script>
-  (function() {
-    let toastTimer = null;
-    window.alert = function(msg) {
-      const box = document.getElementById('nashToastBox');
-      const txt = document.getElementById('nashToastMsg');
-      const ico = document.getElementById('nashToastIcon');
-      if (!box || !txt) return;
-      const str = String(msg || '');
-      const isErr = /galat|error|nahi|kam|wrong|denied|fail|minimum/i.test(str);
-      box.classList.toggle('err', isErr);
-      ico.innerText = isErr ? '⚠️' : '✅';
-      txt.innerText = str;
-      box.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { box.classList.remove('show'); }, 2800);
-    };
-  })();
-</script>
 
-<script>
-  // Global Crash Shield & Multi-Effect Premium Sound Engine
-  window.addEventListener('error', function(e) { e.preventDefault(); });
-  window.addEventListener('unhandledrejection', function(e) { e.preventDefault(); });
-
-  (function() {
-    let ctx = null;
-    function getCtx() {
-      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-      if (ctx.state === 'suspended') ctx.resume();
-      return ctx;
-    }
-
-    window.playNavSwipeSound = function() {
-      try {
-        const c = getCtx(), now = c.currentTime;
-        const osc = c.createOscillator(), g = c.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(320, now);
-        osc.frequency.exponentialRampToValueAtTime(640, now + 0.09);
-        g.gain.setValueAtTime(0.14, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
-        osc.connect(g); g.connect(c.destination);
-        osc.start(now); osc.stop(now + 0.1);
-      } catch(e) {}
-    };
-
-    window.playToastSound = function(isErr) {
-      try {
-        const c = getCtx(), now = c.currentTime;
-        const freqs = isErr ? [240, 180] : [587.33, 880];
-        freqs.forEach((f, i) => {
-          const osc = c.createOscillator(), g = c.createGain();
-          osc.type = isErr ? 'sawtooth' : 'triangle';
-          osc.frequency.setValueAtTime(f, now + i * 0.075);
-          g.gain.setValueAtTime(0.16, now + i * 0.075);
-          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.14);
-          osc.connect(g); g.connect(c.destination);
-          osc.start(now + i * 0.075); osc.stop(now + i * 0.075 + 0.15);
-        });
-      } catch(e) {}
-    };
-
-    document.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.nav div, .cat-box')) {
-        window.playNavSwipeSound();
-      }
-    });
-
-    const origAlert = window.alert;
-    window.alert = function(msg) {
-      const isErr = /galat|error|nahi|kam|wrong|denied|fail|minimum/i.test(String(msg || ''));
-      window.playToastSound(isErr);
-      if (origAlert) origAlert(msg);
-    };
-  })();
-</script>
 <script>
   (function() {
     let devId = localStorage.getItem('nash_device_id');
@@ -1081,6 +1005,31 @@
   }
   checkLiveBlockNow();
   setInterval(checkLiveBlockNow, 1000);
+</script>
+
+<script>
+(function(){
+  let ctx = null;
+  document.addEventListener('pointerdown', function(e) {
+    const el = e.target.closest('button, .cat-box, .nav-item, .tab-btn, [onclick]');
+    if (!el) return;
+    try {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(680, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(320, ctx.currentTime + 0.09);
+      gain.gain.setValueAtTime(0.14, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.1);
+    } catch (err) {}
+  }, { passive: true });
+})();
 </script>
 </body>
 </html>
