@@ -512,6 +512,30 @@ app.get('/api/matches', (req, res) => {
   res.json(list);
 });
 
+
+app.post('/api/matches/join', (req, res) => {
+  const db = readDB();
+  const { userId, matchId } = req.body;
+  const u = (db.users || []).find(x => String(x.id) === String(userId));
+  const m = (db.matches || []).find(x => String(x.id) === String(matchId));
+  if (!u || !m) return res.status(404).json({ message: 'User ya Match nahi mila!' });
+  if (!Array.isArray(m.joinedPlayers)) m.joinedPlayers = [];
+  if (m.joinedPlayers.some(p => (typeof p === 'object' ? p.id : p) === u.id)) {
+    return res.status(400).json({ message: 'Aap pehle se is match mein Joined hain!' });
+  }
+  const maxSlots = Number(m.totalSlots || m.slots) || 48;
+  if (m.joinedPlayers.length >= maxSlots) return res.status(400).json({ message: 'Slots full ho gaye hain!' });
+  const fee = Number(m.entryFee) || 0;
+  if ((Number(u.wallet) || 0) < fee) return res.status(400).json({ message: 'Wallet mein kam coins hain! Pehle Add Coins karein.' });
+  u.wallet = (Number(u.wallet) || 0) - fee;
+  u.matchesPlayed = (Number(u.matchesPlayed) || 0) + 1;
+  m.joinedPlayers.push({ id: u.id, name: u.name, ffName: u.ffName || u.name, ffUid: u.ffUid || '' });
+  if (!db.transactions) db.transactions = [];
+  db.transactions.push({ id: 'TXN-' + Date.now(), userId: u.id, userName: u.name, userPhone: u.phone, type: 'Match Entry (' + m.title + ')', amount: fee, status: 'Approved', date: new Date().toLocaleString() });
+  writeDB(db);
+  res.json({ message: '🎉 Match Successfully Joined! Room ID & Pass unlock ho gaya!' });
+});
+
 app.post('/api/admin/settings', (req, res) => {
   const db = readDB();
   if (!db.settings) db.settings = {};
