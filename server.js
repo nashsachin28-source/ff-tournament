@@ -492,12 +492,23 @@ app.post('/api/admin/matches', (req, res) => {
 
 app.get('/api/matches', (req, res) => {
   const db = readDB();
-  const list = (db.matches || []).map(m => ({
-    ...m,
-    mode: m.mode || m.category || 'Battle Royal',
-    category: m.mode || m.category || 'Battle Royal',
-    status: m.status || 'Upcoming'
-  }));
+  let changed = false;
+  const list = (db.matches || []).map(m => {
+    const tStr = String(m.time || '').trim();
+    let isPast = false;
+    if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(tStr)) {
+      const ts = Date.parse(tStr.replace(' ', 'T') + ':00+05:30');
+      if (!isNaN(ts) && Date.now() > ts) isPast = true;
+    }
+    if (!isPast && m.status === 'Finished') { m.status = 'Upcoming'; changed = true; }
+    return {
+      ...m,
+      mode: m.mode || m.category || 'Battle Royal',
+      category: m.mode || m.category || 'Battle Royal',
+      status: isPast ? 'Finished' : 'Upcoming'
+    };
+  });
+  if (changed) writeDB(db);
   res.json(list);
 });
 
