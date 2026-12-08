@@ -441,6 +441,23 @@ app.post('/api/admin/unblock-user', (req, res) => {
   writeDB(db);
   res.json({ message: '✅ ' + u.name + ' ka account Unblock ho gaya!' });
 });
+app.post('/api/admin/prize', (req, res) => {
+  const db = readDB();
+  if ((req.headers['x-admin-pass'] || '') !== db.settings.adminPass) return res.status(401).json({ message: 'Unauthorized' });
+  const userId = req.body.userId;
+  const amount = Number(req.body.amount);
+  if (!userId || !amount || amount <= 0) return res.status(400).json({ message: 'Sahi Player aur Amount daalein!' });
+  const u = (db.users || []).find(x => String(x.id) === String(userId));
+  if (!u) return res.status(404).json({ message: 'Player nahi mila!' });
+  u.wallet = (Number(u.wallet) || 0) + amount;
+  u.wins = (Number(u.wins) || 0) + 1;
+  u.earnings = (Number(u.earnings) || 0) + amount;
+  if (!db.transactions) db.transactions = [];
+  db.transactions.push({ id: 'TXN-' + Date.now(), userId: u.id, userName: u.name, userPhone: u.phone, type: 'Prize Won', amount, status: 'Approved', date: new Date().toLocaleString() });
+  writeDB(db);
+  res.json({ message: '🏆 ₹' + amount + ' Prize ' + u.name + ' ke wallet mein add ho gaya!' });
+});
+
 app.post('/api/admin/settings', (req, res) => {
   const db = readDB();
   if (!db.settings) db.settings = {};
