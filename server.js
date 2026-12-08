@@ -227,7 +227,7 @@ app.post('/api/reset-password', (req, res) => {
 });
 app.get('/api/user/:id', (req, res) => {
   const db = readDB();
-  const user = db.users.find(u => u.id === req.params.id);
+  const user = db.users.find(u => u.id === req.params.id); if (user && checkAndClearExpiredBlock(user)) writeDB(db);
   if (!user) return res.status(404).json({ message: 'User not found' });
   const txns = db.transactions.filter(t => t.userId === user.id).reverse();
   res.json({ user, txns, upiId: db.settings.upiId || '9890817966@fam' });
@@ -415,6 +415,32 @@ app.post('/api/admin/delete-match', (req, res) => {
   res.json({ message: '🗑️ Match delete ho gaya!' });
 });
 
+function checkAndClearExpiredBlock(u) {
+  if (!u || !u.blockInfo || !u.blockInfo.isBlocked) return false;
+  if (u.blockInfo.type === 'timer' && u.blockInfo.unblockAt && Date.now() >= u.blockInfo.unblockAt) { u.blockInfo = { isBlocked: false }; return true; }
+  return false;
+}
+app.post('/api/admin/block-user', (req, res) => {
+  const db = readDB();
+  if ((req.headers['x-admin-pass'] || '') !== db.settings.adminPass) return res.status(401).json({ message: 'Unauthorized' });
+  const { userId, type, minutes, reason } = req.body;
+  const u = (db.users || []).find(x => String(x.id) === String(userId));
+  if (!u) return res.status(404).json({ message: 'Player nahi mila!' });
+  const t = type === 'permanent' ? 'permanent' : 'timer';
+  const mins = Math.max(1, Number(minutes) || 30);
+  u.blockInfo = { isBlocked: true, type: t, minutes: t === 'timer' ? mins : 0, unblockAt: t === 'timer' ? Date.now() + mins * 60000 : null, reason: String(reason || 'Rules violation warning by Admin.').trim() };
+  writeDB(db);
+  res.json({ message: t === 'permanent' ? ('⛔ ' + u.name + ' Permanent Ban ho gaya!') : ('⏳ ' + u.name + ' ' + mins + ' min ke liye Block ho gaya!') });
+});
+app.post('/api/admin/unblock-user', (req, res) => {
+  const db = readDB();
+  if ((req.headers['x-admin-pass'] || '') !== db.settings.adminPass) return res.status(401).json({ message: 'Unauthorized' });
+  const u = (db.users || []).find(x => String(x.id) === String(req.body.userId));
+  if (!u) return res.status(404).json({ message: 'Player nahi mila!' });
+  u.blockInfo = { isBlocked: false };
+  writeDB(db);
+  res.json({ message: '✅ ' + u.name + ' ka account Unblock ho gaya!' });
+});
 app.post('/api/admin/settings', (req, res) => {
   const db = readDB();
   if (!db.settings) db.settings = {};
@@ -624,7 +650,7 @@ app.get('/api/admin/analytics', (req, res) => {
   const devEntries = Object.entries(db.devices || {});
   const now = Date.now();
   const today = new Date().toISOString().slice(0, 10);
-  const users = db.users || [];
+  const users = db.users || []; let ch = false; users.forEach(u => { if (checkAndClearExpiredBlock(u)) ch = true; }); if (ch) writeDB(db);
 
   const mapDevice = ([devId, d]) => {
     const u = d.userId ? users.find(x => x.id === d.userId) : null;

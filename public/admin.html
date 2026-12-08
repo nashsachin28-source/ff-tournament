@@ -137,14 +137,41 @@
           </div>
         </div>
 
+        <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:8px; text-align:center; margin-top:8px;">
+  <div onclick="openAnalyticsList('block')" style="cursor:pointer; background:#0c0c0f; padding:10px; border-radius:10px; border:1px solid #ef444488;">
+    <b id="anActiveUsers" style="font-size:18px; color:#f87171; display:block;">🚻 Block</b>
+    <span style="font-size:11px; color:#94a3b8;">Block / Ban Players ▾?쥩�v+݊�'rX�
         <!-- EXPANDABLE LIST OF USERS / DEVICES -->
-        <div id="anDetailDrawer" class="hidden" style="margin-top:12px; background:#0c0c0f; border:1px solid #fbbf2455; border-radius:12px; padding:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <b id="anDrawerTitle" style="color:#fbbf24; font-size:13px;">Details</b>
-            <button type="button" onclick="document.getElementById('anDetailDrawer').classList.add('hidden')" style="width:auto; margin:0; padding:3px 9px; font-size:11px; background:#27272a; color:#fff;">✖ Close</button>
-          </div>
-          <div id="anDrawerList" style="max-height:240px; overflow-y:auto;"></div>
-        </div>
+<div id="anDetailDrawer" class="hidden" style="margin-top:12px; background:#0c0c0f; border:1px solid #fbbf2455; border-radius:12px; padding:10px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+    <b id="anDrawerTitle" style="color:#fbbf24; font-size:13px;">Details</b>
+    <button type="button" onclick="document.getElementById('anDetailDrawer').classList.add('hidden')" style="width:auto; margin:0; padding:3px 9px; font-size:11px; background:#27272a; color:#fff;">✖ Close</button>
+  </div>
+  <input type="text" id="anSearchInput" placeholder="🔍 Search User ID, Name, Phone, FF UID..." oninput="filterAnalyticsDrawer()" style="padding:8px 10px; font-size:12px; margin-bottom:8px;">
+  <div id="unblockSubTabs" class="hidden" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+    <button type="button" id="tabTimerBlk" onclick="switchUnblockTab('timer')" style="margin:0; padding:7px; font-size:11px;">⏳ Timer Block (<span id="cntTimerBlk">0</span>)</button>
+    <button type="button" id="tabPermBlk" onclick="switchUnblockTab('permanent')" style="margin:0; padding:7px; font-size:11px; background:#27272a; color:#fff;">⛔ Permanent (<span id="cntPermBlk">0</span>)</button>
+  </div>
+  <div id="anDrawerList" style="max-height:260px; overflow-y:auto;"></div>
+</div>
+<div id="blockSetupCard" class="hidden" style="margin-top:10px; background:linear-gradient(145deg,#2a1015,#0f111a); border:1.5px solid #ef4444; border-radius:12px; padding:12px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+    <b style="color:#f87171; font-size:14px;">🚫 BLOCK / BAN PLAYER</b>
+    <button type="button" onclick="document.getElementById('blockSetupCard').classList.add('hidden')" style="width:auto; margin:0; padding:3px 9px; font-size:11px; background:#27272a; color:#fff;">✖</button>
+  </div>
+  <p id="blkTargetInfo" style="font-size:12px; color:#fbbf24; margin-bottom:6px; font-weight:bold;"></p>
+  <select id="blkTypeSelect" onchange="document.getElementById('blkMinsWrap').style.display = this.value === 'timer' ? 'block' : 'none'">
+    <option value="timer">⏳ Timer Block (Auto Unblock after time)</option>
+    <option value="permanent">⛔ Permanent Ban (Until Admin Unbans)</option>
+  </select>
+  <div id="blkMinsWrap">
+    <label style="font-size:11px; color:#94a3b8;">⏱️ Block Duration (Minutes mein):</label>
+    <input type="number" id="blkMinutesInput" value="30" placeholder="Minutes (e.g. 10, 30, 60, 1440)">
+  </div>
+  <label style="font-size:11px; color:#94a3b8;">⚠️ Warning Message (Player ko screen par dikhega):</label>
+  <input type="text" id="blkReasonInput" placeholder="e.g. Hacking / Teaming detected! 30 min block.">
+  <button type="button" class="btn-red" onclick="confirmBlockUser()">🚻 CONFIRM BLOCK NOW</button>
+</div>
 
         <!-- FULL PLAYER DETAIL INSPECTOR -->
         <div id="playerFullInspector" class="hidden" style="margin-top:10px; background:linear-gradient(145deg,#1e1b2e,#0f111a); border:1.5px solid #38bdf8; border-radius:12px; padding:12px;">
@@ -304,64 +331,51 @@
     }
 
     let latestAnalyticsData = { allDevices: [], onlineList: [], todayList: [], registeredUsers: [] };
+let currentDrawerType = 'installs', currentUnblockSub = 'timer', targetBlockUserId = '';
+async function loadAdminAnalytics() {
+  try {
+    const d = await (await fetch('/api/admin/analytics')).json();
+    latestAnalyticsData = d;
+    document.getElementById('anInstalls').innerText = d.totalInstalls || 0;
+    document.getElementById('anOnline').innerText = d.onlineNow || 0;
+    document.getElementById('anToday').innerText = d.activeToday || 0;
+    document.getElementById('anReg').innerText = d.totalRegistered || 0;
+    const blk = (d.registeredUsers || []).filter(u => u.blockInfo && u.blockInfo.isBlocked);
+    if (document.getElementById('anBlockedCount')) document.getElementById('anBlockedCount').innerText = blk.length;
+  } catch (e) {}
+}
+function openAnalyticsList(type) {
+  currentDrawerType = type;
+  document.getElementById('anSearchInput').value = '';
+  document.getElementById('inspector') && document.getElementById('playerFullInspector').classList.add('hidden');
+  document.getElementById('blockSetupCard').classList.add('hidden');
+  document.getElementById('anDetailDrawer').classList.remove('hidden');
+  document.getElementById('unblockSubTabs').classList.toggle('hidden', type !== 'unblock');
+  filterAnalyticsDrawer();
+}
+function switchUnblockTab(sub) {
+  currentUnblockSub = sub;
+  document.getElementById('tabTimerBlk') && (document.getElementById('tabTimerBlk').style.background = sub === 'timer' ? 'linear-gradient(135deg,#fbbf24,#d97706)' : '#27272a');
+  document.getElementById('tabPermBlk') && (document.getElementById('TabPermBlk').style.background = sub === 'permanent' ? 'linear-gradient(135deg,#ef4444,#b91c1c)' : '#27272a');
+  filterAnalyticsDrawer();
+}
+function filterAnalyticsDrawer() {
+  const q = (document.getElementById('anSearchInput').value || '').trim().toLowerCase();
+  const title = document.getElementById('anDrawerTitle');
+  const list = document.getElementById('anDrawerList');
+  const users = latestAnalyticsData.registeredUsers || [];
+  const matchUser = u => !q || String(u.id).toLowerCase().includes(q) || String(u.name).toLowerCase().includes(q) || String(u.phone).includes(q) || String(u.ffUid || '').toLowerCase().includes(q) || String(u.ffName || '').toLowerCase().includes(q);
+  if (currentDrawerType === 'block' || currentDrawerType === 'registered') {
+    const filtered = users.filter(matchUser);
+    title.innerText = (currentDrawerType === 'block' ? '🚫 Select Player to Block (' : '👨 Registered Players (') + filtered.length + ')';
+    list.innerHTML = filtered.map(u => {
+      const isBlk = u.blockInfo && u.blockInfo.isBlocked;
+      const btnHtml = currentDrawerType === 'block' ? '<button type="button" onclick="event.stopPropagation();openBlockSetup(\'' + u.id + '\')" style="width:auto;margin:0;padding:5px 10px;font-size:11px;background:#ef4444;color:#fff;">🚻 Block</button>' : '<span style="color:#34d399;font-weight:bold;">Details ➠</span>';
+      return '<div onclick="inspectUser(\'' + u.id + '\')" style="cursor:pointer;background:#16161c;padding:8px 10px;border-radius:8px;margin-bottom:6px;border:1px solid #a855f755;display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><b style="color:#fff;">' + u.name + '</b> <span style="color:#fbbf24;">(' + (u.ffName || 'Player') + ')</span> ' + (isBlk ? '<span style="background:#ef4444;color:#fff;font-size:9px;padding:2px 5px;border-radius:4px;">BLOCKED</span>' : '') + '<br/><span style="font-size:10px;color:#94a3b8;">ID: ' + u.id + ' • 📱 ' + u.phone + ' • Bal: ₹' + (u.wallet || 0) + '</span></div>' + btnHtml + '</div>';
+    }).join('') || '<p style="color:#6474b8;font-size:12px;">Koi player nahi mila.</p>';
+    return;
+  }
 
-    async function loadAdminAnalytics() {
-      try {
-        const res = await fetch('/api/admin/analytics');
-        const d = await res.json();
-        latestAnalyticsData = d;
-        document.getElementById('anInstalls').innerText = d.totalInstalls || 0;
-        document.getElementById('anOnline').innerText = d.onlineNow || 0;
-        document.getElementById('anToday').innerText = d.activeToday || 0;
-        document.getElementById('anReg').innerText = d.totalRegistered || 0;
-      } catch (e) {}
-    }
-
-    function openAnalyticsList(type) {
-      const drawer = document.getElementById('anDetailDrawer');
-      const title = document.getElementById('anDrawerTitle');
-      const list = document.getElementById('anDrawerList');
-      document.getElementById('playerFullInspector').classList.add('hidden');
-      drawer.classList.remove('hidden');
-
-      if (type === 'registered') {
-        title.innerText = '👤 Registered Players (' + (latestAnalyticsData.registeredUsers || []).length + ')';
-        list.innerHTML = (latestAnalyticsData.registeredUsers || []).map(u => `
-          <div onclick="inspectUser('${u.id}')" style="cursor:pointer; background:#16161c; padding:8px 10px; border-radius:8px; margin-bottom:6px; border:1px solid #a855f755; display:flex; justify-content:space-between; align-items:center;">
-            <div><b style="color:#fff;">${u.name}</b> <span style="color:#fbbf24;">(IGN: ${u.ffName || 'N/A'})</span><br><span style="font-size:10px; color:#94a3b8;">ID: ${u.id} • 📱 ${u.phone}</span></div>
-            <span style="color:#34d399; font-weight:bold;">₹${u.wallet || 0} ➔</span>
-          </div>
-        `).join('') || '<p style="color:#64748b; font-size:12px;">Abhi koi registered player nahi hai.</p>';
-        return;
-      }
-
-      const arr = type === 'online' ? latestAnalyticsData.onlineList : (type === 'today' ? latestAnalyticsData.todayList : latestAnalyticsData.allDevices);
-      title.innerText = (type === 'online' ? '🟢 Online Right Now' : type === 'today' ? '📅 Active Today' : '📲 Total Downloads') + ' (' + (arr || []).length + ')';
-      list.innerHTML = (arr || []).map(d => `
-        <div onclick="${d.userId ? "inspectUser('" + d.userId + "')" : "alert('Ye Guest user hai — abhi Sign Up nahi kiya hai.')"}" style="cursor:pointer; background:#16161c; padding:8px 10px; border-radius:8px; margin-bottom:6px; border:1px solid #27272a; display:flex; justify-content:space-between; align-items:center;">
-          <div><b style="color:#fff;">${d.name}</b> ${d.isOnline ? '🟢' : ''}<br><span style="font-size:10px; color:#94a3b8;">Device: ${d.deviceId} • Last: ${d.lastSeen}</span></div>
-          <span style="color:#38bdf8; font-size:11px; font-weight:bold;">${d.userId ? 'View ID ➔' : 'Guest'}</span>
-        </div>
-      `).join('') || '<p style="color:#64748b; font-size:12px;">Abhi koi data nahi hai.</p>';
-    }
-
-    function inspectUser(userId) {
-      const u = (latestAnalyticsData.registeredUsers || []).find(x => x.id === userId);
-      if (!u) return alert('Player details nahi mili!');
-      const box = document.getElementById('playerFullInspector');
-      const body = document.getElementById('playerFullInspectorBody');
-      box.classList.remove('hidden');
-      body.innerHTML = `
-        <div><b>👤 Full Name:</b> ${u.name}</div>
-        <div><b>🆔 Account ID:</b> ${u.id}</div>
-        <div><b>🎮 Free Fire IGN:</b> <span style="color:#fbbf24;">${u.ffName || 'N/A'}</span> | <b>UID:</b> <span style="color:#38bdf8;">${u.ffUid || 'N/A'}</span></div>
-        <div><b>📱 Mobile:</b> ${u.phone}</div>
-
-        <div><b>📧 Gmail:</b> ${u.email || 'N/A'}</div>
-        <div><b>💰 Wallet Balance:</b> <b style="color:#34d399;">₹${u.wallet || 0}</b></div>
-        <div><b>🏆 Matches:</b> ${u.matchesPlayed || 0} | <b>Wins:</b> ${u.wins || 0} | <b>Total Earned:</b> ₹${u.earnings || 0}</div>
-        <div><b>🎁 Refer Code:</b> ${u.referCode || 'N/A'} | <b>Invites:</b> ${u.referCount || 0} (₹${u.referEarnings || 0})</div>
-      `;
     }
 
     async function loadAdminData() {
