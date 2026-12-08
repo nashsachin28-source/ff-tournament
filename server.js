@@ -458,6 +458,32 @@ app.post('/api/admin/prize', (req, res) => {
   res.json({ message: '🏆 ₹' + amount + ' Prize ' + u.name + ' ke wallet mein add ho gaya!' });
 });
 
+app.post('/api/admin/matches', (req, res) => {
+  const db = readDB();
+  if ((req.headers['x-admin-pass'] || '') !== db.settings.adminPass) return res.status(401).json({ message: 'Unauthorized' });
+  const { title, mode, entryFee, prizePool, totalSlots, slots, map, time, roomId, roomPass } = req.body;
+  if (!title) return res.status(400).json({ message: 'Match Title daalein!' });
+  const s = Number(totalSlots || slots) || 48;
+  if (!db.matches) db.matches = [];
+  db.matches.push({
+    id: 'M-' + Date.now(),
+    title: String(title).trim(),
+    mode: mode || 'Battle Royal',
+    entryFee: Number(entryFee) || 0,
+    prizePool: Number(prizePool) || 0,
+    totalSlots: s,
+    slots: s,
+    map: String(map || 'Bermuda').trim(),
+    time: String(time || 'Today').trim(),
+    roomId: String(roomId || '').trim(),
+    roomPass: String(roomPass || '').trim(),
+    joinedPlayers: [],
+    status: 'Upcoming'
+  });
+  writeDB(db);
+  res.json({ message: '🚀 Match Successfully Published!' });
+});
+
 app.post('/api/admin/settings', (req, res) => {
   const db = readDB();
   if (!db.settings) db.settings = {};
