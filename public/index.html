@@ -116,7 +116,24 @@
     animation: nashZoomIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  </style>
+  
+  #profileTab .card {
+    background: linear-gradient(145deg, rgba(22, 23, 33, 0.98), rgba(10, 11, 17, 0.99)) !important;
+    border: 1.5px solid rgba(251, 191, 36, 0.45) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.8), 0 0 18px rgba(251,191,36,0.12) !important;
+    transition: transform 0.18s ease !important;
+  }
+  #profileTab img, #profileTab .avatar-ring {
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.55) !important;
+    border: 2.5px solid #fbbf24 !important;
+  }
+  #profileTab button {
+    border-radius: 12px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.4px !important;
+  }
+</style>
   <script src="https://cloudflare.com"></script>
 </head>
 <body>
@@ -171,7 +188,7 @@
   <div class="container hidden" id="appSection">
     <div id="tabHome">
       <div id="modeSelectView">
-        <p style="font-size:12px; color:#fbbf24; margin-bottom:8px; font-weight:800; letter-spacing:0.6px;">⚔️ SELECT TOURNAMENT MODE:</p>
+        <p style="font-size:12px; color:#fbbf24; margin-bottom:8px; font-weight:800; letter-spacing:0.6px;">🏆 CHOOSE ARENA • TOURNAMENT MODES</p>
         <div class="cat-grid">
           <div class="cat-box box-br" onclick="openModeView('Battle Royal')"><span class="cat-count" id="uCnt-Battle Royal">0 Matches</span></div>
           <div class="cat-box box-cs" onclick="openModeView('Clash Squad')"><span class="cat-count" id="uCnt-Clash Squad">0 Matches</span></div>
@@ -614,6 +631,28 @@
       const timeStr = String(hh).padStart(2, '0') + ':' + m[5] + ' ' + ampm;
       return { date: dateStr, time: timeStr };
     }
+    window.joinMatch = async function(matchId) {
+      let uid = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : '';
+      if (!uid) {
+        try {
+          const raw = localStorage.getItem('ff_user') || localStorage.getItem('user') || '';
+          uid = raw.startsWith('{') ? (JSON.parse(raw).id || '') : raw;
+        } catch (e) {}
+      }
+      if (!uid) return alert('Pehle Login karein!');
+      const res = await fetch('/api/matches/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: uid, matchId })
+      });
+      const data = await res.json();
+      alert(data.message);
+      if (res.ok) {
+        if (data.user && typeof currentUser !== 'undefined') currentUser = data.user;
+        if (typeof refreshUser === 'function') await refreshUser();
+        if (typeof openModeView === 'function' && typeof selectedMode !== 'undefined') openModeView(selectedMode);
+      }
+    };
     function renderLuxuryMatchCard(m, fallbackMode) {
       const modeName = m.mode || m.category || fallbackMode || 'Battle Royal';
       const joined = Array.isArray(m.joinedPlayers) ? m.joinedPlayers : [];
