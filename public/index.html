@@ -686,10 +686,10 @@
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <div style="display:flex; align-items:center; gap:9px;">
-              <div class="mode-thumb ${getModeThumbClass((m.mode || m.category || 'Battle Royal'))}"></div>
+              <div class="mode-thumb ${getModeThumbClass((m.mode || (m.mode || m.category || 'Battle Royal') || 'Battle Royal'))}"></div>
               <h4 style="color:#fff; line-height:1.2;">${m.title}</h4>
             </div>
-            <div style="text-align:right; flex-shrink:0;"><span class="badge b-type">${(m.mode || m.category || 'Battle Royal') || 'Battle Royal'} • ${m.type}</span><div style="margin-top:3px;">${statusBadge}</div></div>
+            <div style="text-align:right; flex-shrink:0;"><span class="badge b-type">${(m.mode || (m.mode || m.category || 'Battle Royal') || 'Battle Royal') || 'Battle Royal'} • ${m.type}</span><div style="margin-top:3px;">${statusBadge}</div></div>
           </div>
           <p style="font-size:12px; color:#94a3b8; margin-top:6px;">📅 ${m.time} | 👥 Slots: ${m.joinedUsers.length}/${m.maxSlots || 48}</p>
           <div class="grid">
@@ -707,11 +707,11 @@
       const res = await fetch('/api/matches');
       const matches = await res.json();
       ['Battle Royal', 'Clash Squad', 'Lone Wolf', 'Custom'].forEach(c => {
-        const cnt = matches.filter(m => (m.mode || (m.mode || m.category || 'Battle Royal') || 'Battle Royal') === c && m.status !== 'Finished').length;
+        const cnt = matches.filter(m => (m.mode || (m.mode || (m.mode || m.category || 'Battle Royal') || 'Battle Royal') || 'Battle Royal') === c && m.status !== 'Finished').length;
         const el = document.getElementById('uCnt-' + c);
         if (el) el.innerText = cnt + ' Matches';
       });
-      const homeList = matches.filter(m => m.status !== 'Finished' && (selectedMode === 'ALL' || (m.mode || (m.mode || m.category || 'Battle Royal') || 'Battle Royal') === selectedMode));
+      const homeList = matches.filter(m => m.status !== 'Finished' && (selectedMode === 'ALL' || (m.mode || (m.mode || (m.mode || m.category || 'Battle Royal') || 'Battle Royal') || 'Battle Royal') === selectedMode));
       document.getElementById('homeMatchList').innerHTML = homeList.map(buildMatchCard).join('') || '<p style="color:#64748b; text-align:center;">Abhi koi upcoming match nahi hai.</p>';
 
       const joinedActive = currentUser ? matches.filter(m => m.joinedUsers.includes(currentUser.id) && m.status !== 'Finished') : [];
