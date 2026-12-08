@@ -746,5 +746,26 @@
   }, { passive: true });
 })();
 </script>
+
+<div id="nashGlobalAlertModal" class="hidden" style="position:fixed;inset:0;z-index:999999;background:rgba(5,6,10,0.88);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;">
+  <div style="width:100%;max-width:370px;background:linear-gradient(145deg,#1b1c26,#0b0c12);border:2px solid #fbbf24;border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.92),0 0 28px rgba(251,191,36,0.35);animation:nashSlideUp 0.22s ease;">
+    <img src="/logo.png" style="width:54px;height:54px;border-radius:14px;border:2px solid #fbbf24;margin-bottom:10px;box-shadow:0 0 16px rgba(251,191,36,0.45);">
+    <h3 id="nashGlobalAlertTitle" style="color:#fbbf24;font-size:16px;letter-spacing:0.8px;margin-bottom:6px;">NASH SCRIMS</h3>
+    <p id="nashGlobalAlertMsg" style="color:#f8fafc;font-size:13.5px;line-height:1.5;margin-bottom:16px;"></p>
+    <button type="button" onclick="document.getElementById('nashGlobalAlertModal').classList.add('hidden')" style="margin:0;padding:11px;font-size:13px;letter-spacing:0.8px;box-shadow:0 6px 18px rgba(245,158,11,0.35);">✨ OK • GOT IT</button>
+  </div>
+</div>
+<script>
+window.alert = function(msg) {
+  const m = document.getElementById('nashGlobalAlertModal');
+  const txt = document.getElementById('nashGlobalAlertMsg');
+  const ttl = document.getElementById('nashGlobalAlertTitle');
+  if (!m || !txt) return;
+  const s = String(msg || '');
+  if (ttl) ttl.innerText = s.includes('⚠️') || s.includes('⛔') || s.includes('🚫') || s.includes('kam') || s.includes('nahi') || s.includes('daalein') ? '⚠️ NOTICE' : '✨ NASH SCRIMS';
+  txt.innerText = s;
+  m.classList.remove('hidden');
+};
+</script>
 </body>
 </html>
