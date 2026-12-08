@@ -1022,54 +1022,59 @@
     setInterval(pingAnalytics, 60000);
   })();
 </script>
-<div id="userBlockedOverlay" class="hidden" style="position:fixed; inset:0; z-index:999999; background:radial-gradient(circle at 50% 20%, rgba(239,68,68,0.28) 0%, #09090b 75%); display:flex; align-items:center; justify-content:center; padding:18px; backdrop-filter:blur(8px);">
-  <div style="max-width:410px; width:100%; background:linear-gradient(145deg,#1f1218,#0c0c10); border:2px solid #ef4444; border-radius:20px; padding:24px 18px; text-align:center; box-shadow:0 18px 45px rgba(0,0,0,0.9), 0 0 28px rgba(239,68,68,0.35); animation:nashSlideUp 0.25s ease;">
-    <img src="/logo.png" style="width:68px; height:68px; border-radius:16px; border:2px solid #ef4444; margin-bottom:10px;">
-    <h2 id="blkOverlayTitle" style="color:#f87171; font-size:20px; letter-spacing:1px; margin-bottom:6px;">🚻 ACCOUNT BLOCKED</h2>
-    <p style="color:#94a3b8; font-size:12px; margin-bottom:14px;">Nash Scrims Fair-Play Security System</p>
-    <div style="background:#0c0c0f; border:1px solid #ef444466; border-radius:12px; padding:12px; margin-bottom:14px; text-align:left;">
-      <span style="font-size:10px; color:#f87171; font-weight:bold; letter-spacing:1px; display:block; margin-bottom:4px;">⚠️ ADMIN WARNING MESSAGE:</span>
-      <p yd="blkOverlayReason" style="color:#f8fafc; font-size:13px; line-height:1.5; margin:0;"></p>
+<div id="userBlockedOverlay" class="hidden" style="position:fixed;inset:0;z-index:999999;background:rgba(9,9,11,0.97);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:18px;">
+  <div style="max-width:410px;width:100%;background:linear-gradient(145deg,#241016,#0d111a);border:2px solid #ef4444;border-radius:20px;padding:24px 18px;text-align:center;box-shadow:0 18px 45px rgba(0,0,0,0.9),0 0 28px rgba(239,68,68,0.45);animation:nashSlideUp 0.25s ease;">
+    <img src="/logo.png" style="width:72px;height:72px;border-radius:18px;border:2px solid #ef4444;margin-bottom:10px;box-shadow:0 0 18px rgba(239,68,68,0.5);">
+    <h2 id="blkOverlayTitle" style="color:#f87171;font-size:20px;letter-spacing:1px;margin-bottom:4px;">🚫 ACCOUNT BLOCKED</h2>
+    <p style="color:#94a3b8;font-size:12px;margin-bottom:14px;">Nash Scrims Fair-Play Security System</p>
+    <div style="background:#0c0c0f;border:1px solid #ef444466;border-radius:12px;padding:12px;margin-bottom:14px;text-align:left;">
+      <span style="font-size:10px;color:#fbbf24;font-weight:800;letter-spacing:1px;display:block;margin-bottom:4px;">⚠️ ADMIN WARNING MESSAGE:</span>
+      <p id="blkOverlayReason" style="color:#f8fafc;font-size:13.5px;font-weight:700;margin:0;line-height:1.5;"></p>
     </div>
-    <div id="blkTimerBox" style="background:rgba(251,191,36,0.1); border:1.5px dashed #fbbf24; border-radius:12px; padding:12px; margin-bottom:14px;">
-      <span style="font-size:11px; color:#fbbf24; display:block; margin-bottom:4px;">⏰ AUTO-UNBLOCK COUNTDOWN:</span>
-      <b id="blkCountdownText" style="font-size:26px; color:#fbbf24; letter-spacing:2px;">00:00</b>
+    <div style="background:rgba(251,191,36,0.08);border:1.5px dashed #fbbf24;border-radius:12px;padding:12px;margin-bottom:16px;">
+      <span style="font-size:10px;color:#94a3b8;display:block;margin-bottom:4px;">⏳ AUTO-UNBLOCK COUNTDOWN:</span>
+      <b id="blkCountdownText" style="font-size:26px;color:#fbbf24;letter-spacing:2px;">00:00</b>
     </div>
-    <button type="button" onclick="logout()" style="background:#27272a; color:#fff; margin-top:4px;">🚪 Logout Account</button>
+    <button type="button" onclick="localStorage.clear();location.reload();" style="background:#27272a;color:#fff;margin:0;">🚪 Logout Account</button>
   </div>
 </div>
 <script>
-let blkInterval = null;
-function enforceUserBlockState(u) {
-  const ov = document.getElementById('userBlockedOverlay');
-  if (!ov) return;
-  if (!u || !u.blockInfo || !u.blockInfo.isBlocked) {
-    ov.classList.add('hidden');
-    if (blkInterval) { clearInterval(blkInterval); blkInterval = null; }
-    return;
+  let blkInterval = null;
+  function enforceUserBlockState(u) {
+    const ov = document.getElementById('userBlockedOverlay');
+    if (!ov) return;
+    if (!u || !u.blockInfo || !u.blockInfo.isBlocked) {
+      ov.classList.add('hidden');
+      if (blkInterval) { clearInterval(blkInterval); blkInterval = null; }
+      return;
+    }
+    ov.classList.remove('hidden');
+    document.getElementById('blkOverlayReason').innerText = u.blockInfo.reason || 'Account restricted by Admin.';
+    if (u.blockInfo.type === 'permanent') {
+      document.getElementById('blkOverlayTitle').innerText = '⛔ PERMANENTLY BANNED';
+      document.getElementById('blkCountdownText').innerText = 'PERMANENT BAN';
+    } else {
+      document.getElementById('blkOverlayTitle').innerText = '⏳ ACCOUNT TEMPORARILY BLOCKED';
+      if (blkInterval) clearInterval(blkInterval);
+      const tick = () => {
+        const diff = (u.blockInfo.unblockAt || 0) - Date.now();
+        if (diff <= 0) { clearInterval(blkInterval); ov.classList.add('hidden'); if (typeof refreshUser === 'function') refreshUser(); return; }
+        const m = Math.floor(diff / 60000), s = Math.floor((diff % 60000) / 1000);
+        document.getElementById('blkCountdownText').innerText = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      };
+      tick(); blkInterval = setInterval(tick, 1000);
+    }
   }
-  ov.classList.remove('hidden');
-  document.getElementById('blkOverlayReason').innerText = u.blockInfo.reason || 'Account temporarily restricted by Admin.';
-  if (u.blockInfo.type === 'permanent') {
-    document.getElementById('blkOverlayTitle').innerText = '⛔ PERMANENTLY BANNED';
-    document.getElementById('blkCountdownText').innerText = 'PERMANENT BAN';
-  } else {
-    document.getElementById('blkOverlayTitle').innerText = '⏳ ACCOUNT TEMPORARILY BLOCKED';
-    if (blkInterval) clearInterval(blkInterval);
-    const tick = () => {
-      const diff = (u.blockInfo.unblockAt || 0) - Date.now();
-      if (diff <= 0) { clearInterval(blkInterval); ov.classList.add('hidden'); if (typeof refreshUser === 'function') refreshUser(); return; }
-      const mins = Math.floor(diff / 60000), secs = Math.floor((diff % 60000) / 1000);
-      document.getElementById('blkCountdownText').innerText = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
-    };
-    tick(); blkInterval = setInterval(tick, 1000);
+  function checkLiveBlockNow() {
+    let uid = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : '';
+    if (!uid) { try { uid = JSON.parse(localStorage.getItem('user') || localStorage.getItem('nash_user') || '{}').id || ''; } catch(e){} }
+    if (!uid) return;
+    fetch('/api/user/' + uid + '?t=' + Date.now()).then(r => r.json()).then(u => {
+      if (u && u.id) { if (typeof currentUser !== 'undefined') currentUser = u; enforceUserBlockState(u); }
+    }).catch(() => {});
   }
-}
-setInterval(() => {
-  if (typeof currentUser !== 'undefined' && currentUser && currentUser.id) {
-    fetch('/api/user/' + currentUser.id).then(r => r.json()).then(u => { if (u && u.id) { currentUser = u; enforceUserBlockState(u); } }).catch(() => {});
-  }
-}, 5000);
+  checkLiveBlockNow();
+  setInterval(checkLiveBlockNow, 1000);
 </script>
 </body>
 </html>
