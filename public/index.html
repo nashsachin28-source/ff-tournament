@@ -665,6 +665,20 @@
         else alert('📋 ' + label + ' Copied: ' + txt);
       }).catch(() => alert(label + ': ' + txt));
     };
+    
+    window.loadMyMatchesTab = async function(subType) {
+      const uid = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : '';
+      const box = document.getElementById('myMatchesList') || document.getElementById('joinedMatchList') || document.getElementById('matchesList');
+      if (!box) return;
+      box.innerHTML = '<p style="color:#fbbf24;text-align:center;padding:20px;">⏳ Loading your matches...</p>';
+      try {
+        const matches = await (await fetch('/api/matches?t=' + Date.now())).json();
+        const mine = (matches || []).filter(m => Array.isArray(m.joinedPlayers) && m.joinedPlayers.some(p => String(typeof p === 'object' ? p.id : p) === String(uid)));
+        const isFin = (subType === 'finished');
+        const filtered = mine.filter(m => isFin ? (m.status === 'Finished') : (m.status !== 'Finished'));
+        box.innerHTML = filtered.map(m => renderLuxuryMatchCard(m, m.mode)).join('') || ('<p style="color:#64748b;text-align:center;padding:24px;">' + (isFin ? 'Abhi koi finished match nahi hai.' : 'Aapne abhi koi upcoming match join nahi kiya hai.') + '</p>');
+      } catch (e) { box.innerHTML = '<p style="color:#ef4444;text-align:center;">Error loading matches!</p>'; }
+    };
     window.joinMatch = async function(matchId) {
       let uid = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : '';
       if (!uid) {
