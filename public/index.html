@@ -856,9 +856,16 @@ document.addEventListener('click', function(e) {
       copyText(code, btn);
     }
     function shareReferWhatsApp() {
-      const code = (document.getElementById('myReferCodeText').innerText || '').trim();
-      const msg = '🔥 Join Nash Scrims Free Fire Tournaments & Win Real Cash!\nUse my Referral Code: *' + code + '* while signing up to get ₹5 instant bonus!\nPlay Now: ' + window.location.origin;
-      window.location.href = 'https://whatsapp.com' + encodeURIComponent(msg);
+      const code = ((document.getElementById('myReferCodeText') || {}).innerText || '').trim();
+      const msg = 'Join Nash Scrims Free Fire Tournaments & Win Real Cash!\nUse my Referral Code: *' + code + '* while signing up to get ₹5 instant bonus!\nPlay Now: ' + window.location.origin;
+      const enc = encodeURIComponent(msg);
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      if (isAndroid) {
+        window.location.href = 'whatsapp://send?text=' + enc;
+        setTimeout(() => { window.location.href = 'https://whatsapp.com' + enc; }, 700);
+      } else {
+        window.open('https://whatsapp.com' + enc, '_blank');
+      }
     }
     async function loadLeaderboard() {
       try {
