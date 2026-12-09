@@ -563,6 +563,30 @@ function handleJoinMatch(req, res) {
 app.post('/api/matches/join', handleJoinMatch);
 app.post('/api/matches/:id/join', handleJoinMatch);
 
+
+function handleAdminTxnAction(req, res) {
+  const db = readDB();
+  if ((req.headers['x-admin-pass'] || '') !== db.settings.adminPass) return res.status(401).json({ message: 'Unauthorized' });
+  const id = req.params.id || req.body.id || req.body.txnId;
+  const rawSt = String(req.body.status || req.body.action || '').toLowerCase();
+  const status = rawSt.includes('rej') ? 'Rejected' : 'Approved';
+  const t = (db.transactions || []).find(x => String(x.id) === String(id));
+  if (!t) return res.status(404).json({ message: 'Request nahi mili!' });
+  if (t.status && t.status !== 'Pending') return res.status(400).json({ message: 'Ye pehle hi ' + t.status + ' ho chuki hai!' });
+  const u = (db.users || []).find(x => String(x.id) === String(t.userId));
+  const amt = Number(t.amount) || 0;
+  const isWithdraw = String(t.type || '').toLowerCase().includes('withdraw');
+  if (u) {
+    if (status === 'Approved' && !isWithdraw) u.wallet = (Number(u.wallet) || 0) + amt;
+    if (status === 'Rejected' && isWithdraw) u.wallet = (Number(u.wallet) || 0) + amt;
+  }
+  t.status = status;
+  writeDB(db);
+  res.json({ message: (status === 'Approved' ? '✅ Approved: ₹' : '❌ Rejected: ₹') + amt });
+}
+app.post('/api/admin/transactions/:id', handleAdminTxnAction);
+app.post('/api/admin/txn', handleAdminTxnAction);
+
 app.post('/api/admin/settings', (req, res) => {
   const db = readDB();
   if (!db.settings) db.settings = {};
