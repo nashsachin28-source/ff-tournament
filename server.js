@@ -28,6 +28,12 @@ app.use((req, res, next) => {
   }
   next();
 });
+app.use((req, res, next) => {
+  if (/\.(png|jpg|jpeg|webp)$/i.test(req.path)) {
+    res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
+  }
+  next();
+});
 app.use(express.static('public'));
 
 const DEFAULT_DB = {
