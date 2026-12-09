@@ -540,7 +540,7 @@ document.addEventListener('click', function(e) {
       try {
         const res = await fetch('/api/send-otp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ email, phone }) });
         const data = await res.json();
-        if (res.ok) { const jm = document.getElementById('royalJoinModal'); if (jm) { document.getElementById('royalJoinMsg').innerText = data.message; jm.classList.remove('hidden'); } else { alert(data.message); } } else { alert(data.message); }
+        alert(data.message);
       } catch (e) {
         alert('Server start ho raha hai, 10 sec baad dubara Send OTP dabayein!');
       } finally {
@@ -781,7 +781,7 @@ document.addEventListener('click', function(e) {
         body: JSON.stringify({ userId: uid, matchId })
       });
       const data = await res.json();
-      alert(data.message);
+      if (res.ok) { const jm = document.getElementById('royalJoinModal'); if (jm) { document.getElementById('royalJoinMsg').innerText = data.message; jm.classList.remove('hidden'); } else { alert(data.message); } } else { alert(data.message); }
       if (res.ok) {
         if (data.user && typeof currentUser !== 'undefined') currentUser = data.user;
         if (typeof refreshUser === 'function') await refreshUser();
@@ -1363,7 +1363,7 @@ window.alert = function(msg) {
   const ttl = document.getElementById('nashGlobalAlertTitle');
   if (!m || !txt) return;
   const s = String(msg || '');
-  if (ttl) ttl.innerText = s.includes('⚠️') || s.includes('⛔') || s.includes('🚫') || s.includes('kam') || s.includes('nahi') || s.includes('daalein') ? '⚠️ NOTICE' : '✨ NASH SCRIMS';
+  if (ttl) ttl.innerText = /otp/i.test(s) && !/galat|expire|nahi/i.test(s) ? '📧 OTP SENT' : (s.includes('⚠️') || s.includes('⛔') || s.includes('🚫') || /kam|nahi|daalein|galat/i.test(s) ? '⚠️ NOTICE' : '✨ NASH SCRIMS');
   txt.innerText = s;
   m.classList.remove('hidden');
 };

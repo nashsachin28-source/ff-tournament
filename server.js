@@ -150,7 +150,7 @@ app.post('/api/send-otp', async (req, res) => {
   if (db.users.find(u => u.phone === cleanPhone)) return res.status(400).json({ message: 'Ye Mobile Number pehle se registered hai!' });
   if (db.users.find(u => u.email === cleanEmail)) return res.status(400).json({ message: 'Ye Gmail ID pehle se registered hai!' });
   const otp = String(Math.floor(1000 + Math.random() * 9000));
-  otpStore[cleanEmail] = { otp, expires: Date.now() + 120 * 60 * 1000 };
+  otpStore[cleanEmail] = { otp, expires: Date.now() + 120 * 60 * 1000 }; saveOtpToDb(cleanEmail, (typeof { otp, expires: Date.now() + 120 * 60 * 1000 } === "object" ? { otp, expires: Date.now() + 120 * 60 * 1000 }.otp || { otp, expires: Date.now() + 120 * 60 * 1000 }.code : { otp, expires: Date.now() + 120 * 60 * 1000 }));
   try {
     await sendEmailFast(cleanEmail, '🔥 Nash Scrims - Registration OTP', 'Aapka Nash Scrims Registration OTP hai: ' + otp, buildPremiumOtpHtml('Account Registration Verification', otp, 'Ye OTP agle <b>5 minute</b> tak valid hai.'));
     res.json({ message: 'OTP aapke Gmail (' + cleanEmail + ') par bhej diya gaya hai!' });
@@ -592,6 +592,26 @@ function handleAdminTxnAction(req, res) {
 }
 app.post('/api/admin/transactions/:id', handleAdminTxnAction);
 app.post('/api/admin/txn', handleAdminTxnAction);
+
+
+function saveOtpToDb(email, code) {
+  const db = readDB();
+  if (!db.otps) db.otps = {};
+  const key = String(email || '').trim().toLowerCase();
+  db.otps[key] = { code: String(code).trim(), expiresAt: Date.now() + 5 * 60 * 1000 };
+  writeDB(db);
+}
+function verifyOtpFromDb(email, code) {
+  const db = readDB();
+  const key = String(email || '').trim().toLowerCase();
+  const rec = (db.otps || {})[key];
+  if (!rec) return false;
+  if (Date.now() > Number(rec.expiresAt || 0)) return false;
+  if (String(rec.code).trim() !== String(code || '').trim()) return false;
+  delete db.otps[key];
+  writeDB(db);
+  return true;
+}
 
 app.post('/api/admin/settings', (req, res) => {
   const db = readDB();
