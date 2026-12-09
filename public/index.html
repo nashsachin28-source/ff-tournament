@@ -177,6 +177,23 @@
     transition: opacity 0.22s ease, visibility 0.22s ease;
   }
   #nashRoyalSplash.done { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  html, body { min-height: 100vh !important; background-color: #07080d !important; }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: #07080d;
+    background-image:
+      radial-gradient(circle at 22% 18%, rgba(251,191,36,0.16) 0%, transparent 48%),
+      radial-gradient(circle at 82% 28%, rgba(14,165,233,0.14) 0%, transparent 50%),
+      radial-gradient(circle at 50% 82%, rgba(16,185,129,0.10) 0%, transparent 52%),
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+  }
 </style>
   <script src="https://cloudflare.com"></script>
 </head>
