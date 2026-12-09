@@ -160,10 +160,41 @@
     border-radius: 14px !important;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), inset 0 0 10px rgba(251, 191, 36, 0.06) !important;
   }
+
+  html, body { background-color: #09090b !important; }
+  @keyframes nashPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  @keyframes nashLoad { 0% { transform: translateX(-100%); } 100% { transform: translateX(220%); } }
+  #nashRoyalSplash {
+    position: fixed; inset: 0; z-index: 9999999;
+    background: radial-gradient(circle at 50% 35%, rgba(251,191,36,0.22) 0%, #09090b 68%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+  }
+  #nashRoyalSplash.done { opacity: 0; visibility: hidden; pointer-events: none; }
 </style>
   <script src="https://cloudflare.com"></script>
 </head>
 <body>
+
+<div id="nashRoyalSplash">
+  <img src="/logo.png" alt="Nash Scrims" style="width:104px;height:104px;border-radius:26px;border:2.5px solid #fbbf24;box-shadow:0 0 34px rgba(251,191,36,0.5);animation:nashPulse 1.6s ease-in-out infinite;">
+  <div style="margin-top:18px;font-size:24px;font-weight:900;letter-spacing:3px;color:#fbbf24;text-shadow:0 0 18px rgba(251,191,36,0.4);">NASH SCRIMS</div>
+  <div style="margin-top:5px;font-size:11px;font-weight:700;letter-spacing:2px;color:#94a3b8;">FREE FIRE ESPORTS ARENA</div>
+  <div style="width:170px;height:4px;background:#18181f;border-radius:999px;overflow:hidden;margin-top:22px;border:1px solid rgba(251,191,36,0.25);">
+    <div style="width:45%;height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24,#fef08a);border-radius:999px;animation:nashLoad 1s ease-in-out infinite;"></div>
+  </div>
+</div>
+<script>
+(function() {
+  function hideSplash() {
+    var s = document.getElementById('nashRoyalSplash');
+    if (s) s.classList.add('done');
+  }
+  if (document.readyState === 'complete') setTimeout(hideSplash, 450);
+  else window.addEventListener('load', function() { setTimeout(hideSplash, 450); });
+  setTimeout(hideSplash, 2200);
+})();
+</script>
   <div class="header">
     <div style="display:flex; align-items:center; gap:9px;">
       <img src="/logo.png" style="width:36px; height:36px; border-radius:9px; border:1.5px solid #fbbf24;">
