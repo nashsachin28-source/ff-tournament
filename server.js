@@ -143,7 +143,7 @@ const forgotOtpStore = {};
 app.post('/api/send-otp', async (req, res) => {
   const { email, phone } = req.body;
   const cleanEmail = String(email || '').trim().toLowerCase();
-  const cleanPhone = String(phone || '').trim();
+  ensureUserReferCodes(db); const cleanPhone = String(phone || '').trim();
   if (!cleanEmail || !cleanEmail.includes('@')) return res.status(400).json({ message: 'Sahi Gmail ID daalein!' });
   if (cleanPhone.length !== 10) return res.status(400).json({ message: '10 digit ka sahi Mobile Number daalein!' });
   const db = readDB();
@@ -241,7 +241,7 @@ app.post('/api/reset-password', (req, res) => {
 });
 app.get('/api/user/:id', (req, res) => {
   const db = readDB();
-  const user = db.users.find(u => u.id === req.params.id); if (user && checkAndClearExpiredBlock(user)) writeDB(db);
+  if (ensureUserReferCodes(db)) writeDB(db); const user = db.users.find(u => u.id === req.params.id); if (user && checkAndClearExpiredBlock(user)) writeDB(db);
   if (!user) return res.status(404).json({ message: 'User not found' });
   const txns = db.transactions.filter(t => t.userId === user.id).reverse();
   res.json({ user, txns, upiId: db.settings.upiId || '9890817966@fam' });
@@ -611,6 +611,27 @@ function verifyOtpFromDb(email, code) {
   delete db.otps[key];
   writeDB(db);
   return true;
+}
+
+
+function ensureUserReferCodes(db) {
+  let changed = false;
+  const used = new Set((db.users || []).map(u => String(u.referCode || '').trim().toUpperCase()).filter(Boolean));
+  (db.users || []).forEach(u => {
+    if (u.referCode) return;
+    if (String(u.phone || '') === '9912345678' && !used.has('NASH5678')) {
+      u.referCode = 'NASH5678';
+      used.add('NASH5678');
+      changed = true;
+      return;
+    }
+    let code;
+    do { code = 'NASH' + Math.floor(1000 + Math.random() * 9000); } while (used.has(code));
+    u.referCode = code;
+    used.add(code);
+    changed = true;
+  });
+  return changed;
 }
 
 app.post('/api/admin/settings', (req, res) => {
