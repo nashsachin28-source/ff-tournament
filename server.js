@@ -163,7 +163,7 @@ app.post('/api/signup', (req, res) => {
   const { name, email, phone, otp, ffUid, ffName, password, referCode } = req.body;
   const cleanEmail = String(email || '').trim().toLowerCase();
   const cleanPhone = String(phone || '').trim();
-  if (!otpStore[cleanEmail] || otpStore[cleanEmail] !== String(otp || '').trim()) {
+  if (!verifyOtpFromDb(cleanEmail, otp) && (!otpStore[cleanEmail] || String(otpStore[cleanEmail]).trim() !== String(otp || "").trim())) {
     return res.status(400).json({ message: 'Galat OTP! Apne Gmail par aaya 4-digit OTP daalein.' });
   }
   const db = readDB();
