@@ -208,6 +208,12 @@
     border: 1.5px solid rgba(251,191,36,0.4) !important;
     border-radius: 12px !important;
   }
+
+  #currentAvatar, #avatarPicker img {
+    object-fit: cover !important;
+    object-position: top center !important;
+    background: #facc15 !important;
+  }
 </style>
   <script src="https://cloudflare.com"></script>
   <link rel="preload" as="image" href="/modes.png">
@@ -517,12 +523,12 @@ document.addEventListener('click', function(e) {
       return c.toDataURL('image/png');
     }
     const GAMING_AVATARS = [
-      makeGamingAvatar('#1e3a8a', '#0f172a', '🥷', 'NINJA'),
-      makeGamingAvatar('#7f1d1d', '#1e1b4b', '👹', 'DEMON'),
-      makeGamingAvatar('#065f46', '#0f172a', '🐺', 'WOLF'),
-      makeGamingAvatar('#78350f', '#1e1b4b', '👑', 'KING'),
-      makeGamingAvatar('#4c1d95', '#0f172a', '🤖', 'CYBER'),
-      makeGamingAvatar('#831843', '#1e1b4b', '💀', 'REAPER')
+      "/avatars/av1.webp",
+      "/avatars/av2.webp",
+      "/avatars/av3.webp",
+      "/avatars/av4.webp",
+      "/avatars/av5.webp",
+      "/avatars/av6.webp"
     ];
 
     function initAvatars() {
