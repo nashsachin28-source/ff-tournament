@@ -466,7 +466,7 @@
     }
     function filterAnalyticsDrawer() {
       const q = (document.getElementById('anSearchInput').value || '').trim().toLowerCase();
-      const title = document.getElementById('anDrawerTitle'), list = document.getElementById('anDrawerList');
+      const title = document.getElementById('anDrawerTitle'), list = document.getElementById('anDrawerList'); if (list) { list.style.cssText = 'display:block !important; width:100% !important; max-height:280px; overflow-y:auto; overflow-x:hidden;'; }
       const users = latestAnalyticsData.registeredUsers || [];
       const matchUser = u => !q || String(u.id).toLowerCase().includes(q) || String(u.name).toLowerCase().includes(q) || String(u.phone).includes(q) || String(u.ffUid || '').toLowerCase().includes(q) || String(u.ffName || '').toLowerCase().includes(q);
 
