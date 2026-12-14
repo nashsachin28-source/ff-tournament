@@ -535,7 +535,7 @@ app.post('/api/matches/join', (req, res) => {
   if ((Number(u.wallet) || 0) < fee) return res.status(400).json({ message: 'Wallet mein kam coins hain! Pehle Add Coins karein.' });
   u.wallet = (Number(u.wallet) || 0) - fee;
   u.matchesPlayed = (Number(u.matchesPlayed) || 0) + 1;
-  m.joinedPlayers.push({ id: u.id, name: u.name, ffName: u.ffName || u.name, ffUid: u.ffUid || '' });
+  m.joinedPlayers.push({ id: u.id, name: u.name, avatarIdx: typeof u.avatarIdx === "number" ? u.avatarIdx : 0, ffName: u.ffName || u.name, ffUid: u.ffUid || '' });
   if (!db.transactions) db.transactions = [];
   db.transactions.push({ id: 'TXN-' + Date.now(), userId: u.id, userName: u.name, userPhone: u.phone, type: 'Match Entry (' + m.title + ')', amount: fee, status: 'Approved', date: new Date().toLocaleString() });
   writeDB(db);
@@ -560,7 +560,7 @@ function handleJoinMatch(req, res) {
   if ((Number(u.wallet) || 0) < fee) return res.status(400).json({ message: 'Wallet mein kam coins hain! Pehle Add Coins karein.' });
   u.wallet = (Number(u.wallet) || 0) - fee;
   u.matchesPlayed = (Number(u.matchesPlayed) || 0) + 1;
-  m.joinedPlayers.push({ id: u.id, name: u.name, ffName: u.ffName || u.name, ffUid: u.ffUid || '' });
+  m.joinedPlayers.push({ id: u.id, name: u.name, avatarIdx: typeof u.avatarIdx === "number" ? u.avatarIdx : 0, ffName: u.ffName || u.name, ffUid: u.ffUid || '' });
   if (!db.transactions) db.transactions = [];
   db.transactions.push({ id: 'TXN-' + Date.now(), userId: u.id, userName: u.name, userPhone: u.phone, type: 'Match Entry (' + m.title + ')', amount: fee, status: 'Approved', date: new Date().toLocaleString() });
   writeDB(db);

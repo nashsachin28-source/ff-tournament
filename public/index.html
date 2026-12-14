@@ -409,6 +409,7 @@ document.addEventListener('click', function(e) {
           <img class="av-opt" onclick="selectAvatar(0)"><img class="av-opt" onclick="selectAvatar(1)"><img class="av-opt" onclick="selectAvatar(2)">
           <img class="av-opt" onclick="selectAvatar(3)"><img class="av-opt" onclick="selectAvatar(4)"><img class="av-opt" onclick="selectAvatar(5)">
         </div>
+<button type="button" id="saveAvatarBtn" onclick="saveSelectedAvatarNow()" style="margin:8px 0 12px;padding:9px 14px;font-size:12px;letter-spacing:0.6px;box-shadow:0 6px 18px rgba(245,158,11,0.3);">💾 SAVE PROFILE AVATAR</button>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
           <span style="font-size:11px; color:#94a3b8; font-weight:bold;">PLAYER DETAILS</span>
           <button style="width:auto; margin:0; padding:5px 12px; font-size:11px;" onclick="toggleEditProfile()">✏️ Edit Profile</button>
@@ -537,19 +538,36 @@ document.addEventListener('click', function(e) {
       const idx = (currentUser && typeof currentUser.avatarIdx === 'number') ? currentUser.avatarIdx : Number(localStorage.getItem('nashAvIdx_' + (currentUser ? currentUser.id : '')) || 0);
       document.getElementById('currentAvatar').src = GAMING_AVATARS[idx] || GAMING_AVATARS[0];
     }
+    let pendingAvatarIdx = null;
+    function highlightAvatarRing(idx) {
+      document.querySelectorAll('#avatarPicker img').forEach((im, i) => {
+        im.style.border = (i === idx) ? '2.5px solid #34d399' : '2px solid transparent';
+        im.style.boxShadow = (i === idx) ? '0 0 16px rgba(52,211,153,0.7)' : 'none';
+        im.style.transform = (i === idx) ? 'scale(1.06)' : 'scale(1)';
+      });
+    }
     function selectAvatar(idx) {
-      const uid = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : '';
-      if (uid) localStorage.setItem('nashAvIdx_' + uid, idx);
+      pendingAvatarIdx = idx;
       const curImg = document.getElementById('currentAvatar');
       if (curImg) curImg.src = GAMING_AVATARS[idx] || GAMING_AVATARS[0];
-      if (typeof currentUser !== 'undefined' && currentUser) currentUser.avatarIdx = idx;
-      if (uid) {
-        fetch('/api/user/avatar', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId: uid, avatarIdx: idx })
-        }).catch(() => {});
+      highlightAvatarRing(idx);
+    }
+    async function saveSelectedAvatarNow() {
+      let uid = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : '';
+      if (!uid) {
+        try { const raw = localStorage.getItem('ff_user') || localStorage.getItem('user') || ''; uid = raw.startsWith('{') ? (JSON.parse(raw).id || '') : raw; } catch (e) {}
       }
+      if (!uid) return alert('Pehle Login karein!');
+      const idx = pendingAvatarIdx !== null ? pendingAvatarIdx : (Number(localStorage.getItem('nashAvIdx_' + uid)) || 0);
+      localStorage.setItem('nashAvIdx_' + uid, idx);
+      if (typeof currentUser !== 'undefined' && currentUser) currentUser.avatarIdx = idx;
+      const res = await fetch('/api/user/avatar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: uid, avatarIdx: idx })
+      });
+      if (res.ok) alert('✅ Profile Avatar Saved!');
+      else alert('⚠️ Avatar save nahi ho paya, dubara try karein.');
     }
 
     function showAuth(boxId) {
