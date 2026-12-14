@@ -131,6 +131,25 @@
     margin: 0 0 8px 0 !important;
     padding: 9px 10px !important;
   }
+
+
+  #anDrawerList {
+    display: block !important;
+    width: 100% !important;
+    max-height: 280px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+  #anDrawerList > div {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 0 0 8px 0 !important;
+    padding: 9px 10px !important;
+  }
 </style>
 </head>
 <body>
@@ -476,7 +495,7 @@
 
       const rawList = currentDrawerType === 'online' ? latestAnalyticsData.onlineList : (currentDrawerType === 'today' ? latestAnalyticsData.todayList : latestAnalyticsData.allDevices);
       const seenDev = new Map(); (rawList || []).forEach(x => { const k = x.userId || x.deviceId || x.name; if (k) seenDev.set(String(k), x); });
-      const raw = Array.from(seenDev.values());
+      const raw = Array.from(seenDev.values()).filter(d => d && d.userId && !String(d.name || '').toLowerCase().includes('guest'));
       const arr = (raw || []).filter(d => !q || String(d.userId || '').toLowerCase().includes(q) || String(d.deviceId || '').toLowerCase().includes(q) || String(d.name || '').toLowerCase().includes(q) || String(d.phone || '').includes(q));
       title.innerText = (currentDrawerType === 'online' ? '🟢 Online Right Now' : currentDrawerType === 'today' ? '📅 Active Today' : '📲 Total Downloads') + ' (' + arr.length + ')';
       list.innerHTML = arr.map(d => {
