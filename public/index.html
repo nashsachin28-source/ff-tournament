@@ -538,11 +538,18 @@ document.addEventListener('click', function(e) {
       document.getElementById('currentAvatar').src = GAMING_AVATARS[idx] || GAMING_AVATARS[0];
     }
     function selectAvatar(idx) {
-      if (!currentUser) return;
-      localStorage.setItem('nashAvIdx_' + currentUser.id, idx);
-      document.getElementById('currentAvatar').src = GAMING_AVATARS[idx];
-      currentUser.avatarIdx = idx;
-      fetch('/api/user/avatar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, avatarIdx: idx }) }).catch(() => {});
+      const uid = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : '';
+      if (uid) localStorage.setItem('nashAvIdx_' + uid, idx);
+      const curImg = document.getElementById('currentAvatar');
+      if (curImg) curImg.src = GAMING_AVATARS[idx] || GAMING_AVATARS[0];
+      if (typeof currentUser !== 'undefined' && currentUser) currentUser.avatarIdx = idx;
+      if (uid) {
+        fetch('/api/user/avatar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: uid, avatarIdx: idx })
+        }).catch(() => {});
+      }
     }
 
     function showAuth(boxId) {

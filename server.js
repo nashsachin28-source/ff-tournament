@@ -853,7 +853,12 @@ app.get('/api/admin/analytics', (req, res) => {
   const devEntries = Object.entries(db.devices || {});
   const now = Date.now();
   const today = new Date().toISOString().slice(0, 10);
-  const users = db.users || []; let ch = false; users.forEach(u => { if (checkAndClearExpiredBlock(u)) ch = true; }); if (ch) writeDB(db);
+  const users = db.users || [];
+  if (db.devices && Array.isArray(db.devices)) {
+    const seen = new Map();
+    db.devices.forEach(d => { const k = d.userId || d.deviceId; if (k) seen.set(String(k), { ...(seen.get(String(k)) || {}), ...d }); });
+    db.devices = Array.from(seen.values());
+  } let ch = false; users.forEach(u => { if (checkAndClearExpiredBlock(u)) ch = true; }); if (ch) writeDB(db);
 
   const mapDevice = ([devId, d]) => {
     const u = d.userId ? users.find(x => x.id === d.userId) : null;
