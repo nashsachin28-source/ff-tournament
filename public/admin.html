@@ -112,39 +112,11 @@
     margin: 0 !important;
   }
 
-  :root {
-    --anim-dur: 0.22s;
-  }
-  html.fps-120 { --anim-dur: 0.14s; }
-  html.fps-30 { --anim-dur: 0.32s; }
-  html.fps-30 * { backdrop-filter: none !important; }
-
-  html, body {
-    min-height: 100vh !important;
-    background-color: #090b14 !important;
-    background-image:
-      radial-gradient(circle at 15% 12%, rgba(251, 191, 36, 0.22) 0%, transparent 45%),
-      radial-gradient(circle at 85% 22%, rgba(56, 189, 248, 0.20) 0%, transparent 48%),
-      radial-gradient(circle at 50% 85%, rgba(168, 85, 247, 0.18) 0%, transparent 50%),
-      linear-gradient(180deg, #0b0e1a 0%, #090b14 100%) !important;
-    background-attachment: fixed !important;
-  }
-  .card {
-    background: linear-gradient(145deg, rgba(24, 28, 46, 0.94), rgba(13, 16, 28, 0.97)) !important;
-    border: 1.5px solid rgba(251, 191, 36, 0.48) !important;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75), 0 0 18px rgba(56, 189, 248, 0.12) !important;
-    transition: transform var(--anim-dur) cubic-bezier(0.22, 1, 0.36, 1), box-shadow var(--anim-dur) ease !important;
-    will-change: transform;
-  }
-  button, .cat-box, .nav-item {
-    transition: transform var(--anim-dur) cubic-bezier(0.22, 1, 0.36, 1), filter var(--anim-dur) ease !important;
-    will-change: transform;
-  }
-  button:active, .cat-box:active, .nav-item:active {
-    transform: scale(0.95) translateZ(0) !important;
-  }
   #anDrawerList {
     display: block !important;
+    width: 100% !important;
+    max-height: 280px !important;
+    overflow-y: auto !important;
     overflow-x: hidden !important;
   }
   #anDrawerList > div {
@@ -153,11 +125,11 @@
     align-items: center !important;
     justify-content: space-between !important;
     width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
     box-sizing: border-box !important;
-    margin-bottom: 8px !important;
-    background: linear-gradient(135deg, rgba(30, 35, 58, 0.95), rgba(16, 19, 34, 0.98)) !important;
-    border: 1px solid rgba(56, 189, 248, 0.45) !important;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5) !important;
+    margin: 0 0 8px 0 !important;
+    padding: 9px 10px !important;
   }
 </style>
 </head>
