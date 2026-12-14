@@ -534,13 +534,15 @@ document.addEventListener('click', function(e) {
     function initAvatars() {
       const imgs = document.querySelectorAll('#avatarPicker img');
       imgs.forEach((img, i) => { if (GAMING_AVATARS[i]) img.src = GAMING_AVATARS[i]; });
-      const idx = Number(localStorage.getItem('nashAvIdx_' + (currentUser ? currentUser.id : '')) || 0);
+      const idx = (currentUser && typeof currentUser.avatarIdx === 'number') ? currentUser.avatarIdx : Number(localStorage.getItem('nashAvIdx_' + (currentUser ? currentUser.id : '')) || 0);
       document.getElementById('currentAvatar').src = GAMING_AVATARS[idx] || GAMING_AVATARS[0];
     }
     function selectAvatar(idx) {
       if (!currentUser) return;
       localStorage.setItem('nashAvIdx_' + currentUser.id, idx);
       document.getElementById('currentAvatar').src = GAMING_AVATARS[idx];
+      currentUser.avatarIdx = idx;
+      fetch('/api/user/avatar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, avatarIdx: idx }) }).catch(() => {});
     }
 
     function showAuth(boxId) {

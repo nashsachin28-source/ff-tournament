@@ -360,6 +360,13 @@
       loadAdminData();
     }
 
+    function getAdmAvatarImg(uOrId, size) {
+      const s = size || 34;
+      let u = (typeof uOrId === 'object' && uOrId) ? uOrId : (latestAnalyticsData.registeredUsers || []).find(x => String(x.id) === String(uOrId));
+      const idx = (u && typeof u.avatarIdx === 'number') ? (u.avatarIdx + 1) : 1;
+      const src = u ? ('/avatars/av' + Math.min(6, Math.max(1, idx)) + '.webp') : '/logo.png';
+      return '<img src="' + src + '" style="width:' + s + 'px;height:' + s + 'px;border-radius:50%;object-fit:cover;object-position:top center;border:1.5px solid #fbbf24;background:#facc15;flex-shrink:0;">';
+    }
     let latestAnalyticsData = { allDevices: [], onlineList: [], todayList: [], registeredUsers: [] };
     let currentDrawerType = 'installs', currentUnblockSub = 'timer', targetBlockUserId = '';
 
@@ -408,7 +415,7 @@
           const act = currentDrawerType === 'block'
             ? '<button type="button" class="btn-red" style="width:auto;margin:0;padding:6px 10px;font-size:11px;" onclick="event.stopPropagation();openBlockSetup(\'' + u.id + '\')">🚫 Block</button>'
             : '<span style="color:#34d399;font-weight:bold;font-size:12px;">Details ➔</span>';
-          return '<div onclick="inspectUser(\'' + u.id + '\')" style="cursor:pointer;background:#16161c;padding:9px 10px;border-radius:8px;margin-bottom:6px;border:1px solid ' + (isBlk ? '#ef4444' : '#a855f755') + ';display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><b style="color:#fff;">' + u.name + '</b> <span style="color:#fbbf24;">(' + (u.ffName || 'Player') + ')</span> ' + (isBlk ? '<span style="background:#ef4444;color:#fff;font-size:9px;padding:2px 5px;border-radius:4px;">BLOCKED</span>' : '') + '<br><span style="font-size:10px;color:#94a3b8;">ID: ' + u.id + ' • 📱 ' + u.phone + ' • Bal: ₹' + (u.wallet || 0) + '</span></div>' + act + '</div>';
+          return '<div onclick="inspectUser(\'' + u.id + '\')" style="cursor:pointer;background:#16161c;padding:9px 10px;border-radius:8px;margin-bottom:6px;border:1px solid ' + (isBlk ? '#ef4444' : '#a855f755') + ';display:flex;justify-content:space-between;align-items:center;gap:6px;"><div style="display:flex;align-items:center;gap:8px;">' + getAdmAvatarImg(u, 36) + '<div><b style="color:#fff;">' + u.name + '</b> <span style="color:#fbbf24;">(' + (u.ffName || 'Player') + ')</span> ' + (isBlk ? '<span style="background:#ef4444;color:#fff;font-size:9px;padding:2px 5px;border-radius:4px;">BLOCKED</span>' : '') + '<br><span style="font-size:10px;color:#94a3b8;">ID: ' + u.id + ' • 📱 ' + u.phone + ' • Bal: ₹' + (u.wallet || 0) + '</span></div></div>' + act + '</div>';
         }).join('') || '<p style="color:#64748b;font-size:12px;">Koi player nahi mila.</p>';
         return;
       }
@@ -421,7 +428,7 @@
         title.innerText = (currentUnblockSub === 'timer' ? '⏳ Timer Blocked (' : '⛔ Permanent Ban (') + arr.length + ')';
         list.innerHTML = arr.map(u => {
           const left = u.blockInfo.type === 'timer' && u.blockInfo.unblockAt ? Math.max(1, Math.ceil((u.blockInfo.unblockAt - Date.now()) / 60000)) + ' min left' : 'Permanent';
-          return '<div onclick="inspectUser(\'' + u.id + '\')" style="cursor:pointer;background:#16161c;padding:9px 10px;border-radius:8px;margin-bottom:6px;border:1px solid #ef444488;display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><b style="color:#fff;">' + u.name + '</b> <span style="color:#fbbf24;font-size:11px;">(' + left + ')</span><br><span style="font-size:10px;color:#94a3b8;">ID: ' + u.id + ' • 📱 ' + u.phone + '</span><br><span style="font-size:10px;color:#f87171;">⚠️ ' + (u.blockInfo.reason || '') + '</span></div><button type="button" class="btn-green" style="width:auto;margin:0;padding:6px 10px;font-size:11px;" onclick="event.stopPropagation();unblockUserNow(\'' + u.id + '\')">✅ Unblock</button></div>';
+          return '<div onclick="inspectUser(\'' + u.id + '\')" style="cursor:pointer;background:#16161c;padding:9px 10px;border-radius:8px;margin-bottom:6px;border:1px solid #ef444488;display:flex;justify-content:space-between;align-items:center;gap:6px;"><div style="display:flex;align-items:center;gap:8px;">' + getAdmAvatarImg(u, 36) + '<div><b style="color:#fff;">' + u.name + '</b> <span style="color:#fbbf24;font-size:11px;">(' + left + ')</span><br><span style="font-size:10px;color:#94a3b8;">ID: ' + u.id + ' • 📱 ' + u.phone + '</span><br><span style="font-size:10px;color:#f87171;">⚠️ ' + (u.blockInfo.reason || '') + '</span></div><button type="button" class="btn-green" style="width:auto;margin:0;padding:6px 10px;font-size:11px;" onclick="event.stopPropagation();unblockUserNow(\'' + u.id + '\')">✅ Unblock</button></div>';
         }).join('') || '<p style="color:#64748b;font-size:12px;">Is list mein koi blocked player nahi hai.</p>';
         return;
       }
@@ -431,7 +438,7 @@
       title.innerText = (currentDrawerType === 'online' ? '🟢 Online Right Now' : currentDrawerType === 'today' ? '📅 Active Today' : '📲 Total Downloads') + ' (' + arr.length + ')';
       list.innerHTML = arr.map(d => {
         const clk = d.userId ? 'inspectUser(\'' + d.userId + '\')' : 'alert(\'Ye Guest user hai.\')';
-        return '<div onclick="' + clk + '" style="cursor:pointer;background:#16161c;padding:8px 10px;border-radius:8px;margin-bottom:6px;border:1px solid #27272a;display:flex;justify-content:space-between;align-items:center;"><div><b style="color:#fff;">' + d.name + '</b> ' + (d.isOnline ? '🟢' : '') + '<br><span style="font-size:10px;color:#94a3b8;">ID: ' + (d.userId || d.deviceId) + ' • ' + d.lastSeen + '</span></div><span style="color:#38bdf8;font-size:11px;font-weight:bold;">' + (d.userId ? 'View ID ➔' : 'Guest') + '</span></div>';
+        return '<div onclick="' + clk + '" style="cursor:pointer;background:#16161c;padding:8px 10px;border-radius:8px;margin-bottom:6px;border:1px solid #27272a;display:flex;justify-content:space-between;align-items:center;"><div style="display:flex;align-items:center;gap:8px;">' + getAdmAvatarImg(d.userId, 34) + '<div><b style="color:#fff;">' + d.name + '</b> ' + (d.isOnline ? '🟢' : '') + '<br><span style="font-size:10px;color:#94a3b8;">ID: ' + (d.userId || d.deviceId) + ' • ' + d.lastSeen + '</span></div><span style="color:#38bdf8;font-size:11px;font-weight:bold;">' + (d.userId ? 'View ID ➔' : 'Guest') + '</span></div>';
       }).join('') || '<p style="color:#64748b;font-size:12px;">Koi data nahi mila.</p>';
     }
     function openBlockSetup(userId) {
@@ -466,7 +473,7 @@
       const box = document.getElementById('playerFullInspector'), body = document.getElementById('playerFullInspectorBody');
       box.classList.remove('hidden');
       const isBlk = u.blockInfo && u.blockInfo.isBlocked;
-      body.innerHTML = '<div><b>👤 Full Name:</b> ' + u.name + (isBlk ? ' <span style="color:#ef4444;">[🚫 BLOCKED]</span>' : ' <span style="color:#10b981;">[✅ ACTIVE]</span>') + '</div><div><b>🆔 Account ID:</b> ' + u.id + '</div><div><b>🎮 Free Fire IGN:</b> <span style="color:#fbbf24;">' + (u.ffName || 'N/A') + '</span> | <b>UID:</b> <span style="color:#38bdf8;">' + (u.ffUid || 'N/A') + '</span></div><div><b>📱 Mobile:</b> ' + u.phone + '</div><div><b>📧 Gmail:</b> ' + (u.email || 'N/A') + '</div><div><b>💰 Wallet Balance:</b> <b style="color:#34d399;">₹' + (u.wallet || 0) + '</b></div><div><b>🏆 Matches:</b> ' + (u.matchesPlayed || 0) + ' | <b>Wins:</b> ' + (u.wins || 0) + ' | <b>Total Earned:</b> ₹' + (u.earnings || 0) + '</div><div><b>🎁 Refer Code:</b> <span style="color:#fbbf24;">' + (u.referCode || 'N/A') + '</span> | <b>Invites:</b> ' + (u.referCount || 0) + ' (₹' + (u.referEarnings || 0) + ')</div>' + (isBlk ? '<div style="color:#f87171;"><b>⚠️ Block Reason:</b> ' + u.blockInfo.reason + '</div>' : '');
+      body.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #27272a;">' + getAdmAvatarImg(u, 52) + '<div><b style="font-size:15px;color:#fbbf24;">' + u.name + '</b><br><span style="font-size:11px;color:#94a3b8;">ID: ' + u.id + '</span></div></div><div><b>👤 Full Name:</b> ' + u.name + (isBlk ? ' <span style="color:#ef4444;">[🚫 BLOCKED]</span>' : ' <span style="color:#10b981;">[✅ ACTIVE]</span>') + '</div><div><b>🆔 Account ID:</b> ' + u.id + '</div><div><b>🎮 Free Fire IGN:</b> <span style="color:#fbbf24;">' + (u.ffName || 'N/A') + '</span> | <b>UID:</b> <span style="color:#38bdf8;">' + (u.ffUid || 'N/A') + '</span></div><div><b>📱 Mobile:</b> ' + u.phone + '</div><div><b>📧 Gmail:</b> ' + (u.email || 'N/A') + '</div><div><b>💰 Wallet Balance:</b> <b style="color:#34d399;">₹' + (u.wallet || 0) + '</b></div><div><b>🏆 Matches:</b> ' + (u.matchesPlayed || 0) + ' | <b>Wins:</b> ' + (u.wins || 0) + ' | <b>Total Earned:</b> ₹' + (u.earnings || 0) + '</div><div><b>🎁 Refer Code:</b> <span style="color:#fbbf24;">' + (u.referCode || 'N/A') + '</span> | <b>Invites:</b> ' + (u.referCount || 0) + ' (₹' + (u.referEarnings || 0) + ')</div>' + (isBlk ? '<div style="color:#f87171;"><b>⚠️ Block Reason:</b> ' + u.blockInfo.reason + '</div>' : '');
     }
     
     let allAdminMatchesCache = [], allAdminTxnsCache = [], currentHistTab = 'matches';

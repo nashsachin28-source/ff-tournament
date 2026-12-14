@@ -634,6 +634,16 @@ function ensureUserReferCodes(db) {
   return changed;
 }
 
+
+app.post('/api/user/avatar', (req, res) => {
+  const db = readDB();
+  const u = (db.users || []).find(x => String(x.id) === String(req.body.userId));
+  if (!u) return res.status(404).json({ message: 'User not found' });
+  u.avatarIdx = Number(req.body.avatarIdx) || 0;
+  writeDB(db);
+  res.json({ ok: true, avatarIdx: u.avatarIdx });
+});
+
 app.post('/api/admin/settings', (req, res) => {
   const db = readDB();
   if (!db.settings) db.settings = {};
