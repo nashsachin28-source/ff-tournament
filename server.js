@@ -143,7 +143,7 @@ const forgotOtpStore = {};
 app.post('/api/send-otp', async (req, res) => {
   const { email, phone } = req.body;
   const cleanEmail = String(email || '').trim().toLowerCase();
-  ensureUserReferCodes(db); const cleanPhone = String(phone || '').trim();
+  const cleanPhone = String(phone || '').trim();
   if (!cleanEmail || !cleanEmail.includes('@')) return res.status(400).json({ message: 'Sahi Gmail ID daalein!' });
   if (cleanPhone.length !== 10) return res.status(400).json({ message: '10 digit ka sahi Mobile Number daalein!' });
   const db = readDB();
