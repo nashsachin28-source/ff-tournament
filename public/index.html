@@ -418,7 +418,7 @@ document.addEventListener('click', function(e) {
           <input type="text" id="edName" placeholder="Full Name">
           <input type="text" id="edUid" placeholder="Free Fire UID">
           <input type="text" id="edFfName" placeholder="In-Game Name">
-          <button class="btn-green" onclick="saveProfileEdit()">Save Profile Changes</button>
+          <button class="btn-green" onclick="saveProfileDirectNow()">Save Profile Changes</button>
         </div>
         <div class="info-grid">
           <div><span style="font-size:10px; color:#94a3b8;">👤 Name</span><p id="pFullName" style="font-size:13px; font-weight:bold;">-</p></div>
@@ -1411,6 +1411,30 @@ window.alert = function(msg) {
   if (ttl) ttl.innerText = /otp/i.test(s) && !/galat|expire|nahi/i.test(s) ? '📧 OTP SENT' : (s.includes('⚠️') || s.includes('⛔') || s.includes('🚫') || /kam|nahi|daalein|galat/i.test(s) ? '⚠️ NOTICE' : '✨ NASH SCRIMS');
   txt.innerText = s;
   m.classList.remove('hidden');
+};
+</script>
+<script>
+window.saveProfileDirectNow = async function() {
+  let uid = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : '';
+  if (!uid) {
+    try { const raw = localStorage.getItem('ff_user') || localStorage.getItem('user') || ''; uid = raw.startsWith('{') ? (JSON.parse(raw).id || '') : raw; } catch (e) {}
+  }
+  if (!uid) return alert('Pehle Login karein!');
+  const inputs = Array.from(document.querySelectorAll('[id*="profile" i] input[type="text"], #editProfileBox input'));
+  const name = inputs[0] ? inputs[0].value.trim() : '';
+  const ffUid = inputs[1] ? inputs[1].value.trim() : '';
+  const ffName = inputs[2] ? inputs[2].value.trim() : '';
+  const res = await fetch('/api/user/save-profile-now', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId: uid, name, ffUid, ffName })
+  });
+  const data = await res.json();
+  alert(data.message);
+  if (res.ok && data.user) {
+    if (typeof currentUser !== 'undefined') currentUser = data.user;
+    if (typeof refreshUser === 'function') await refreshUser();
+  }
 };
 </script>
 </body>

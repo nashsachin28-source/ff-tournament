@@ -660,6 +660,18 @@ app.post('/api/user/profile', handleUpdateProfile);
 app.post('/api/user/update', handleUpdateProfile);
 app.put('/api/user/:id', handleUpdateProfile);
 
+
+app.post('/api/user/save-profile-now', (req, res) => {
+  const db = readDB();
+  const u = (db.users || []).find(x => String(x.id) === String(req.body.userId));
+  if (!u) return res.status(404).json({ message: 'User nahi mila!' });
+  if (req.body.name && String(req.body.name).trim()) u.name = String(req.body.name).trim();
+  if (req.body.ffUid && String(req.body.ffUid).trim()) u.ffUid = String(req.body.ffUid).trim();
+  if (req.body.ffName && String(req.body.ffName).trim()) u.ffName = String(req.body.ffName).trim();
+  writeDB(db);
+  res.json({ message: '✅ Profile Successfully Saved!', user: u });
+});
+
 app.post('/api/admin/settings', (req, res) => {
   const db = readDB();
   if (!db.settings) db.settings = {};
