@@ -34,7 +34,18 @@
   
 /* 60fps Hardware Accelerated Smoothness & Zero-Crash UI */
   * { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
-  html, body { overscroll-behavior-y: contain; }
+  html, body {
+    min-height: 100vh !important;
+    background-color: #07080d !important;
+    background-image:
+      radial-gradient(circle at 22% 18%, rgba(251,191,36,0.18) 0%, transparent 48%),
+      radial-gradient(circle at 82% 28%, rgba(14,165,233,0.16) 0%, transparent 50%),
+      radial-gradient(circle at 50% 82%, rgba(16,185,129,0.12) 0%, transparent 52%),
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px !important;
+    background-attachment: fixed !important;
+  }
 
   @keyframes nashSlideUp {
     0% { opacity: 0; transform: translateY(16px) scale(0.98); }
@@ -155,21 +166,7 @@
   #anDrawerList > div { display: flex !important; width: 100% !important; margin-bottom: 8px !important; }
 
   html, body { min-height: 100vh !important; background-color: #07080d !important; background-image: none !important; }
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-color: #07080d;
-    background-image:
-      radial-gradient(circle at 22% 18%, rgba(251,191,36,0.16) 0%, transparent 48%),
-      radial-gradient(circle at 82% 28%, rgba(14,165,233,0.14) 0%, transparent 50%),
-      radial-gradient(circle at 50% 82%, rgba(16,185,129,0.10) 0%, transparent 52%),
-      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px;
-  }
+  
 </style>
 </head>
 <body>
