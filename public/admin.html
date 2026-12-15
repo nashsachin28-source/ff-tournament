@@ -597,6 +597,16 @@ function getAdmPassSafe() {
          localStorage.getItem("nash_admin_pass") ||
          localStorage.getItem("adminPass") || "";
 }
+
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const id = btn.getAttribute('data-id');
+  const act = btn.getAttribute('data-act');
+  if (act === 'approve') approveAdminPendingTxn(id, btn.getAttribute('data-type') || '');
+  else if (act === 'reject') rejectAdminPendingTxn(id);
+});
+
 window.rejectAdminPendingTxn = async function(id) {
   const res = await fetch('/api/admin/transactions/' + id, {
     method: 'POST',
@@ -685,8 +695,8 @@ window.approveAdminPendingTxn = async function(id, typeStr) {
           (t.screenshot ? '<img src="' + t.screenshot + '" onclick="openSsZoom(this.src)" style="width:100%;max-height:180px;object-fit:contain;border-radius:10px;border:1.5px solid #fbbf24;margin:6px 0;background:#09090b;">' : '') +
           (!isWith ? '<input type="number" id="admDepAmt_' + t.id + '" placeholder="💰 Screenshot dekh kar Amount daalein (₹)" style="margin:6px 0;border:1.5px solid #fbbf24;">' : '') +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">' +
-            '<button type="button" class="btn-green" onclick="approveAdminPendingTxn(\'' + t.id + '\', \'' + (t.type || '') + '\')" style="margin:0;">✅ Approve</button>' +
-            '<button type="button" class="btn-red" onclick="rejectAdminPendingTxn(\'' + t.id + '\')" style="margin:0;">❌ Reject</button>' +
+            '<button type="button" class="btn-green" data-act="approve" data-id="' + t.id + '" data-type="' + (t.type || '') + '" style="margin:0;">✅ Approve</button>' +
+            '<button type="button" class="btn-red" data-act="reject" data-id="' + t.id + '" style="margin:0;">❌ Reject</button>' +
           '</div>' +
         '</div>';
       }).join('') || '<p style="color:#64748b; font-size:13px;">Koi pending request nahi hai.</p>';
