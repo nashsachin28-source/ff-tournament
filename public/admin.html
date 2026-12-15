@@ -590,6 +590,13 @@
 
     
 
+function getAdmPassSafe() {
+  return (typeof currentAdminPass !== "undefined" && currentAdminPass) ||
+         (typeof adminPass !== "undefined" && adminPass) ||
+         (document.getElementById("admPassInp") && document.getElementById("admPassInp").value) ||
+         localStorage.getItem("nash_admin_pass") ||
+         localStorage.getItem("adminPass") || "";
+}
 window.rejectAdminPendingTxn = async function(id) {
   const res = await fetch('/api/admin/transactions/' + id, {
     method: 'POST',
