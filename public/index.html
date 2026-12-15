@@ -1415,25 +1415,28 @@ window.alert = function(msg) {
 </script>
 <script>
 window.saveProfileDirectNow = async function() {
-  let uid = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : '';
+  let uid = (typeof currentUser !== "undefined" && currentUser && currentUser.id) ? currentUser.id : "";
   if (!uid) {
-    try { const raw = localStorage.getItem('ff_user') || localStorage.getItem('user') || ''; uid = raw.startsWith('{') ? (JSON.parse(raw).id || '') : raw; } catch (e) {}
+    try { const raw = localStorage.getItem("ff_user") || localStorage.getItem("user") || ""; uid = raw.startsWith("{") ? (JSON.parse(raw).id || "") : raw; } catch (e) {}
   }
-  if (!uid) return alert('Pehle Login karein!');
-  const inputs = Array.from(document.querySelectorAll('[id*="profile" i] input[type="text"], #editProfileBox input'));
-  const name = inputs[0] ? inputs[0].value.trim() : '';
-  const ffUid = inputs[1] ? inputs[1].value.trim() : '';
-  const ffName = inputs[2] ? inputs[2].value.trim() : '';
-  const res = await fetch('/api/user/save-profile-now', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+  if (!uid) return alert("Pehle Login karein!");
+  const name = (document.getElementById("edName") || {}).value ? document.getElementById("edName").value.trim() : "";
+  const ffUid = (document.getElementById("edUid") || {}).value ? document.getElementById("edUid").value.trim() : "";
+  const ffName = (document.getElementById("edFfName") || {}).value ? document.getElementById("edFfName").value.trim() : "";
+  const res = await fetch("/api/user/save-profile-now", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ userId: uid, name, ffUid, ffName })
   });
   const data = await res.json();
   alert(data.message);
   if (res.ok && data.user) {
-    if (typeof currentUser !== 'undefined') currentUser = data.user;
-    if (typeof refreshUser === 'function') await refreshUser();
+    if (typeof currentUser !== "undefined") currentUser = data.user;
+    if (document.getElementById("pFullName")) document.getElementById("pFullName").innerText = data.user.name;
+    if (document.getElementById("pUid")) document.getElementById("pUid").innerText = data.user.ffUid || "-";
+    if (document.getElementById("pFfName")) document.getElementById("pFfName").innerText = data.user.ffName || "-";
+    if (document.getElementById("editProfBox")) document.getElementById("editProfBox").classList.add("hidden");
+    if (typeof refreshUser === "function") await refreshUser();
   }
 };
 </script>
