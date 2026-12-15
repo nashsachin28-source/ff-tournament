@@ -644,6 +644,22 @@ app.post('/api/user/avatar', (req, res) => {
   res.json({ ok: true, avatarIdx: u.avatarIdx });
 });
 
+
+function handleUpdateProfile(req, res) {
+  const db = readDB();
+  const uid = req.params.id || req.body.userId || req.body.id;
+  const u = (db.users || []).find(x => String(x.id) === String(uid));
+  if (!u) return res.status(404).json({ message: 'User nahi mila!' });
+  if (req.body.name !== undefined && String(req.body.name).trim()) u.name = String(req.body.name).trim();
+  if (req.body.ffUid !== undefined && String(req.body.ffUid).trim()) u.ffUid = String(req.body.ffUid).trim();
+  if (req.body.ffName !== undefined && String(req.body.ffName).trim()) u.ffName = String(req.body.ffName).trim();
+  writeDB(db);
+  res.json({ message: '✅ Profile Successfully Updated!', user: u });
+}
+app.post('/api/user/profile', handleUpdateProfile);
+app.post('/api/user/update', handleUpdateProfile);
+app.put('/api/user/:id', handleUpdateProfile);
+
 app.post('/api/admin/settings', (req, res) => {
   const db = readDB();
   if (!db.settings) db.settings = {};
