@@ -695,8 +695,8 @@ window.approveAdminPendingTxn = async function(id, typeStr) {
           (t.screenshot ? '<img src="' + t.screenshot + '" onclick="openSsZoom(this.src)" style="width:100%;max-height:180px;object-fit:contain;border-radius:10px;border:1.5px solid #fbbf24;margin:6px 0;background:#09090b;">' : '') +
           (!isWith ? '<input type="number" id="admDepAmt_' + t.id + '" placeholder="💰 Screenshot dekh kar Amount daalein (₹)" style="margin:6px 0;border:1.5px solid #fbbf24;">' : '') +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">' +
-            '<button type="button" class="btn-green" data-act="approve" data-id="' + t.id + '" data-type="' + (t.type || '') + '" style="margin:0;">✅ Approve</button>' +
-            '<button type="button" class="btn-red" data-act="reject" data-id="' + t.id + '" style="margin:0;">❌ Reject</button>' +
+            '<button type="button" class="btn-green" data-id="' + t.id + '" data-type="' + (t.type || '') + '" data-st="Approved" onclick="runTxnAction(this)" style="margin:0;">✅ Approve</button>' +
+            '<button type="button" class="btn-red" data-id="' + t.id + '" data-type="' + (t.type || '') + '" data-st="Rejected" onclick="runTxnAction(this)" style="margin:0;">❌ Reject</button>' +
           '</div>' +
         '</div>';
       }).join('') || '<p style="color:#64748b; font-size:13px;">Koi pending request nahi hai.</p>';
@@ -956,6 +956,35 @@ document.addEventListener('click', function(e) {
   if (!img || !img.src || img.src.endsWith('/logo.png')) return;
   openSsZoom(img.src);
 });
+</script>
+<script>
+window.runTxnAction = async function(btn) {
+  try {
+    const id = btn.getAttribute('data-id');
+    const status = btn.getAttribute('data-st');
+    const typeStr = btn.getAttribute('data-type') || '';
+    const isWith = typeStr.toLowerCase().includes('withdraw');
+    let amt = 0;
+    if (status === 'Approved' && !isWith) {
+      const inp = document.getElementById('admDepAmt_' + id);
+      amt = Number(inp ? inp.value : 0);
+      if (!amt || amt <= 0) return alert('⚠️ Pehle screenshot dekh kar Amount (₹) daalein!');
+    }
+    let pass = '';
+    try { pass = adminPass || ''; } catch (e) {}
+    if (!pass) pass = localStorage.getItem('nash_admin_pass') || localStorage.getItem('adminPass') || (document.querySelector('#loginBox input, #adminLogin input') || {}).value || '';
+    const res = await fetch('/api/admin/transactions/' + id, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-pass': pass },
+      body: JSON.stringify({ status, amount: amt })
+    });
+    const data = await res.json();
+    alert(data.message || 'Done!');
+    if (res.ok && typeof loadAdminData === 'function') loadAdminData();
+  } catch (err) {
+    alert('Error: ' + err.message);
+  }
+};
 </script>
 </body>
 </html>
