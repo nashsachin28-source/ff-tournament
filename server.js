@@ -580,7 +580,9 @@ function handleAdminTxnAction(req, res) {
   if (!t) return res.status(404).json({ message: 'Request nahi mili!' });
   if (t.status && t.status !== 'Pending') return res.status(400).json({ message: 'Ye pehle hi ' + t.status + ' ho chuki hai!' });
   const u = (db.users || []).find(x => String(x.id) === String(t.userId));
-  const amt = Number(t.amount) || 0;
+  const customAmt = Number(req.body.amount || req.body.verifiedAmount);
+  const amt = (!isWithdraw && status === 'Approved' && customAmt > 0) ? customAmt : (Number(t.amount) || 0);
+  if (!isWithdraw && status === 'Approved' && customAmt > 0) t.amount = customAmt;
   const isWithdraw = String(t.type || '').toLowerCase().includes('withdraw');
   if (u) {
     if (status === 'Approved' && !isWithdraw) u.wallet = (Number(u.wallet) || 0) + amt;
