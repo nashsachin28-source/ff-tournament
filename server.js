@@ -36,6 +36,32 @@ app.use((req, res, next) => {
 });
 app.use(express.static('public'));
 
+function handleAdminTxnAction(req, res) {
+  const db = readDB();
+  if ((req.headers['x-admin-pass'] || '') !== db.settings.adminPass) return res.status(401).json({ message: 'Unauthorized' });
+  const id = req.params.id || req.body.id || req.body.txnId;
+  const rawSt = String(req.body.status || req.body.action || '').toLowerCase();
+  const status = rawSt.includes('rej') ? 'Rejected' : 'Approved';
+  const t = (db.transactions || []).find(x => String(x.id) === String(id));
+  if (!t) return res.status(404).json({ message: 'Request nahi mili!' });
+  if (t.status && t.status !== 'Pending') return res.status(400).json({ message: 'Ye pehle hi ' + t.status + ' ho chuki hai!' });
+  const u = (db.users || []).find(x => String(x.id) === String(t.userId));
+  const isWithdraw = String(t.type || '').toLowerCase().includes('withdraw');
+  const customAmt = Number(req.body.amount || req.body.verifiedAmount);
+  const finalAmt = (!isWithdraw && status === 'Approved' && customAmt > 0) ? customAmt : (Number(t.amount) || 0);
+  if (!isWithdraw && status === 'Approved' && customAmt > 0) t.amount = customAmt;
+  if (u) {
+    if (status === 'Approved' && !isWithdraw) u.wallet = (Number(u.wallet) || 0) + finalAmt;
+    if (status === 'Rejected' && isWithdraw) u.wallet = (Number(u.wallet) || 0) + finalAmt;
+  }
+  t.status = status;
+  writeDB(db);
+  res.json({ message: (status === 'Approved' ? '✅ Approved: ₹' : '❌ Rejected: ₹') + finalAmt });
+}
+app.post('/api/admin/transactions/:id', handleAdminTxnAction);
+app.post('/api/admin/txn', handleAdminTxnAction);
+
+
 const DEFAULT_DB = {
   settings: { upiId: '9890817966@fam', adminPass: '1234', welcomeBonus: 0, referralBonus: 5 },
   users: [],
@@ -568,32 +594,6 @@ function handleJoinMatch(req, res) {
 }
 app.post('/api/matches/join', handleJoinMatch);
 app.post('/api/matches/:id/join', handleJoinMatch);
-
-
-function handleAdminTxnAction(req, res) {
-  const db = readDB();
-  if ((req.headers['x-admin-pass'] || '') !== db.settings.adminPass) return res.status(401).json({ message: 'Unauthorized' });
-  const id = req.params.id || req.body.id || req.body.txnId;
-  const rawSt = String(req.body.status || req.body.action || '').toLowerCase();
-  const status = rawSt.includes('rej') ? 'Rejected' : 'Approved';
-  const t = (db.transactions || []).find(x => String(x.id) === String(id));
-  if (!t) return res.status(404).json({ message: 'Request nahi mili!' });
-  if (t.status && t.status !== 'Pending') return res.status(400).json({ message: 'Ye pehle hi ' + t.status + ' ho chuki hai!' });
-  const u = (db.users || []).find(x => String(x.id) === String(t.userId));
-  const customAmt = Number(req.body.amount || req.body.verifiedAmount);
-  const amt = (!isWithdraw && status === 'Approved' && customAmt > 0) ? customAmt : (Number(t.amount) || 0);
-  if (!isWithdraw && status === 'Approved' && customAmt > 0) t.amount = customAmt;
-  const isWithdraw = String(t.type || '').toLowerCase().includes('withdraw');
-  if (u) {
-    if (status === 'Approved' && !isWithdraw) u.wallet = (Number(u.wallet) || 0) + amt;
-    if (status === 'Rejected' && isWithdraw) u.wallet = (Number(u.wallet) || 0) + amt;
-  }
-  t.status = status;
-  writeDB(db);
-  res.json({ message: (status === 'Approved' ? '✅ Approved: ₹' : '❌ Rejected: ₹') + amt });
-}
-app.post('/api/admin/transactions/:id', handleAdminTxnAction);
-app.post('/api/admin/txn', handleAdminTxnAction);
 
 
 function saveOtpToDb(email, code) {
