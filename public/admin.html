@@ -364,7 +364,15 @@
       <!-- GIVE PRIZE MONEY CARD -->
       <div class="card">
         <h3>🏆 Winner ko Prize Money Bhejein</h3>
-        <select id="winUserSelect"></select>
+        
+<select style="display:none !important;" id="winUserSelect"></select>
+<div id="luxuryWinnerPickerBox" style="background:linear-gradient(145deg,rgba(22,24,36,0.98),rgba(10,11,18,0.99));border:1.5px solid rgba(251,191,36,0.55);border-radius:16px;padding:12px;margin:8px 0 10px;box-shadow:0 10px 26px rgba(0,0,0,0.8),0 0 18px rgba(251,191,36,0.12);">
+  <div id="selectedWinnerBanner" style="background:#090a10;border:1px solid #38bdf866;border-radius:12px;padding:9px 10px;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+    <span style="font-size:12px;color:#94a3b8;">👇 Neeche search karke Winner select karein</span>
+  </div>
+  <input type="text" id="winnerSearchInp" oninput="renderLuxuryWinnerList()" placeholder="🔍 Search Player Name, FF Name, UID ya Phone..." style="margin:0 0 9px;background:#090a10;border:1.5px solid #fbbf2466;border-radius:11px;padding:9px 11px;font-size:12.5px;">
+  <div id="luxuryWinnerList" style="max-height:220px;overflow-y:auto;overflow-x:hidden;display:block;"></div>
+</div>
         <input type="number" id="winAmt" placeholder="Winning Amount (₹)">
         <button class="btn-green" onclick="givePrize()">Wallet mein Prize Add Karein</button>
       </div>
@@ -985,6 +993,84 @@ window.runTxnAction = async function(btn) {
     alert('Error: ' + err.message);
   }
 };
+</script>
+
+<script>
+window.selectLuxuryWinner = function(uid) {
+  const sel = document.getElementById('winUserSelect');
+  if (sel) {
+    sel.value = uid;
+    sel.dispatchEvent(new Event('change'));
+  }
+  renderLuxuryWinnerList();
+};
+
+window.renderLuxuryWinnerList = function() {
+  const box = document.getElementById('luxuryWinnerList');
+  const banner = document.getElementById('selectedWinnerBanner');
+  const sel = document.getElementById('winUserSelect');
+  if (!box || !sel) return;
+
+  const q = ((document.getElementById('winnerSearchInp') || {}).value || '').trim().toLowerCase();
+  const regUsers = (typeof latestAnalyticsData !== 'undefined' && latestAnalyticsData.registeredUsers) ? latestAnalyticsData.registeredUsers : [];
+  const opts = Array.from(sel.options || []).filter(o => o.value);
+  const activeId = sel.value || (opts[0] ? opts[0].value : '');
+  if (!sel.value && activeId) sel.value = activeId;
+
+  const players = opts.map(o => {
+    const u = regUsers.find(x => String(x.id) === String(o.value));
+    return u ? u : { id: o.value, name: o.text, ffName: '-', ffUid: '-', phone: '-', wallet: 0, avatarIdx: 0 };
+  });
+
+  const activePlayer = players.find(p => String(p.id) === String(activeId));
+  if (banner && activePlayer) {
+    const av = '/avatars/av' + Math.min(6, Math.max(1, (Number(activePlayer.avatarIdx) || 0) + 1)) + '.webp';
+    banner.innerHTML =
+      '<div style="display:flex;align-items:center;gap:9px;">' +
+        '<img src="' + av + '" style="width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:top center;border:2px solid #34d399;background:#facc15;flex-shrink:0;">' +
+        '<div>' +
+          '<div style="font-size:10px;font-weight:900;color:#34d399;letter-spacing:0.6px;">✅ SELECTED WINNER</div>' +
+          '<b style="font-size:13.5px;color:#fff;">' + activePlayer.name + '</b> <span style="font-size:11px;color:#fbbf24;">(' + (activePlayer.ffName || '-') + ')</span><br>' +
+          '<span style="font-size:10.5px;color:#94a3b8;">🎮 UID: <b style="color:#38bdf8;">' + (activePlayer.ffUid || '-') + '</b> • 📱 ' + (activePlayer.phone || '-') + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div style="text-align:right;flex-shrink:0;"><span style="font-size:9.5px;color:#94a3b8;display:block;">WALLET</span><b style="color:#fbbf24;font-size:14px;">₹' + (activePlayer.wallet || 0) + '</b></div>';
+  }
+
+  const filtered = players.filter(p => !q ||
+    String(p.name || '').toLowerCase().includes(q) ||
+    String(p.ffName || '').toLowerCase().includes(q) ||
+    String(p.ffUid || '').toLowerCase().includes(q) ||
+    String(p.phone || '').includes(q) ||
+    String(p.id || '').toLowerCase().includes(q)
+  );
+
+  box.innerHTML = filtered.map(p => {
+    const isSel = String(p.id) === String(activeId);
+    const av = '/avatars/av' + Math.min(6, Math.max(1, (Number(p.avatarIdx) || 0) + 1)) + '.webp';
+    return '<table onclick="selectLuxuryWinner(\'' + p.id + '\')" style="width:100%;border-collapse:collapse;cursor:pointer;background:' + (isSel ? 'linear-gradient(135deg,#082f26,#0e131f)' : '#12131b') + ';border:1.5px solid ' + (isSel ? '#34d399' : '#27272a') + ';border-radius:12px;margin-bottom:7px;"><tr>' +
+      '<td style="width:48px;padding:8px 0 8px 9px;vertical-align:middle;"><img src="' + av + '" style="width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:top center;border:1.5px solid #fbbf24;background:#facc15;"></td>' +
+      '<td style="padding:8px;vertical-align:middle;text-align:left;">' +
+        '<b style="color:#fff;font-size:13px;">' + p.name + '</b> <span style="color:#fbbf24;font-size:11px;">(' + (p.ffName || '-') + ')</span><br>' +
+        '<span style="font-size:10.5px;color:#94a3b8;">🎮 UID: <b style="color:#38bdf8;">' + (p.ffUid || '-') + '</b> • 📱 ' + (p.phone || '-') + '</span><br>' +
+        '<span style="font-size:10px;color:#64748b;">🆔 ' + p.id + ' • 🏆 Wins: ' + (p.wins || 0) + ' • 💀 Kills: ' + (p.kills || 0) + '</span>' +
+      '</td>' +
+      '<td style="padding:8px 10px 8px 0;vertical-align:middle;text-align:right;white-space:nowrap;">' +
+        '<b style="color:#34d399;font-size:13px;">₹' + (p.wallet || 0) + '</b><br>' +
+        '<span style="font-size:10px;font-weight:800;color:' + (isSel ? '#34d399' : '#fbbf24') + ';">' + (isSel ? '✅ SELECTED' : 'TAP SELECT') + '</span>' +
+      '</td>' +
+    '</tr></table>';
+  }).join('') || '<p style="color:#64748b;font-size:12px;text-align:center;padding:12px;">Koi player nahi mila.</p>';
+};
+
+setInterval(function() {
+  const sel = document.getElementById('winUserSelect');
+  const box = document.getElementById('luxuryWinnerList');
+  if (sel && box && sel.options.length > 0 && !box.dataset.loaded) {
+    box.dataset.loaded = '1';
+    renderLuxuryWinnerList();
+  }
+}, 600);
 </script>
 </body>
 </html>
