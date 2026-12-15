@@ -589,6 +589,17 @@
     }
 
     
+
+window.rejectAdminPendingTxn = async function(id) {
+  const res = await fetch('/api/admin/transactions/' + id, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
+    body: JSON.stringify({ status: 'Rejected' })
+  });
+  const data = await res.json();
+  alert(data.message);
+  if (typeof loadAdminData === 'function') loadAdminData();
+};
 window.approveAdminPendingTxn = async function(id, typeStr) {
   const isWith = String(typeStr || '').toLowerCase().includes('withdraw');
   let verifiedAmt = 0;
