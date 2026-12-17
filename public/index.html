@@ -214,23 +214,6 @@
     object-position: top center !important;
     background: #facc15 !important;
   }
-
-  #authBox p[onclick*="toggleAuth"], #loginSection p[onclick*="toggleAuth"], [onclick*="toggleAuth('reg')"], [onclick*="showReg"] {
-    display: block !important;
-    width: 100% !important;
-    margin-top: 12px !important;
-    padding: 12px 10px !important;
-    background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(6,78,59,0.45)) !important;
-    border: 1.5px solid #10b981 !important;
-    border-radius: 12px !important;
-    color: #34d399 !important;
-    font-size: 13px !important;
-    font-weight: 900 !important;
-    text-align: center !important;
-    letter-spacing: 0.4px !important;
-    box-shadow: 0 6px 18px rgba(16,185,129,0.22) !important;
-    cursor: pointer !important;
-  }
 </style>
   <script src="https://cloudflare.com"></script>
   <link rel="preload" as="image" href="/modes.png">
@@ -373,32 +356,6 @@ document.addEventListener('click', function(e) {
     </div>
 
     <div id="tabWallet" class="hidden">
-
-<div id="walletSubTabs" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-  <button type="button" id="wBtnAdd" onclick="switchWalletSub('add')" style="margin:0;padding:11px 8px;font-size:13px;font-weight:900;border-radius:12px;background:linear-gradient(135deg,#fbbf24,#d97706);color:#09090b;border:1.5px solid #fbbf24;">➕ Add Coins</button>
-  <button type="button" id="wBtnWith" onclick="switchWalletSub('withdraw')" style="margin:0;padding:11px 8px;font-size:13px;font-weight:900;border-radius:12px;background:#121420;color:#94a3b8;border:1.5px solid #27272a;">💸 Withdraw Coins</button>
-</div>
-<script>
-window.switchWalletSub = function(mode) {
-  const tw = document.getElementById('tabWallet');
-  if (!tw) return;
-  const cards = Array.from(tw.querySelectorAll(':scope > .card'));
-  if (cards[0]) cards[0].style.display = (mode === 'add') ? 'block' : 'none';
-  if (cards[1]) cards[1].style.display = (mode === 'withdraw') ? 'block' : 'none';
-  const bAdd = document.getElementById('wBtnAdd');
-  const bWith = document.getElementById('wBtnWith');
-  if (bAdd && bWith) {
-    if (mode === 'add') {
-      bAdd.style.background = 'linear-gradient(135deg,#fbbf24,#d97706)'; bAdd.style.color = '#09090b'; bAdd.style.borderColor = '#fbbf24';
-      bWith.style.background = '#121420'; bWith.style.color = '#94a3b8'; bWith.style.borderColor = '#27272a';
-    } else {
-      bWith.style.background = 'linear-gradient(135deg,#38bdf8,#0284c7)'; bWith.style.color = '#09090b'; bWith.style.borderColor = '#38bdf8';
-      bAdd.style.background = '#121420'; bAdd.style.color = '#94a3b8'; bAdd.style.borderColor = '#27272a';
-    }
-  }
-};
-document.addEventListener('DOMContentLoaded', function() { setTimeout(() => switchWalletSub('add'), 100); });
-</script>
       <div class="card">
         <h3 style="color:#fbbf24; margin-bottom:8px;">💳 Add Coins (2-Min QR Pay)</h3>
         <label style="display:block;font-size:11.5px;font-weight:800;color:#fbbf24;margin:6px 0 5px;">💰 Kitna Paisa Bheja Hai (Amount ₹):</label><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px;"><button type="button" onclick="document.getElementById('depAmt').value=10" style="margin:0;padding:7px 4px;font-size:12px;background:#18181f;color:#fbbf24;border:1px solid #fbbf2466;">₹10</button><button type="button" onclick="document.getElementById('depAmt').value=20" style="margin:0;padding:7px 4px;font-size:12px;background:#18181f;color:#fbbf24;border:1px solid #fbbf2466;">₹20</button><button type="button" onclick="document.getElementById('depAmt').value=50" style="margin:0;padding:7px 4px;font-size:12px;background:#18181f;color:#fbbf24;border:1px solid #fbbf2466;">₹50</button><button type="button" onclick="document.getElementById('depAmt').value=100" style="margin:0;padding:7px 4px;font-size:12px;background:#18181f;color:#fbbf24;border:1px solid #fbbf2466;">₹100</button></div><input type="number" id="depAmt" value="10" min="10" placeholder="Kitna Amount Bheja Hai (e.g. 10, 50)">

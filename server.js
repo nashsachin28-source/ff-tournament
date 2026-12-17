@@ -197,7 +197,7 @@ app.post('/api/signup', (req, res) => {
     return res.status(400).json({ message: 'Ye Gmail ya Mobile Number pehle se registered hai!' });
   }
   delete otpStore[cleanEmail];
-  const myReferCode = makeNameReferCode(name, db.users);
+  const myReferCode = 'NASH' + Math.floor(1000 + Math.random() * 9000);
   const refBonus = Number(db.settings.referralBonus !== undefined ? db.settings.referralBonus : 5);
   const cleanRef = String(referCode || '').trim().toUpperCase();
   const referrer = cleanRef ? db.users.find(u => u.referCode === cleanRef) : null;
@@ -616,17 +616,6 @@ function verifyOtpFromDb(email, code) {
 }
 
 
-
-function makeNameReferCode(name, users) {
-  const used = new Set((users || []).map(u => String(u.referCode || '').trim().toUpperCase()).filter(Boolean));
-  const clean = String(name || 'PLAYER').replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 6) || 'PLAYER';
-  let code;
-  do {
-    code = clean + Math.floor(100 + Math.random() * 900);
-  } while (used.has(code));
-  return code;
-}
-
 function ensureUserReferCodes(db) {
   let changed = false;
   const used = new Set((db.users || []).map(u => String(u.referCode || '').trim().toUpperCase()).filter(Boolean));
@@ -639,7 +628,7 @@ function ensureUserReferCodes(db) {
       return;
     }
     let code;
-    code = makeNameReferCode(u.name, db.users);
+    do { code = 'NASH' + Math.floor(1000 + Math.random() * 9000); } while (used.has(code));
     u.referCode = code;
     used.add(code);
     changed = true;
