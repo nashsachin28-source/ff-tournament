@@ -211,7 +211,23 @@
         <div id="admHistContentList"></div>
       </div>
       <div id="admDashboardBody">
-      <!-- LIVE APP DOWNLOADS & ACTIVE USERS (CLICKABLE) -->
+      
+    <div id="admSectionNav" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;position:sticky;top:6px;z-index:999;background:rgba(9,10,16,0.92);padding:6px;border-radius:14px;border:1.5px solid rgba(251,191,36,0.45);backdrop-filter:blur(8px);">
+      <button type="button" id="admNavUsers" onclick="switchAdmSection('users')" style="margin:0;padding:9px 4px;font-size:11px;font-weight:900;border-radius:10px;">📊 Users</button>
+      <button type="button" id="admNavMatches" onclick="switchAdmSection('matches')" style="margin:0;padding:9px 4px;font-size:11px;font-weight:900;border-radius:10px;background:#161824;color:#94a3b8;border:1px solid #27272a;">⚔️ Matches</button>
+      <button type="button" id="admNavRoster" onclick="switchAdmSection('roster');loadAdmUidRoster()" style="margin:0;padding:9px 4px;font-size:11px;font-weight:900;border-radius:10px;background:#161824;color:#94a3b8;border:1px solid #27272a;">🎮 Roster</button>
+      <button type="button" id="admNavPayments" onclick="switchAdmSection('payments')" style="margin:0;padding:9px 4px;font-size:11px;font-weight:900;border-radius:10px;background:#161824;color:#94a3b8;border:1px solid #27272a;">💰 Payments</button>
+    </div>
+
+    <div id="admSecRoster" class="card hidden" style="border:1.5px solid rgba(251,191,36,0.5);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;color:#fbbf24;font-size:15px;">🎮 MATCH JOINED UID & GAME NAME</h3>
+        <button type="button" onclick="loadAdmUidRoster()" style="width:auto;margin:0;padding:5px 10px;font-size:11px;">🔄 Refresh</button>
+      </div>
+      <div id="admUidRosterList"><p style="color:#94a3b8;font-size:12px;text-align:center;padding:16px;">Loading matches...</p></div>
+    </div>
+
+    <!-- LIVE APP DOWNLOADS & ACTIVE USERS (CLICKABLE) -->
       <div class="card" style="border:1.5px solid #fbbf24; background:linear-gradient(145deg,#181822,#0f111a);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <h3 style="color:#fbbf24; margin:0; font-size:15px;">📊 LIVE APP DOWNLOADS & USERS</h3>
@@ -307,7 +323,7 @@
 
       <!-- 4 POSTERS VIEW -->
       <div id="admModesView">
-        <p style="font-size:12px; color:#fbbf24; margin-bottom:8px; font-weight:800;">⚔️ SELECT MODE TO CREATE / MANAGE MATCH:</p>
+        <div class="adm-sec-matches"><p style="font-size:12px; color:#fbbf24; margin-bottom:8px; font-weight:800;">⚔️ SELECT MODE TO CREATE / MANAGE MATCH:</p>
         <div class="cat-grid">
           <div class="cat-box box-br" onclick="openAdminMode('Battle Royal')"><span class="cat-count" id="aCnt-Battle Royal">0 Matches</span></div>
           <div class="cat-box box-cs" onclick="openAdminMode('Clash Squad')"><span class="cat-count" id="aCnt-Clash Squad">0 Matches</span></div>
@@ -1071,6 +1087,72 @@ setInterval(function() {
     renderLuxuryWinnerList();
   }
 }, 600);
+</script>
+
+<script>
+window.switchAdmSection = function(sec) {
+  document.querySelectorAll('.adm-sec-users').forEach(el => el.style.display = (sec === 'users') ? 'block' : 'none');
+  document.querySelectorAll('.adm-sec-matches').forEach(el => el.style.display = (sec === 'matches') ? 'block' : 'none');
+  document.querySelectorAll('.adm-sec-payments').forEach(el => el.style.display = (sec === 'payments') ? 'block' : 'none');
+  const rBox = document.getElementById('admSecRoster');
+  if (rBox) {
+    if (sec === 'roster') rBox.classList.remove('hidden');
+    else rBox.classList.add('hidden');
+  }
+  const map = { users: 'admNavUsers', matches: 'admNavMatches', roster: 'admNavRoster', payments: 'admNavPayments' };
+  Object.keys(map).forEach(k => {
+    const b = document.getElementById(map[k]);
+    if (!b) return;
+    if (k === sec) {
+      b.style.background = 'linear-gradient(135deg,#fbbf24,#d97706)';
+      b.style.color = '#09090b';
+      b.style.border = '1.5px solid #fbbf24';
+    } else {
+      b.style.background = '#161824';
+      b.style.color = '#94a3b8';
+      b.style.border = '1px solid #27272a';
+    }
+  });
+};
+
+window.loadAdmUidRoster = async function() {
+  const box = document.getElementById('admUidRosterList');
+  if (!box) return;
+  box.innerHTML = '<p style="color:#fbbf24;font-size:12px;text-align:center;padding:14px;">⏳ Loading joined players...</p>';
+  try {
+    const matches = await (await fetch('/api/matches?t=' + Date.now())).json();
+    const regUsers = (typeof latestAnalyticsData !== 'undefined' && latestAnalyticsData.registeredUsers) ? latestAnalyticsData.registeredUsers : [];
+    if (!matches || !matches.length) {
+      box.innerHTML = '<p style="color:#64748b;font-size:12px;text-align:center;padding:16px;">Abhi koi match nahi laga hai.</p>';
+      return;
+    }
+    box.innerHTML = matches.map(m => {
+      const joined = Array.isArray(m.joinedPlayers) ? m.joinedPlayers : [];
+      const rows = joined.length ? joined.map((p, idx) => {
+        const obj = typeof p === 'object' ? p : { id: p };
+        const fullU = regUsers.find(x => String(x.id) === String(obj.id)) || {};
+        const ign = obj.ffName || fullU.ffName || '-';
+        const uid = obj.ffUid || fullU.ffUid || '-';
+        return '<table style="width:100%;border-collapse:collapse;background:#090a10;border:1px solid #fbbf2444;border-radius:10px;margin-top:6px;"><tr>' +
+          '<td style="padding:8px 10px;text-align:left;"><span style="color:#64748b;font-size:11px;font-weight:800;">#' + (idx + 1) + '</span> <b style="color:#fbbf24;font-size:13px;">🎮 ' + ign + '</b></td>' +
+          '<td style="padding:8px 10px;text-align:right;"><span style="background:rgba(56,189,248,0.14);border:1px solid #38bdf866;color:#38bdf8;font-size:11.5px;font-weight:900;padding:3px 8px;border-radius:8px;">🆔 ' + uid + '</span></td>' +
+        '</tr></table>';
+      }).join('') : '<p style="color:#64748b;font-size:11.5px;margin:6px 0 0;">Abhi kisi ne join nahi kiya hai.</p>';
+
+      return '<div style="background:#131520;border:1.5px solid #27272a;border-radius:14px;padding:11px;margin-bottom:10px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #27272a;padding-bottom:6px;">' +
+          '<div><b style="color:#fff;font-size:13.5px;">' + m.title + '</b><br><span style="font-size:10.5px;color:#fbbf24;">' + (m.mode || '') + ' • ' + (m.type || '') + ' • ' + (m.time || '') + '</span></div>' +
+          '<span style="background:rgba(16,185,129,0.16);border:1px solid #10b981;color:#34d399;font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;">👥 ' + joined.length + '/' + (m.totalSlots || m.slots || 48) + '</span>' +
+        '</div>' +
+        rows +
+      '</div>';
+    }).join('');
+  } catch (e) {
+    box.innerHTML = '<p style="color:#ef4444;font-size:12px;text-align:center;">Error loading roster!</p>';
+  }
+};
+
+document.addEventListener('DOMContentLoaded', function() { setTimeout(() => switchAdmSection('users'), 120); });
 </script>
 </body>
 </html>
