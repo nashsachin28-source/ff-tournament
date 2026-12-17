@@ -924,4 +924,35 @@ app.get('/api/admin/analytics', (req, res) => {
   });
 });
 
+
+app.get('/api/admin/match-roster', (req, res) => {
+  const db = readDB();
+  const users = db.users || [];
+  const matches = db.matches || [];
+  const data = matches.map(m => {
+    const rawList = Array.isArray(m.joinedUsers) ? m.joinedUsers : (Array.isArray(m.joinedPlayers) ? m.joinedPlayers : []);
+    const players = rawList.map(entry => {
+      const uidKey = typeof entry === 'object' ? (entry.userId || entry.id) : entry;
+      const u = users.find(x => String(x.id) === String(uidKey)) || {};
+      return {
+        userId: uidKey || '',
+        ffName: (typeof entry === 'object' && entry.ffName) || u.ffName || u.gameName || u.name || 'Unknown',
+        ffUid: (typeof entry === 'object' && entry.ffUid) || u.ffUid || u.uid || u.gameUid || u.ffId || 'No UID',
+        phone: u.phone || ''
+      };
+    });
+    return {
+      id: m.id,
+      title: m.title || 'Match',
+      category: m.category || m.mode || '',
+      type: m.type || '',
+      time: m.time || '',
+      status: m.status || 'Upcoming',
+      maxSlots: m.maxSlots || 48,
+      players
+    };
+  });
+  res.json(data);
+});
+
 app.listen(PORT, () => console.log(`Nash Scrims Server running on port ${PORT}`));

@@ -174,7 +174,54 @@
 <body style="min-height:100vh !important;background-color:#07080d !important;background-image:radial-gradient(circle at 22% 18%,rgba(251,191,36,0.28) 0%,transparent 48%),radial-gradient(circle at 82% 28%,rgba(14,165,233,0.22) 0%,transparent 50%),radial-gradient(circle at 50% 82%,rgba(16,185,129,0.18) 0%,transparent 52%),linear-gradient(rgba(255,255,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.04) 1px,transparent 1px) !important;background-size:100% 100%,100% 100%,100% 100%,34px 34px,34px 34px !important;">
 
   <!-- PREMIUM ROYAL ADMIN LOGIN SCREEN -->
-  <div id="adminLoginScreen" class="container" style="min-height:100vh; display:flex; align-items:center; justify-content:center;">
+  
+<style id="cleanSectionStyles">
+  .nash-nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    padding: 10px 12px;
+    background: #0b0e14;
+    border-bottom: 1px solid #262b36;
+    position: sticky;
+    top: 0;
+    z-index: 99;
+  }
+  .nash-tab-btn {
+    background: #151922;
+    color: #9ca3af;
+    border: 1px solid #2a303c;
+    border-radius: 10px;
+    padding: 9px 4px;
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nash-tab-btn.active {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #000;
+    border-color: #fbbf24;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+  }
+  .section-box-card {
+    background: #12161f;
+    border: 1.5px solid #272d3d;
+    border-radius: 14px;
+    padding: 12px;
+    margin: 10px 12px;
+  }
+</style>
+<div class="nash-nav-tabs" id="nashMainNavTabs">
+  <button type="button" class="nash-tab-btn active" data-sec="users" onclick="switchAdmSection('users')">📊 Users</button>
+  <button type="button" class="nash-tab-btn" data-sec="matches" onclick="switchAdmSection('matches')">⚔️ Matches</button>
+  <button type="button" class="nash-tab-btn" data-sec="roster" onclick="switchAdmSection('roster')">👥 Joined UIDs</button>
+  <button type="button" class="nash-tab-btn" data-sec="payments" onclick="switchAdmSection('payments')">🏆 Prize/Pay</button>
+</div>
+
+<div class="adm-sec-users section-box-card">
+<div id="adminLoginScreen" class="container" style="min-height:100vh; display:flex; align-items:center; justify-content:center;">
     <div class="card" style="width:100%; text-align:center; padding:26px 20px; border:1.5px solid rgba(251,191,36,0.55); box-shadow:0 16px 40px rgba(0,0,0,0.85), 0 0 24px rgba(251,191,36,0.18);">
       <img src="/logo.png" alt="Nash Admin" style="width:76px; height:76px; border-radius:20px; border:2px solid #fbbf24; margin-bottom:12px; box-shadow:0 0 18px rgba(251,191,36,0.4);">
       <h2 style="color:#fbbf24; font-size:21px; letter-spacing:1px; margin-bottom:4px;">NASH ADMIN PRO</h2>
@@ -1090,44 +1137,38 @@ setInterval(function() {
 </script>
 
 <script>
+
 window.switchAdmSection = function(sec) {
+  document.querySelectorAll('.nash-tab-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-sec') === sec);
+  });
   document.querySelectorAll('.adm-sec-users').forEach(el => el.style.display = (sec === 'users') ? 'block' : 'none');
   document.querySelectorAll('.adm-sec-matches').forEach(el => el.style.display = (sec === 'matches') ? 'block' : 'none');
   document.querySelectorAll('.adm-sec-payments').forEach(el => el.style.display = (sec === 'payments') ? 'block' : 'none');
+  const mView = document.getElementById('admModesView');
+  if (mView) mView.style.display = (sec === 'matches') ? 'block' : 'none';
   const rBox = document.getElementById('admSecRoster');
   if (rBox) {
-    if (sec === 'roster') rBox.classList.remove('hidden');
-    else rBox.classList.add('hidden');
+    rBox.style.display = (sec === 'roster') ? 'block' : 'none';
+    rBox.classList.remove('hidden');
+    if (sec === 'roster' && typeof loadMatchRoster === 'function') loadMatchRoster();
   }
-  const map = { users: 'admNavUsers', matches: 'admNavMatches', roster: 'admNavRoster', payments: 'admNavPayments' };
-  Object.keys(map).forEach(k => {
-    const b = document.getElementById(map[k]);
-    if (!b) return;
-    if (k === sec) {
-      b.style.background = 'linear-gradient(135deg,#fbbf24,#d97706)';
-      b.style.color = '#09090b';
-      b.style.border = '1.5px solid #fbbf24';
-    } else {
-      b.style.background = '#161824';
-      b.style.color = '#94a3b8';
-      b.style.border = '1px solid #27272a';
-    }
-  });
 };
+
 
 window.loadAdmUidRoster = async function() {
   const box = document.getElementById('admUidRosterList');
   if (!box) return;
   box.innerHTML = '<p style="color:#fbbf24;font-size:12px;text-align:center;padding:14px;">⏳ Loading joined players...</p>';
   try {
-    const matches = await (await fetch('/api/matches?t=' + Date.now())).json();
+    const matches = await (await fetch('/api/admin/match-roster?t=' + Date.now())).json();
     const regUsers = (typeof latestAnalyticsData !== 'undefined' && latestAnalyticsData.registeredUsers) ? latestAnalyticsData.registeredUsers : [];
     if (!matches || !matches.length) {
       box.innerHTML = '<p style="color:#64748b;font-size:12px;text-align:center;padding:16px;">Abhi koi match nahi laga hai.</p>';
       return;
     }
     box.innerHTML = matches.map(m => {
-      const joined = Array.isArray(m.joinedPlayers) ? m.joinedPlayers : [];
+      const joined = Array.isArray(m.players) ? m.players : (Array.isArray(m.joinedUsers) ? m.joinedUsers : []);
       const rows = joined.length ? joined.map((p, idx) => {
         const obj = typeof p === 'object' ? p : { id: p };
         const fullU = regUsers.find(x => String(x.id) === String(obj.id)) || {};
