@@ -1,1199 +1,278 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Nash Admin Pro</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #09090b; background-image: radial-gradient(circle at 50% 0%, rgba(245,158,11,0.16) 0%, transparent 50%); color: #f8fafc; padding-bottom: 40px; }
-    .container { max-width: 500px; margin: auto; padding: 14px; }
-    .header { background: rgba(18,18,22,0.96); padding: 12px 15px; border-bottom: 1px solid rgba(251,191,36,0.25); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
-    .card { background: linear-gradient(145deg, #16161c, #101014); border-radius: 16px; padding: 15px; margin-bottom: 14px; border: 1px solid #27272a; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
-    h3 { color: #fbbf24; margin-bottom: 10px; font-size: 16px; }
-    input, select { width: 100%; padding: 11px; margin: 6px 0; border-radius: 10px; border: 1px solid #27272a; background: #0c0c0f; color: #fff; font-size: 14px; outline: none; }
-    input:focus, select:focus { border-color: #fbbf24; }
-    button { width: 100%; padding: 12px; margin-top: 8px; border: none; border-radius: 10px; font-weight: 800; background: linear-gradient(135deg, #fbbf24, #d97706); color: #09090b; cursor: pointer; font-size: 14px; transition: transform 0.14s ease; }
-    button:active { transform: scale(0.96); }
-    .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
-    .btn-red { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
-    .hidden { display: none !important; }
-    .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
-    .cat-box { position: relative; border-radius: 16px; height: 155px; overflow: hidden; cursor: pointer; border: 2px solid #25489c; background-color: #0f172a; background-image: url('/modes.png'); background-size: 200% auto; background-repeat: no-repeat; box-shadow: 0 6px 18px rgba(0,0,0,0.6); }
-    .box-br { background-position: 0% 0%; border-color: #38bdf8; }
-    .box-cs { background-position: 100% 0%; border-color: #f43f5e; }
-    .box-lw { background-position: 0% 100%; border-color: #60a5fa; }
-    .box-cu { background-position: 100% 100%; border-color: #fbbf24; }
-    .cat-count { position: absolute; top: 8px; right: 8px; background: rgba(7,17,38,0.88); color: #fbbf24; border: 1px solid #fbbf2488; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; }
-    .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }
-    .bg-gold { background: rgba(251,191,36,0.15); color: #fbbf24; }
-    .bg-green { background: rgba(16,185,129,0.15); color: #34d399; }
-    #nashToastBox { position: fixed; top: 18px; left: 50%; transform: translate(-50%, -140%) scale(0.95); z-index: 99999; min-width: 270px; max-width: 92vw; padding: 13px 18px; border-radius: 14px; background: linear-gradient(135deg, #181822, #0d111a); border: 1.5px solid #fbbf24; box-shadow: 0 12px 32px rgba(0,0,0,0.85), 0 0 18px rgba(251,191,36,0.35); color: #f8fafc; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 10px; opacity: 0; pointer-events: none; transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), opacity 0.18s ease; }
-    #nashToastBox.show { transform: translate(-50%, 0) scale(1); opacity: 1; }
-    #nashToastBox.err { border-color: #ef4444; box-shadow: 0 12px 32px rgba(0,0,0,0.85), 0 0 18px rgba(239,68,68,0.4); }
-  
-/* 60fps Hardware Accelerated Smoothness & Zero-Crash UI */
-  * { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
-  html, body {
-    min-height: 100vh !important;
-    background-color: #07080d !important;
-    background-image:
-      radial-gradient(circle at 22% 18%, rgba(251,191,36,0.18) 0%, transparent 48%),
-      radial-gradient(circle at 82% 28%, rgba(14,165,233,0.16) 0%, transparent 50%),
-      radial-gradient(circle at 50% 82%, rgba(16,185,129,0.12) 0%, transparent 52%),
-      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px) !important;
-    background-size: 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px !important;
-    background-attachment: fixed !important;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NASH ADMIN PRO</title>
+<style>
+  :root {
+    --bg: #070b14; --card: #0f172a; --inner: #162036;
+    --border: rgba(255,255,255,0.1); --gold: #f59e0b;
+    --green: #10b981; --red: #ef4444; --text: #f8fafc; --muted: #94a3b8;
   }
-
-  @keyframes nashSlideUp {
-    0% { opacity: 0; transform: translateY(16px) scale(0.98); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  @keyframes nashZoomIn {
-    0% { opacity: 0; transform: scale(0.92); }
-    100% { opacity: 1; transform: scale(1); }
-  }
-  @keyframes nashPopIn {
-    0% { opacity: 0; transform: translateX(-14px); }
-    100% { opacity: 1; transform: translateX(0); }
-  }
-
-  /* Tab & Mode Smooth Transitions */
-  #tabHome:not(.hidden), #tabMatches:not(.hidden), #tabWallet:not(.hidden), #tabProfile:not(.hidden) {
-    animation: nashSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  #modeMatchesView:not(.hidden) {
-    animation: nashZoomIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  #modeSelectView:not(.hidden) {
-    animation: nashSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  /* Cards & Leaderboard Cascade Animation */
-  .card {
-    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
-    animation: nashSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
-    will-change: transform, opacity;
-  }
-  #leaderboardList > div {
-    animation: nashPopIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  #leaderboardList > div:nth-child(1) { animation-delay: 0.03s; }
-  #leaderboardList > div:nth-child(2) { animation-delay: 0.06s; }
-  #leaderboardList > div:nth-child(3) { animation-delay: 0.09s; }
-  #leaderboardList > div:nth-child(4) { animation-delay: 0.12s; }
-
-  /* Tactile Spring Press on Buttons, Posters & Nav */
-  button, .cat-box, .nav div, .av-opt {
-    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease, opacity 0.14s ease;
-    will-change: transform;
-  }
-  button:active, .cat-box:active, .nav div:active, .av-opt:active {
-    transform: scale(0.95) !important;
-    filter: brightness(1.12);
-  }
-  
-  .card img:not([src*="logo.png"]) {
-    cursor: zoom-in !important;
-    border: 2px solid #fbbf24 !important;
-    border-radius: 10px !important;
-    box-shadow: 0 4px 14px rgba(251,191,36,0.28) !important;
-  }
-
-  
-  #anDrawerList {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 8px !important;
-    max-height: 280px !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-  }
-  #anDrawerList > div {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    width: 100% !important;
-    min-height: auto !important;
-    height: auto !important;
-    padding: 9px 10px !important;
-    margin: 0 !important;
-  }
-
-  #anDrawerList {
-    display: block !important;
-    width: 100% !important;
-    max-height: 280px !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-  }
-  #anDrawerList > div {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    width: 100% !important;
-    min-width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-    margin: 0 0 8px 0 !important;
-    padding: 9px 10px !important;
-  }
-
-
-  #anDrawerList {
-    display: block !important;
-    width: 100% !important;
-    max-height: 280px !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-  }
-  #anDrawerList > div {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-    margin: 0 0 8px 0 !important;
-    padding: 9px 10px !important;
-  }
-
-  #anDrawerList { display: block !important; grid-template-columns: 1fr !important; }
-  #anDrawerList > div { display: flex !important; width: 100% !important; margin-bottom: 8px !important; }
-
-  html, body { min-height: 100vh !important; background-color: #07080d !important; background-image: none !important; }
-  
-
-  #loginBox, #adminLogin { background: transparent !important; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 50px; }
+  #loginScreen { position: fixed; inset: 0; background: #070b14; display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
+  .login-box { background: var(--card); border: 1.5px solid var(--gold); border-radius: 18px; padding: 25px; width: 100%; max-width: 360px; text-align: center; }
+  .login-box h2 { color: var(--gold); margin-bottom: 12px; }
+  .topbar { position: sticky; top: 0; z-index: 100; background: rgba(15,23,42,0.95); border-bottom: 1px solid var(--border); padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--gold); }
+  .brand img { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--gold); }
+  .icon-btn { background: var(--inner); border: 1px solid var(--border); color: #fff; padding: 7px 11px; border-radius: 9px; font-size: 12px; font-weight: 600; }
+  .container { max-width: 600px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .acc-sec { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; transition: 0.25s; }
+  .acc-sec.open { border-color: var(--gold); box-shadow: 0 6px 22px rgba(0,0,0,0.45); }
+  .acc-head { padding: 15px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 700; font-size: 14.5px; }
+  .badge { background: rgba(245,158,11,0.18); color: var(--gold); font-size: 11px; padding: 2px 8px; border-radius: 12px; margin-left: 6px; }
+  .arrow { width: 26px; height: 26px; border-radius: 50%; background: var(--inner); color: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 11px; transition: transform 0.3s ease; }
+  .acc-sec.open .arrow { transform: rotate(180deg); background: var(--gold); color: #000; }
+  .acc-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.32s cubic-bezier(0.4,0,0.2,1); }
+  .acc-sec.open .acc-wrap { grid-template-rows: 1fr; }
+  .acc-body { overflow: hidden; }
+  .acc-in { padding: 14px; border-top: 1px solid var(--border); }
+  .sub-acc { background: var(--inner); border: 1px solid var(--border); border-radius: 12px; margin-top: 10px; overflow: hidden; }
+  .sub-head { padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 13px; font-weight: 700; }
+  .sub-arr { transition: transform 0.28s ease; color: var(--gold); font-size: 11px; }
+  .sub-acc.open .sub-arr { transform: rotate(180deg); }
+  .sub-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; }
+  .sub-acc.open .sub-wrap { grid-template-rows: 1fr; }
+  .sub-body { overflow: hidden; }
+  .sub-in { padding: 10px 12px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .box-card { background: var(--inner); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; }
+  .box-card.active { border-color: var(--gold); background: rgba(245,158,11,0.1); }
+  input, select { width: 100%; background: #080d19; border: 1px solid var(--border); color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 9px; outline: none; }
+  .btn { width: 100%; padding: 11px; border: none; border-radius: 10px; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+  .btn-gold { background: var(--gold); color: #000; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-red { background: rgba(239,68,68,0.18); border: 1px solid var(--red); color: #fca5a5; }
+  .btn-sm { padding: 6px 10px; font-size: 11.5px; width: auto; }
+  .item-card { background: #0a101f; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+  th { text-align: left; font-size: 11px; color: var(--gold); padding: 6px; border-bottom: 1px solid var(--border); }
+  td { padding: 8px 6px; font-size: 12.5px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .p-row { background: #0a101f; border: 1.5px solid var(--border); border-radius: 11px; padding: 10px; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .p-row.selected { border-color: var(--green); background: rgba(16,185,129,0.12); }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e293b; border: 1px solid var(--gold); padding: 9px 16px; border-radius: 25px; font-size: 12.5px; display: none; z-index: 9999; }
 </style>
 </head>
-<body style="min-height:100vh !important;background-color:#07080d !important;background-image:radial-gradient(circle at 22% 18%,rgba(251,191,36,0.28) 0%,transparent 48%),radial-gradient(circle at 82% 28%,rgba(14,165,233,0.22) 0%,transparent 50%),radial-gradient(circle at 50% 82%,rgba(16,185,129,0.18) 0%,transparent 52%),linear-gradient(rgba(255,255,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.04) 1px,transparent 1px) !important;background-size:100% 100%,100% 100%,100% 100%,34px 34px,34px 34px !important;">
-
-  <!-- PREMIUM ROYAL ADMIN LOGIN SCREEN -->
-  
-<style id="cleanSectionStyles">
-  .nash-nav-tabs {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    padding: 10px 12px;
-    background: #0b0e14;
-    border-bottom: 1px solid #262b36;
-    position: sticky;
-    top: 0;
-    z-index: 99;
-  }
-  .nash-tab-btn {
-    background: #151922;
-    color: #9ca3af;
-    border: 1px solid #2a303c;
-    border-radius: 10px;
-    padding: 9px 4px;
-    font-size: 11px;
-    font-weight: 800;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  .nash-tab-btn.active {
-    background: linear-gradient(135deg, #f59e0b, #d97706);
-    color: #000;
-    border-color: #fbbf24;
-    box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
-  }
-  .section-box-card {
-    background: #12161f;
-    border: 1.5px solid #272d3d;
-    border-radius: 14px;
-    padding: 12px;
-    margin: 10px 12px;
-  }
-</style>
-<div class="nash-nav-tabs" id="nashMainNavTabs">
-  <button type="button" class="nash-tab-btn active" data-sec="users" onclick="switchAdmSection('users')">📊 Users</button>
-  <button type="button" class="nash-tab-btn" data-sec="matches" onclick="switchAdmSection('matches')">⚔️ Matches</button>
-  <button type="button" class="nash-tab-btn" data-sec="roster" onclick="switchAdmSection('roster')">👥 Joined UIDs</button>
-  <button type="button" class="nash-tab-btn" data-sec="payments" onclick="switchAdmSection('payments')">🏆 Prize/Pay</button>
+<body>
+<div id="loginScreen">
+  <div class="login-box">
+    <h2>NASH ADMIN PRO</h2>
+    <input type="password" id="adminPassInput" placeholder="Admin Password...">
+    <button class="btn btn-gold" onclick="doLogin()">Unlock Panel</button>
+  </div>
 </div>
 
-<div class="adm-sec-users section-box-card">
-<div id="adminLoginScreen" class="container" style="min-height:100vh; display:flex; align-items:center; justify-content:center;">
-    <div class="card" style="width:100%; text-align:center; padding:26px 20px; border:1.5px solid rgba(251,191,36,0.55); box-shadow:0 16px 40px rgba(0,0,0,0.85), 0 0 24px rgba(251,191,36,0.18);">
-      <img src="/logo.png" alt="Nash Admin" style="width:76px; height:76px; border-radius:20px; border:2px solid #fbbf24; margin-bottom:12px; box-shadow:0 0 18px rgba(251,191,36,0.4);">
-      <h2 style="color:#fbbf24; font-size:21px; letter-spacing:1px; margin-bottom:4px;">NASH ADMIN PRO</h2>
-      <p style="color:#94a3b8; font-size:12px; margin-bottom:18px;">🔐 Owner Security Verification Required</p>
-      <input type="password" id="admLoginPassInput" placeholder="Enter Admin Password" onkeydown="if(event.key==='Enter') unlockAdminPanel()">
-      <button type="button" onclick="unlockAdminPanel()" style="margin-top:12px; font-size:15px;">🔓 UNLOCK ADMIN PANEL</button>
+<div class="topbar">
+  <div class="brand"><img src="/logo.png" onerror="this.style.display='none'"><span>NASH ADMIN PRO</span></div>
+  <div style="display:flex;gap:7px;">
+    <button class="icon-btn" onclick="loadAllData(true)">🔄 Refresh</button>
+    <button class="icon-btn" onclick="toggleSec('secSet')">⚙️</button>
+  </div>
+</div>
+
+<div class="container">
+  <!-- 1. LIVE STATS & USERS -->
+  <div class="acc-sec" id="secStats">
+    <div class="acc-head" onclick="toggleSec('secStats')">
+      <div>📊 Live App Stats & Users <span class="badge" id="bUsers">0</span></div>
+      <div class="arrow">▼</div>
     </div>
+    <div class="acc-wrap"><div class="acc-body"><div class="acc-in">
+      <div class="grid-2">
+        <div class="box-card" onclick="openStat('all',this)"><b style="font-size:20px;color:#38bdf8" id="stDl">0</b><div style="font-size:11px;color:var(--muted)">📥 Downloads ▾</div></div>
+        <div class="box-card" onclick="openStat('all',this)"><b style="font-size:20px;color:#10b981" id="stOn">0</b><div style="font-size:11px;color:var(--muted)">🟢 Online Now ▾</div></div>
+        <div class="box-card" onclick="openStat('all',this)"><b style="font-size:20px;color:#a855f7" id="stUs">0</b><div style="font-size:11px;color:var(--muted)">👤 Registered ▾</div></div>
+        <div class="box-card" onclick="openStat('blocked',this)"><b style="font-size:20px;color:#ef4444" id="stBl">0</b><div style="font-size:11px;color:var(--muted)">🚫 Blocked ▾</div></div>
+      </div>
+      <div class="sub-acc" id="subStat">
+        <div class="sub-head" onclick="toggleSub('subStat')"><span id="subStatTitle">📋 Users List</span><span class="sub-arr">▼</span></div>
+        <div class="sub-wrap"><div class="sub-body"><div class="sub-in" id="subStatBody" style="max-height:240px;overflow-y:auto;font-size:12px;color:var(--muted)">Upar kisi box par touch karein.</div></div></div>
+      </div>
+    </div></div></div>
   </div>
 
-  <!-- MAIN ADMIN DASHBOARD -->
-  <div id="adminMainWrap" class="hidden">
-    <div class="header">
-      <div style="display:flex; align-items:center; gap:9px;">
-        <img src="/logo.png" style="width:32px; height:32px; border-radius:8px; border:1.5px solid #fbbf24;">
-        <b style="color:#fbbf24; font-size:16px;">NASH ADMIN PRO</b>
-      </div>
-      <div style="display:flex; gap:6px;">
-        <button onclick="openAdminHistoryView()" style="width:auto; margin:0; padding:6px 10px; font-size:12px;">📜 History</button>
-        <button onclick="toggleSection('settingsCard')" style="width:auto; margin:0; padding:6px 10px; font-size:12px;">⚙️</button>
-      </div>
+  <!-- 2. MATCHES & JOINED PLAYERS -->
+  <div class="acc-sec" id="secMatch">
+    <div class="acc-head" onclick="toggleSec('secMatch')">
+      <div>⚔️ Matches & Joined Players <span class="badge" id="bMatch">0</span></div>
+      <div class="arrow">▼</div>
     </div>
-
-    <div class="container">
-      <div id="admHistoryFullView" class="hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;background:rgba(18,18,24,0.96);padding:10px 12px;border-radius:12px;border:1px solid rgba(251,191,36,0.45);">
-          <h3 style="color:#fbbf24;margin:0;font-size:15px;">📜 COMPLETE HISTORY</h3>
-          <button type="button" onclick="closeAdminHistoryView()" style="width:auto;margin:0;padding:6px 12px;font-size:12px;">⬅ Back</button>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-          <button type="button" id="histTabMatches" onclick="switchAdminHistoryTab('matches')" style="margin:0;padding:10px;font-size:12px;">🎮 Matches History</button>
-          <button type="button" id="histTabMoney" onclick="switchAdminHistoryTab('money')" style="margin:0;padding:10px;font-size:12px;background:#27272a;color:#fff;">💰 Money History</button>
-        </div>
-        <input type="text" id="admHistSearch" placeholder="🔍 Search Match, Mode, Player, ID, Amount..." oninput="renderAdminHistoryView()" style="margin-bottom:10px;">
-        <div id="admHistContentList"></div>
+    <div class="acc-wrap"><div class="acc-body"><div class="acc-in">
+      <div class="grid-2">
+        <div class="box-card active" onclick="pickMode('Battle Royale',this)"><b>🔥 BATTLE ROYALE</b><div style="font-size:11px;color:var(--gold)" id="cBR">0</div></div>
+        <div class="box-card" onclick="pickMode('Clash Squad',this)"><b>⚔️ CLASH SQUAD</b><div style="font-size:11px;color:var(--gold)" id="cCS">0</div></div>
+        <div class="box-card" onclick="pickMode('Lone Wolf',this)"><b>🐺 LONE WOLF</b><div style="font-size:11px;color:var(--gold)" id="cLW">0</div></div>
+        <div class="box-card" onclick="pickMode('Custom',this)"><b>⚙️ CUSTOM</b><div style="font-size:11px;color:var(--gold)" id="cCU">0</div></div>
       </div>
-      <div id="admDashboardBody">
-      
-    <div id="admSectionNav" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;position:sticky;top:6px;z-index:999;background:rgba(9,10,16,0.92);padding:6px;border-radius:14px;border:1.5px solid rgba(251,191,36,0.45);backdrop-filter:blur(8px);">
-      <button type="button" id="admNavUsers" onclick="switchAdmSection('users')" style="margin:0;padding:9px 4px;font-size:11px;font-weight:900;border-radius:10px;">📊 Users</button>
-      <button type="button" id="admNavMatches" onclick="switchAdmSection('matches')" style="margin:0;padding:9px 4px;font-size:11px;font-weight:900;border-radius:10px;background:#161824;color:#94a3b8;border:1px solid #27272a;">⚔️ Matches</button>
-      <button type="button" id="admNavRoster" onclick="switchAdmSection('roster');loadAdmUidRoster()" style="margin:0;padding:9px 4px;font-size:11px;font-weight:900;border-radius:10px;background:#161824;color:#94a3b8;border:1px solid #27272a;">🎮 Roster</button>
-      <button type="button" id="admNavPayments" onclick="switchAdmSection('payments')" style="margin:0;padding:9px 4px;font-size:11px;font-weight:900;border-radius:10px;background:#161824;color:#94a3b8;border:1px solid #27272a;">💰 Payments</button>
-    </div>
-
-    <div id="admSecRoster" class="card hidden" style="border:1.5px solid rgba(251,191,36,0.5);">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 style="margin:0;color:#fbbf24;font-size:15px;">🎮 MATCH JOINED UID & GAME NAME</h3>
-        <button type="button" onclick="loadAdmUidRoster()" style="width:auto;margin:0;padding:5px 10px;font-size:11px;">🔄 Refresh</button>
-      </div>
-      <div id="admUidRosterList"><p style="color:#94a3b8;font-size:12px;text-align:center;padding:16px;">Loading matches...</p></div>
-    </div>
-
-    <!-- LIVE APP DOWNLOADS & ACTIVE USERS (CLICKABLE) -->
-      <div class="card" style="border:1.5px solid #fbbf24; background:linear-gradient(145deg,#181822,#0f111a);">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3 style="color:#fbbf24; margin:0; font-size:15px;">📊 LIVE APP DOWNLOADS & USERS</h3>
-          <button type="button" onclick="loadAdminAnalytics()" style="width:auto; margin:0; padding:5px 10px; font-size:11px;">🔄 Refresh</button>
-        </div>
-        <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:8px; text-align:center;">
-          <div onclick="openAnalyticsList('installs')" style="cursor:pointer; background:#0c0c0f; padding:10px; border-radius:10px; border:1px solid #38bdf888;">
-            <b id="anInstalls" style="font-size:20px; color:#38bdf8; display:block;">0</b>
-            <span style="font-size:11px; color:#94a3b8;">📲 Total Downloads ▾</span>
+      <div class="sub-acc" id="subCreate">
+        <div class="sub-head" onclick="toggleSub('subCreate')"><span>➕ Naya Match (<b id="modeLbl" style="color:var(--gold)">Battle Royale</b>)</span><span class="sub-arr">▼</span></div>
+        <div class="sub-wrap"><div class="sub-body"><div class="sub-in">
+          <input id="mTitle" placeholder="Match Title (e.g. Bermuda Solo)">
+          <div class="grid-2">
+            <select id="mType"><option>Solo</option><option>Duo</option><option>Squad</option></select>
+            <input id="mTime" placeholder="Time (8:00 PM)">
           </div>
-          <div onclick="openAnalyticsList('online')" style="cursor:pointer; background:#0c0c0f; padding:10px; border-radius:10px; border:1px solid #10b98188;">
-            <b id="anOnline" style="font-size:20px; color:#10b981; display:block;">0</b>
-            <span style="font-size:11px; color:#94a3b8;">🟢 Online Right Now ▾</span>
-          </div>
-          <div onclick="openAnalyticsList('today')" style="cursor:pointer; background:#0c0c0f; padding:10px; border-radius:10px; border:1px solid #fbbf2488;">
-            <b id="anToday" style="font-size:20px; color:#fbbf24; display:block;">0</b>
-            <span style="font-size:11px; color:#94a3b8;">📅 Active Today ▾</span>
-          </div>
-          <div onclick="openAnalyticsList('registered')" style="cursor:pointer; background:#0c0c0f; padding:10px; border-radius:10px; border:1px solid #a855f788;">
-            <b id="anReg" style="font-size:20px; color:#c084fc; display:block;">0</b>
-            <span style="font-size:11px; color:#94a3b8;">👤 Registered IDs ▾</span>
-          </div>
-        </div>
-        <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:8px; text-align:center; margin-top:8px;">
-          <div onclick="openAnalyticsList('block')" style="cursor:pointer; background:#0c0c0f; padding:10px; border-radius:10px; border:1px solid #ef444488;">
-            <b style="font-size:20px; color:#f87171; display:block;">🚫</b>
-            <span style="font-size:11px; color:#94a3b8;">Block Players ▾</span>
-          </div>
-          <div onclick="openAnalyticsList('unblock')" style="cursor:pointer; background:#0c0c0f; padding:10px; border-radius:10px; border:1px solid #10b98188;">
-            <b id="anBlockedCount" style="font-size:20px; color:#34d399; display:block;">0</b>
-            <span style="font-size:11px; color:#94a3b8;">🔓 Unblock List ▾</span>
-          </div>
-        </div>
-
-        <!-- EXPANDABLE LIST OF USERS / DEVICES -->
-        <div id="anDetailDrawer" class="hidden" style="margin-top:12px; background:#0c0c0f; border:1px solid #fbbf2455; border-radius:12px; padding:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <b id="anDrawerTitle" style="color:#fbbf24; font-size:13px;">Details</b>
-            <button type="button" onclick="document.getElementById('anDetailDrawer').classList.add('hidden')" style="width:auto; margin:0; padding:3px 9px; font-size:11px; background:#27272a; color:#fff;">✖ Close</button>
-          </div>
-          <input type="text" id="anSearchInput" placeholder="🔍 Search User ID, Name, Phone, FF UID..." oninput="filterAnalyticsDrawer()" style="padding:8px 10px; font-size:12px; margin-bottom:8px;">
-          <div id="unblockSubTabs" class="hidden" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
-            <button type="button" id="tabTimerBlk" onclick="switchUnblockTab('timer')" style="margin:0; padding:7px; font-size:11px;">⏳ Timer Block (<span id="cntTimerBlk">0</span>)</button>
-            <button type="button" id="tabPermBlk" onclick="switchUnblockTab('permanent')" style="margin:0; padding:7px; font-size:11px; background:#27272a; color:#fff;">⛔ Permanent (<span id="cntPermBlk">0</span>)</button>
-          </div>
-          <div id="anDrawerList" style="display:block !important; max-height:280px; overflow-y:auto; overflow-x:hidden;"></div>
-        </div>
-
-        <div id="blockSetupCard" class="hidden" style="margin-top:10px; background:linear-gradient(145deg,#2a1015,#0f111a); border:1.5px solid #ef4444; border-radius:12px; padding:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <b style="color:#f87171; font-size:14px;">🚫 BLOCK / BAN PLAYER</b>
-            <button type="button" onclick="document.getElementById('blockSetupCard').classList.add('hidden')" style="width:auto; margin:0; padding:3px 9px; font-size:11px; background:#27272a; color:#fff;">✖</button>
-          </div>
-          <p id="blkTargetInfo" style="font-size:12px; color:#fbbf24; margin-bottom:6px; font-weight:bold;"></p>
-          <select id="blkTypeSelect" onchange="document.getElementById('blkMinsWrap').style.display=this.value==='timer'?'block':'none'">
-            <option value="timer">⏳ Timer Block (Auto Unblock after time)</option>
-            <option value="permanent">⛔ Permanent Ban (Until Admin Unbans)</option>
-          </select>
-          <div id="blkMinsWrap">
-            <label style="font-size:11px; color:#94a3b8;">⏱️ Block Duration (Minutes mein):</label>
-            <input type="number" id="blkMinutesInput" value="30" placeholder="Minutes (e.g. 10, 30, 60)">
-          </div>
-          <label style="font-size:11px; color:#94a3b8;">⚠️ Warning Message (Player ko screen par dikhega):</label>
-          <input type="text" id="blkReasonInput" placeholder="e.g. Rules violation / Teaming warning!">
-          <button type="button" class="btn-red" onclick="confirmBlockUser()">🚫 CONFIRM BLOCK NOW</button>
-        </div>
-
-        <!-- FULL PLAYER DETAIL INSPECTOR -->
-        <div id="playerFullInspector" class="hidden" style="margin-top:10px; background:linear-gradient(145deg,#1e1b2e,#0f111a); border:1.5px solid #38bdf8; border-radius:12px; padding:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <b style="color:#38bdf8; font-size:14px;">🪪 PLAYER FULL PROFILE</b>
-            <button type="button" onclick="document.getElementById('playerFullInspector').classList.add('hidden')" style="width:auto; margin:0; padding:3px 9px; font-size:11px; background:#27272a; color:#fff;">✖</button>
-          </div>
-          <div id="playerFullInspectorBody" style="font-size:12px; line-height:1.7; color:#e2e8f0;"></div>
-        </div>
-      </div>
-
-      <!-- SETTINGS CARD -->
-      <div id="settingsCard" class="card hidden">
-        <h3>⚙️ OWNER SETTINGS</h3>
-        <input type="text" id="setUpi" placeholder="Owner UPI ID (e.g. 9890817966@fam)">
-        <input type="text" id="setPass" placeholder="New Admin Password">
-        <input type="number" id="setBonus" placeholder="Welcome Bonus Money (₹)">
-        <input type="number" id="setRefBonus" placeholder="Refer & Earn Bonus Per Invite (₹)">
-        <button class="btn-green" onclick="saveSettings()">💾 SAVE SETTINGS</button>
-      </div>
-
-      <!-- HISTORY CARD -->
-      <div id="historyCard" class="card hidden">
-        <h3>📜 COMPLETE TRANSACTION HISTORY</h3>
-        <div id="adminHistoryList"></div>
-      </div>
-
-      <!-- 4 POSTERS VIEW -->
-      <div id="admModesView">
-        <div class="adm-sec-matches"><p style="font-size:12px; color:#fbbf24; margin-bottom:8px; font-weight:800;">⚔️ SELECT MODE TO CREATE / MANAGE MATCH:</p>
-        <div class="cat-grid">
-          <div class="cat-box box-br" onclick="openAdminMode('Battle Royal')"><span class="cat-count" id="aCnt-Battle Royal">0 Matches</span></div>
-          <div class="cat-box box-cs" onclick="openAdminMode('Clash Squad')"><span class="cat-count" id="aCnt-Clash Squad">0 Matches</span></div>
-          <div class="cat-box box-lw" onclick="openAdminMode('Lone Wolf')"><span class="cat-count" id="aCnt-Lone Wolf">0 Matches</span></div>
-          <div class="cat-box box-cu" onclick="openAdminMode('Custom')"><span class="cat-count" id="aCnt-Custom">0 Matches</span></div>
-        </div>
-      </div>
-
-      <!-- INSIDE SELECTED POSTER VIEW (CREATE MATCH + MODE MATCHES) -->
-      <div id="admInsideModeView" class="hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; background:rgba(18,18,24,0.95); padding:10px 12px; border-radius:12px; border:1px solid rgba(251,191,36,0.4);">
-          <h3 id="admModeHeading" style="color:#fbbf24; margin:0; font-size:15px;">🔥 Battle Royal</h3>
-          <button type="button" onclick="closeAdminMode()" style="width:auto; margin:0; padding:6px 12px; font-size:12px;">⬅ All Modes</button>
-        </div>
-
-        <div class="card">
-          <h3 id="createFormTitle">➕ CREATE NEW MATCH</h3>
-          <input type="text" id="mTitle" placeholder="Match Title (e.g. Bermuda Solo #1)">
-          <select id="mMode">
-            <option value="Battle Royal">Battle Royal</option>
-            <option value="Clash Squad">Clash Squad</option>
-
-
-            <option value="Lone Wolf">Lone Wolf</option>
-            <option value="Custom">Custom</option>
-          </select>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="grid-2">
             <input type="number" id="mEntry" placeholder="Entry Fee (₹)">
-            <input type="number" id="mPrize" placeholder="Winning Prize (₹)">
+            <input type="number" id="mPrize" placeholder="Prize Pool (₹)">
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <input type="number" id="mSlots" placeholder="Total Slots (e.g. 48)">
-            <input type="text" id="mMap" placeholder="Map (Bermuda / CS)">
+          <div class="grid-2">
+            <input type="number" id="mKill" placeholder="Per Kill (₹)">
+            <input type="number" id="mSlots" value="48" placeholder="Slots">
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <div>
-              <label style="font-size:11px; color:#fbbf24; display:block; margin-top:4px;">📅 Match Date:</label>
-              <input type="date" id="mDate">
-            </div>
-            <div>
-              <label style="font-size:11px; color:#fbbf24; display:block; margin-top:4px;">⏰ Match Time:</label>
-              <input type="time" id="mClock">
-            </div>
-          </div>
-          <input type="text" id="mRoomId" placeholder="Room ID (Optional now)">
-          <input type="text" id="mRoomPass" placeholder="Room Password (Optional now)">
-          <button class="btn-green" onclick="createMatch()">🚀 PUBLISH MATCH</button>
-        </div>
-
-        <h3 id="admModeMatchesTitle" style="color:#fbbf24; margin-bottom:10px;">🎮 MODE MATCHES</h3>
-        <div id="adminMatchesList"></div>
+          <button class="btn btn-gold" onclick="createMatch()">🚀 Publish Match</button>
+        </div></div></div>
       </div>
-
-      <!-- GIVE PRIZE MONEY CARD -->
-      <div class="card">
-        <h3>🏆 Winner ko Prize Money Bhejein</h3>
-        
-<select style="display:none !important;" id="winUserSelect"></select>
-<div id="luxuryWinnerPickerBox" style="background:linear-gradient(145deg,rgba(22,24,36,0.98),rgba(10,11,18,0.99));border:1.5px solid rgba(251,191,36,0.55);border-radius:16px;padding:12px;margin:8px 0 10px;box-shadow:0 10px 26px rgba(0,0,0,0.8),0 0 18px rgba(251,191,36,0.12);">
-  <div id="selectedWinnerBanner" style="background:#090a10;border:1px solid #38bdf866;border-radius:12px;padding:9px 10px;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <span style="font-size:12px;color:#94a3b8;">👇 Neeche search karke Winner select karein</span>
+      <div id="matchesList"></div>
+    </div></div></div>
   </div>
-  <input type="text" id="winnerSearchInp" oninput="renderLuxuryWinnerList()" placeholder="🔍 Search Player Name, FF Name, UID ya Phone..." style="margin:0 0 9px;background:#090a10;border:1.5px solid #fbbf2466;border-radius:11px;padding:9px 11px;font-size:12.5px;">
-  <div id="luxuryWinnerList" style="max-height:220px;overflow-y:auto;overflow-x:hidden;display:block;"></div>
+
+  <!-- 3. WINNER PRIZE -->
+  <div class="acc-sec" id="secPrize">
+    <div class="acc-head" onclick="toggleSec('secPrize')">
+      <div>🏆 Winner ko Prize Money Bhejein</div>
+      <div class="arrow">▼</div>
+    </div>
+    <div class="acc-wrap"><div class="acc-body"><div class="acc-in">
+      <input id="pSearch" placeholder="🔍 Search Name, FF Name, UID..." oninput="renderPrize()">
+      <div id="pList" style="max-height:220px;overflow-y:auto;margin-bottom:8px;"></div>
+      <input type="number" id="pAmt" placeholder="Winning Amount (₹)">
+      <button class="btn btn-green" onclick="sendPrize()">💸 Wallet mein Prize Add Karein</button>
+    </div></div></div>
+  </div>
+
+  <!-- 4. PENDING TXNS -->
+  <div class="acc-sec" id="secTxn">
+    <div class="acc-head" onclick="toggleSec('secTxn')">
+      <div>⏳ Pending Deposit & Withdraw <span class="badge" id="bTxn">0</span></div>
+      <div class="arrow">▼</div>
+    </div>
+    <div class="acc-wrap"><div class="acc-body"><div class="acc-in" id="txnList"></div></div></div>
+  </div>
+
+  <!-- 5. SETTINGS & HISTORY -->
+  <div class="acc-sec" id="secSet">
+    <div class="acc-head" onclick="toggleSec('secSet')">
+      <div>⚙️ Settings & History</div>
+      <div class="arrow">▼</div>
+    </div>
+    <div class="acc-wrap"><div class="acc-body"><div class="acc-in">
+      <input id="sUpi" placeholder="Admin UPI ID">
+      <input id="sWa" placeholder="WhatsApp Link/Number">
+      <input id="sNot" placeholder="Notice Banner">
+      <button class="btn btn-gold" onclick="saveSet()">💾 Save Settings</button>
+      <div class="sub-acc" id="subHist">
+        <div class="sub-head" onclick="toggleSub('subHist')"><span>📜 Approved / Rejected History</span><span class="sub-arr">▼</span></div>
+        <div class="sub-wrap"><div class="sub-body"><div class="sub-in" id="histList" style="max-height:220px;overflow-y:auto;"></div></div></div>
+      </div>
+    </div></div></div>
+  </div>
 </div>
-        <input type="number" id="winAmt" placeholder="Winning Amount (₹)">
-        <button class="btn-green" onclick="givePrize()">Wallet mein Prize Add Karein</button>
-      </div>
+<div id="toast"></div>
+<script>
+let PASS = localStorage.getItem('nash_admin_pass') || '';
+let DB = { users:[], matches:[], transactions:[], settings:{} }, ANA = {}, MODE = 'Battle Royale', WIN_ID = null;
 
-      <!-- PENDING DEPOSITS & WITHDRAWALS -->
-      <div class="card">
-        <h3>⏳ Pending Deposit & Withdraw</h3>
-        <div id="pendingTxnsList"><p style="color:#64748b; font-size:13px;">Koi pending request nahi hai.</p></div>
-      </div>
-    </div>
-  </div>
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; setTimeout(()=>t.style.display='none',2500); }
+function copyTxt(x){ if(!x||x==='N/A') return toast('Valid UID nahi hai'); navigator.clipboard.writeText(x); toast('Copied: '+x); }
+function toggleSec(id){ const e=document.getElementById(id), o=e.classList.contains('open'); document.querySelectorAll('.acc-sec').forEach(s=>s.classList.remove('open')); if(!o) e.classList.add('open'); }
+function toggleSub(id){ document.getElementById(id).classList.toggle('open'); }
 
-        </div>
-    </div>
-  </div>
-  <div id="nashToastBox"><span id="nashToastIcon">✨</span><span id="nashToastMsg"></span></div>
-
-  <script>
-    let adminPass = '';
-    let selectedAdminMode = 'ALL';
-    let toastTimer = null;
-
-    window.alert = function(msg) {
-      const box = document.getElementById('nashToastBox');
-      const txt = document.getElementById('nashToastMsg');
-      const ico = document.getElementById('nashToastIcon');
-      if (!box || !txt) return;
-      const str = String(msg || '');
-      const isErr = /galat|error|nahi|kam|wrong|denied|fail|minimum/i.test(str);
-      box.classList.toggle('err', isErr);
-      ico.innerText = isErr ? '⚠️' : '✅';
-      txt.innerText = str;
-      box.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { box.classList.remove('show'); }, 2800);
-    };
-
-    async function unlockAdminPanel() {
-      const p = document.getElementById('admLoginPassInput').value.trim();
-      if (!p) return alert('Admin Password daalein!');
-      const res = await fetch('/api/admin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: p })
-      });
-      if (!res.ok) return alert('Galat Admin Password!');
-      adminPass = p;
-      document.getElementById('adminLoginScreen').classList.add('hidden');
-      document.getElementById('adminMainWrap').classList.remove('hidden');
-      loadAdminData();
-    }
-
-    function toggleSection(id) {
-      document.getElementById(id).classList.toggle('hidden');
-    }
-
-    function openAdminMode(mode) {
-      selectedAdminMode = mode;
-      document.getElementById('mMode').value = mode;
-      document.getElementById('admModesView').classList.add('hidden');
-      document.getElementById('admInsideModeView').classList.remove('hidden');
-      document.getElementById('admModeHeading').innerText = '🔥 ' + mode;
-      document.getElementById('createFormTitle').innerText = '➕ CREATE ' + mode.toUpperCase() + ' MATCH';
-      document.getElementById('admModeMatchesTitle').innerText = '🎮 ' + mode.toUpperCase() + ' MATCHES';
-      loadAdminData();
-    }
-
-    function closeAdminMode() {
-      selectedAdminMode = 'ALL';
-      document.getElementById('admInsideModeView').classList.add('hidden');
-      document.getElementById('admModesView').classList.remove('hidden');
-      loadAdminData();
-    }
-
-    function getAdmAvatarImg(uOrId, size) {
-      const s = size || 34;
-      let u = (typeof uOrId === 'object' && uOrId) ? uOrId : (latestAnalyticsData.registeredUsers || []).find(x => String(x.id) === String(uOrId));
-      const idx = (u && typeof u.avatarIdx === 'number') ? (u.avatarIdx + 1) : 1;
-      const src = u ? ('/avatars/av' + Math.min(6, Math.max(1, idx)) + '.webp') : '/logo.png';
-      return '<img src="' + src + '" style="width:' + s + 'px;height:' + s + 'px;border-radius:50%;object-fit:cover;object-position:top center;border:1.5px solid #fbbf24;background:#facc15;flex-shrink:0;">';
-    }
-    let latestAnalyticsData = { allDevices: [], onlineList: [], todayList: [], registeredUsers: [] };
-    let currentDrawerType = 'installs', currentUnblockSub = 'timer', targetBlockUserId = '';
-
-    async function loadAdminAnalytics() {
-      try {
-        const d = await (await fetch('/api/admin/analytics')).json();
-        latestAnalyticsData = d;
-        document.getElementById('anInstalls').innerText = d.totalInstalls || 0;
-        document.getElementById('anOnline').innerText = d.onlineNow || 0;
-        document.getElementById('anToday').innerText = d.activeToday || 0;
-        document.getElementById('anReg').innerText = d.totalRegistered || 0;
-        const blk = (d.registeredUsers || []).filter(u => u.blockInfo && u.blockInfo.isBlocked);
-        if (document.getElementById('anBlockedCount')) document.getElementById('anBlockedCount').innerText = blk.length;
-      } catch (e) {}
-    }
-
-    function openAnalyticsList(type) {
-      currentDrawerType = type;
-      document.getElementById('anSearchInput').value = '';
-      document.getElementById('playerFullInspector').classList.add('hidden');
-      document.getElementById('blockSetupCard').classList.add('hidden');
-      document.getElementById('anDetailDrawer').classList.remove('hidden');
-      document.getElementById('unblockSubTabs').classList.toggle('hidden', type !== 'unblock');
-      filterAnalyticsDrawer();
-    }
-
-    function switchUnblockTab(sub) {
-      currentUnblockSub = sub;
-      document.getElementById('tabTimerBlk').style.background = sub === 'timer' ? 'linear-gradient(135deg,#fbbf24,#d97706)' : '#27272a';
-      document.getElementById('tabTimerBlk').style.color = sub === 'timer' ? '#09090b' : '#fff';
-      document.getElementById('tabPermBlk').style.background = sub === 'permanent' ? 'linear-gradient(135deg,#ef4444,#b91c1c)' : '#27272a';
-      document.getElementById('tabPermBlk').style.color = '#fff';
-      filterAnalyticsDrawer();
-    }
-    function filterAnalyticsDrawer() {
-      const q = (document.getElementById('anSearchInput').value || '').trim().toLowerCase();
-      const title = document.getElementById('anDrawerTitle'), list = document.getElementById('anDrawerList'); if (list) { list.style.cssText = 'display:block !important; width:100% !important; max-height:280px; overflow-y:auto; overflow-x:hidden;'; }
-      const users = latestAnalyticsData.registeredUsers || [];
-      const matchUser = u => !q || String(u.id).toLowerCase().includes(q) || String(u.name).toLowerCase().includes(q) || String(u.phone).includes(q) || String(u.ffUid || '').toLowerCase().includes(q) || String(u.ffName || '').toLowerCase().includes(q);
-
-      if (currentDrawerType === 'registered' || currentDrawerType === 'block') {
-        const arr = users.filter(matchUser);
-        title.innerText = (currentDrawerType === 'block' ? '🚫 Block Players (' : '👤 Registered IDs (') + arr.length + ')';
-        list.innerHTML = arr.map(u => {
-          const isBlk = u.blockInfo && u.blockInfo.isBlocked;
-          const act = currentDrawerType === 'block'
-            ? '<button type="button" class="btn-red" style="width:auto;margin:0;padding:6px 10px;font-size:11px;" onclick="event.stopPropagation();openBlockSetup(\'' + u.id + '\')">🚫 Block</button>'
-            : '<span style="color:#34d399;font-weight:bold;font-size:12px;">Details ➔</span>';
-          return '<div onclick="inspectUser(\'' + u.id + '\')" style="cursor:pointer;background:#16161c;padding:9px 10px;border-radius:8px;margin-bottom:6px;border:1px solid ' + (isBlk ? '#ef4444' : '#a855f755') + ';display:flex;justify-content:space-between;align-items:center;gap:6px;"><div style="display:flex;align-items:center;gap:8px;">' + getAdmAvatarImg(u, 36) + '<div><b style="color:#fff;">' + u.name + '</b> <span style="color:#fbbf24;">(' + (u.ffName || 'Player') + ')</span> ' + (isBlk ? '<span style="background:#ef4444;color:#fff;font-size:9px;padding:2px 5px;border-radius:4px;">BLOCKED</span>' : '') + '<br><span style="font-size:10px;color:#94a3b8;">ID: ' + u.id + ' • 📱 ' + u.phone + ' • Bal: ₹' + (u.wallet || 0) + '</span></div></div>' + act + '</div>';
-        }).join('') || '<p style="color:#64748b;font-size:12px;">Koi player nahi mila.</p>';
-        return;
-      }
-
-      if (currentDrawerType === 'unblock') {
-        const allBlk = users.filter(u => u.blockInfo && u.blockInfo.isBlocked);
-        const tList = allBlk.filter(u => u.blockInfo.type === 'timer'), pList = allBlk.filter(u => u.blockInfo.type === 'permanent');
-        document.getElementById('cntTimerBlk').innerText = tList.length; document.getElementById('cntPermBlk').innerText = pList.length;
-        const arr = (currentUnblockSub === 'timer' ? tList : pList).filter(matchUser);
-        title.innerText = (currentUnblockSub === 'timer' ? '⏳ Timer Blocked (' : '⛔ Permanent Ban (') + arr.length + ')';
-        list.innerHTML = arr.map(u => {
-          const left = u.blockInfo.type === 'timer' && u.blockInfo.unblockAt ? Math.max(1, Math.ceil((u.blockInfo.unblockAt - Date.now()) / 60000)) + ' min left' : 'Permanent';
-          return '<div onclick="inspectUser(\'' + u.id + '\')" style="cursor:pointer;background:#16161c;padding:9px 10px;border-radius:8px;margin-bottom:6px;border:1px solid #ef444488;display:flex;justify-content:space-between;align-items:center;gap:6px;"><div style="display:flex;align-items:center;gap:8px;">' + getAdmAvatarImg(u, 36) + '<div><b style="color:#fff;">' + u.name + '</b> <span style="color:#fbbf24;font-size:11px;">(' + left + ')</span><br><span style="font-size:10px;color:#94a3b8;">ID: ' + u.id + ' • 📱 ' + u.phone + '</span><br><span style="font-size:10px;color:#f87171;">⚠️ ' + (u.blockInfo.reason || '') + '</span></div><button type="button" class="btn-green" style="width:auto;margin:0;padding:6px 10px;font-size:11px;" onclick="event.stopPropagation();unblockUserNow(\'' + u.id + '\')">✅ Unblock</button></div>';
-        }).join('') || '<p style="color:#64748b;font-size:12px;">Is list mein koi blocked player nahi hai.</p>';
-        return;
-      }
-
-      const rawList = currentDrawerType === 'online' ? latestAnalyticsData.onlineList : (currentDrawerType === 'today' ? latestAnalyticsData.todayList : latestAnalyticsData.allDevices);
-      const seenDev = new Map(); (rawList || []).forEach(x => { const k = x.userId; if (k && !String(x.name || '').toLowerCase().includes('guest')) seenDev.set(String(k), x); });
-      const arr = Array.from(seenDev.values()).filter(d => !q || String(d.userId || '').toLowerCase().includes(q) || String(d.name || '').toLowerCase().includes(q) || String(d.phone || '').includes(q));
-      title.innerText = (currentDrawerType === 'online' ? '🟢 Online Right Now' : currentDrawerType === 'today' ? '📅 Active Today' : '📲 Total Downloads') + ' (' + arr.length + ')';
-      list.style.cssText = 'display:block;width:100%;max-height:280px;overflow-y:auto;overflow-x:hidden;';
-      list.innerHTML = arr.map(d => '<table onclick="inspectUser(\'' + d.userId + '\')" style="width:100%;border-collapse:collapse;cursor:pointer;background:#16161c;border-radius:10px;margin-bottom:8px;border:1px solid #fbbf2455;"><tr><td style="width:46px;padding:8px 0 8px 10px;vertical-align:middle;">' + getAdmAvatarImg(d.userId, 36) + '</td><td style="padding:8px;vertical-align:middle;text-align:left;"><b style="color:#fff;font-size:13px;">' + d.name + '</b> ' + (d.isOnline ? '🟢' : '') + '<br><span style="font-size:10.5px;color:#94a3b8;">ID: ' + d.userId + ' • ' + (d.lastSeen || 'Registered') + '</span></td><td style="padding:8px 10px 8px 0;vertical-align:middle;text-align:right;white-space:nowrap;"><span style="color:#38bdf8;font-size:11px;font-weight:bold;">View ID ➔</span></td></tr></table>').join('') || '<p style="color:#64748b;font-size:12px;">Koi data nahi mila.</p>';
-    }
-    function openBlockSetup(userId) {
-      const u = (latestAnalyticsData.registeredUsers || []).find(x => x.id === userId);
-      if (!u) return;
-      targetBlockUserId = userId;
-      document.getElementById('blkTargetInfo').innerText = 'Target: ' + u.name + ' (ID: ' + u.id + ' | 📱 ' + u.phone + ')';
-      document.getElementById('blkReasonInput').value = '';
-      document.getElementById('blockSetupCard').classList.remove('hidden');
-    }
-
-    async function confirmBlockUser() {
-      if (!targetBlockUserId) return;
-      const type = document.getElementById('blkTypeSelect').value;
-      const minutes = Number(document.getElementById('blkMinutesInput').value) || 30;
-      const reason = document.getElementById('blkReasonInput').value.trim() || 'Rules violation warning by Admin.';
-      const res = await fetch('/api/admin/block-user', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass }, body: JSON.stringify({ userId: targetBlockUserId, type, minutes, reason }) });
-      alert((await res.json()).message);
-      document.getElementById('blockSetupCard').classList.add('hidden');
-      await loadAdminAnalytics(); filterAnalyticsDrawer();
-    }
-
-    async function unblockUserNow(userId) {
-      const res = await fetch('/api/admin/unblock-user', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass }, body: JSON.stringify({ userId }) });
-      alert((await res.json()).message);
-      await loadAdminAnalytics(); filterAnalyticsDrawer();
-    }
-
-    function inspectUser(userId) {
-      const u = (latestAnalyticsData.registeredUsers || []).find(x => x.id === userId);
-      if (!u) return alert('Player details nahi mili!');
-      const box = document.getElementById('playerFullInspector'), body = document.getElementById('playerFullInspectorBody');
-      box.classList.remove('hidden');
-      const isBlk = u.blockInfo && u.blockInfo.isBlocked;
-      body.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #27272a;">' + getAdmAvatarImg(u, 52) + '<div><b style="font-size:15px;color:#fbbf24;">' + u.name + '</b><br><span style="font-size:11px;color:#94a3b8;">ID: ' + u.id + '</span></div></div><div><b>👤 Full Name:</b> ' + u.name + (isBlk ? ' <span style="color:#ef4444;">[🚫 BLOCKED]</span>' : ' <span style="color:#10b981;">[✅ ACTIVE]</span>') + '</div><div><b>🆔 Account ID:</b> ' + u.id + '</div><div><b>🎮 Free Fire IGN:</b> <span style="color:#fbbf24;">' + (u.ffName || 'N/A') + '</span> | <b>UID:</b> <span style="color:#38bdf8;">' + (u.ffUid || 'N/A') + '</span></div><div><b>📱 Mobile:</b> ' + u.phone + '</div><div><b>📧 Gmail:</b> ' + (u.email || 'N/A') + '</div><div><b>💰 Wallet Balance:</b> <b style="color:#34d399;">₹' + (u.wallet || 0) + '</b></div><div><b>🏆 Matches:</b> ' + (u.matchesPlayed || 0) + ' | <b>Wins:</b> ' + (u.wins || 0) + ' | <b>Total Earned:</b> ₹' + (u.earnings || 0) + '</div><div><b>🎁 Refer Code:</b> <span style="color:#fbbf24;">' + (u.referCode || 'N/A') + '</span> | <b>Invites:</b> ' + (u.referCount || 0) + ' (₹' + (u.referEarnings || 0) + ')</div>' + (isBlk ? '<div style="color:#f87171;"><b>⚠️ Block Reason:</b> ' + u.blockInfo.reason + '</div>' : '');
-    }
-    
-    let allAdminMatchesCache = [], allAdminTxnsCache = [], currentHistTab = 'matches';
-    function openAdminHistoryView() {
-      document.getElementById('admDashboardBody').classList.add('hidden');
-      document.getElementById('admHistoryFullView').classList.remove('hidden');
-      document.getElementById('admHistSearch').value = '';
-      switchAdminHistoryTab('matches');
-    }
-    function closeAdminHistoryView() {
-      document.getElementById('admHistoryFullView').classList.add('hidden');
-      document.getElementById('admDashboardBody').classList.remove('hidden');
-    }
-    function switchAdminHistoryTab(tab) {
-      currentHistTab = tab;
-      document.getElementById('histTabMatches').style.background = tab === 'matches' ? 'linear-gradient(135deg,#fbbf24,#d97706)' : '#27272a';
-      document.getElementById('histTabMatches').style.color = tab === 'matches' ? '#09090b' : '#fff';
-      document.getElementById('histTabMoney').style.background = tab === 'money' ? 'linear-gradient(135deg,#fbbf24,#d97706)' : '#27272a';
-      document.getElementById('histTabMoney').style.color = tab === 'money' ? '#09090b' : '#fff';
-      renderAdminHistoryView();
-    }
-    function renderAdminHistoryView() {
-      const q = (document.getElementById('admHistSearch').value || '').trim().toLowerCase();
-      const box = document.getElementById('admHistContentList');
-      if (currentHistTab === 'matches') {
-        const arr = (allAdminMatchesCache || []).slice().reverse().filter(m => !q || String(m.title||'').toLowerCase().includes(q) || String(m.mode||'').toLowerCase().includes(q) || String(m.map||'').toLowerCase().includes(q) || String(m.time||'').toLowerCase().includes(q) || String(m.id||'').toLowerCase().includes(q));
-        box.innerHTML = arr.map(m => {
-          const players = (m.joinedPlayers || []).map(p => (typeof p === 'object' ? (p.ffName || p.name || p.id) : p)).join(', ') || 'No players joined';
-          return '<div class="card" style="border-color:#fbbf2455;"><div style="display:flex;justify-content:space-between;align-items:center;"><b>' + m.title + '</b><span class="badge bg-gold">' + (m.mode || 'Battle Royal') + '</span></div><p style="font-size:12px;color:#94a3b8;margin:5px 0;">Entry: ₹' + m.entryFee + ' • Prize: ₹' + m.prizePool + ' • Map: ' + (m.map || 'Bermuda') + '</p><p style="font-size:11px;color:#38bdf8;">⏰ ' + (m.time || '') + ' • Slots: ' + (m.joinedPlayers||[]).length + '/' + (m.totalSlots || m.slots || 48) + '</p><p style="font-size:11px;color:#cbd5e1;margin-top:4px;">👥 Players: ' + players + '</p></div>';
-        }).join('') || '<p style="color:#64748b;font-size:13px;text-align:center;">Koi match history nahi mili.</p>';
-      } else {
-        const arr = (allAdminTxnsCache || []).slice().reverse().filter(t => !q || String(t.userName||'').toLowerCase().includes(q) || String(t.userId||'').toLowerCase().includes(q) || String(t.userPhone||'').includes(q) || String(t.type||'').toLowerCase().includes(q) || String(t.amount||'').includes(q) || String(t.status||'').toLowerCase().includes(q));
-        box.innerHTML = arr.map(t => '<div class="card" style="padding:11px;border-color:#27272a;"><div style="display:flex;justify-content:space-between;align-items:center;"><b>' + (t.userName || 'User') + ' • ' + t.type + '</b><b style="color:#34d399;font-size:15px;">₹' + t.amount + '</b></div><p style="font-size:11px;color:#94a3b8;margin:4px 0;">ID: ' + (t.userId || 'N/A') + ' • 📱 ' + (t.userPhone || 'N/A') + '</p><div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;"><span style="color:#64748b;">' + (t.date || '') + (t.utr ? ' • UTR: ' + t.utr : '') + '</span><span class="badge ' + (t.status === 'Approved' ? 'bg-green' : 'bg-gold') + '">' + t.status + '</span></div></div>').join('') || '<p style="color:#64748b;font-size:13px;text-align:center;">Koi money transaction nahi mili.</p>';
-      }
-    }
-
-    
-
-function getAdmPassSafe() {
-  return (typeof currentAdminPass !== "undefined" && currentAdminPass) ||
-         (typeof adminPass !== "undefined" && adminPass) ||
-         (document.getElementById("admPassInp") && document.getElementById("admPassInp").value) ||
-         localStorage.getItem("nash_admin_pass") ||
-         localStorage.getItem("adminPass") || "";
+async function api(u, m='GET', b=null){
+  const o={ method:m, headers:{'Content-Type':'application/json','x-admin-pass':PASS} };
+  if(b) o.body=JSON.stringify(b);
+  return (await fetch(u,o)).json();
 }
 
-document.addEventListener('click', function(e) {
-  const btn = e.target.closest('button[data-act]');
-  if (!btn) return;
-  const id = btn.getAttribute('data-id');
-  const act = btn.getAttribute('data-act');
-  if (act === 'approve') approveAdminPendingTxn(id, btn.getAttribute('data-type') || '');
-  else if (act === 'reject') rejectAdminPendingTxn(id);
-});
+async function doLogin(){
+  const p=document.getElementById('adminPassInput').value.trim();
+  if(!p) return toast('Password daalein!');
+  const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:p})}).then(x=>x.json());
+  if(r.success||r.ok||r.token){ PASS=p; localStorage.setItem('nash_admin_pass',p); document.getElementById('loginScreen').style.display='none'; loadAllData(); }
+  else toast('Galat Password');
+}
 
-window.rejectAdminPendingTxn = async function(id) {
-  const res = await fetch('/api/admin/transactions/' + id, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
-    body: JSON.stringify({ status: 'Rejected' })
-  });
-  const data = await res.json();
-  alert(data.message);
-  if (typeof loadAdminData === 'function') loadAdminData();
-};
-window.approveAdminPendingTxn = async function(id, typeStr) {
-  const isWith = String(typeStr || '').toLowerCase().includes('withdraw');
-  let verifiedAmt = 0;
-  if (!isWith) {
-    const inp = document.getElementById('admDepAmt_' + id);
-    verifiedAmt = Number(inp ? inp.value : 0);
-    if (!verifiedAmt || verifiedAmt <= 0) return alert('⚠️ Pehle screenshot dekh kar asli Amount (₹) daalein!');
-  }
-  const res = await fetch('/api/admin/transactions/' + id, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
-    body: JSON.stringify({ status: 'Approved', amount: verifiedAmt })
-  });
-  const data = await res.json();
-  alert(data.message);
-  if (typeof loadAdminData === 'function') loadAdminData();
-};
+async function loadAllData(n=false){
+  const d=await api('/api/admin/data');
+  if(d.message==='Unauthorized'){ document.getElementById('loginScreen').style.display='flex'; return; }
+  DB=d; try{ ANA=await api('/api/admin/analytics'); }catch(e){}
+  renderAll(); if(n) toast('Refreshed!');
+}
 
-    async function loadAdminData() {
-      loadAdminAnalytics();
-      try {
-        const res = await fetch('/api/admin/data', { headers: { 'x-admin-pass': adminPass } });
-        if (!res.ok) return;
-        const data = await res.json();
-        allAdminMatchesCache = data.matches || [];
-        allAdminTxnsCache = data.transactions || [];
+function renderAll(){
+  const u=DB.users||[], m=DB.matches||[], bl=u.filter(x=>x.blocked);
+  document.getElementById('bUsers').textContent=u.length;
+  document.getElementById('stDl').textContent=ANA.totalDownloads||u.length;
+  document.getElementById('stOn').textContent=ANA.onlineNow||1;
+  document.getElementById('stUs').textContent=u.length;
+  document.getElementById('stBl').textContent=bl.length;
+  document.getElementById('bMatch').textContent=m.length;
+  document.getElementById('cBR').textContent=m.filter(x=>!x.category||x.category.includes('Battle')).length+' Matches';
+  document.getElementById('cCS').textContent=m.filter(x=>(x.category||'').includes('Clash')).length+' Matches';
+  document.getElementById('cLW').textContent=m.filter(x=>(x.category||'').includes('Lone')).length+' Matches';
+  document.getElementById('cCU').textContent=m.filter(x=>(x.category||'').includes('Custom')).length+' Matches';
+  renderMatches(); renderPrize(); renderTxns();
+  if(DB.settings){ document.getElementById('sUpi').value=DB.settings.upiId||''; document.getElementById('sWa').value=DB.settings.whatsapp||''; document.getElementById('sNot').value=DB.settings.notice||''; }
+}
 
-        document.getElementById('setUpi').value = data.settings.upiId || '';
-        document.getElementById('setPass').value = data.settings.adminPass || '';
-        document.getElementById('setBonus').value = data.settings.welcomeBonus || 0;
-        document.getElementById('setRefBonus').value = data.settings.referralBonus !== undefined ? data.settings.referralBonus : 5;
+function openStat(type, el){
+  document.querySelectorAll('#secStats .box-card').forEach(c=>c.classList.remove('active')); el.classList.add('active');
+  document.getElementById('subStat').classList.add('open');
+  const u=DB.users||[], list=type==='blocked'?u.filter(x=>x.blocked):u;
+  document.getElementById('subStatTitle').textContent=(type==='blocked'?'Blocked':'Registered')+' ('+list.length+')';
+  document.getElementById('subStatBody').innerHTML=list.length?list.map(x=>'<div class="p-row"><div><b>'+(x.ffName||x.name)+'</b> (₹'+(x.wallet||0)+')<div style="font-size:11px;color:var(--muted)">UID: '+(x.ffUid||'N/A')+' • '+(x.phone||'')+'</div></div><button class="btn '+(x.blocked?'btn-green':'btn-red')+' btn-sm" onclick="blk(\''+x.id+'\','+(!x.blocked)+')">'+(x.blocked?'Unblock':'Block')+'</button></div>').join(''):'Koi player nahi hai.';
+}
 
-        const modes = ['Battle Royal', 'Clash Squad', 'Lone Wolf', 'Custom'];
-        modes.forEach(md => {
-          const cnt = (data.matches || []).filter(m => (m.mode || 'Battle Royal') === md).length;
-          const el = document.getElementById('aCnt-' + md);
-          if (el) el.innerText = cnt + ' Matches';
-        });
+async function blk(userId, b){ await api(b?'/api/admin/block-user':'/api/admin/unblock-user','POST',{userId}); toast(b?'Blocked':'Unblocked'); loadAllData(); }
+function pickMode(m, el){ MODE=m; document.querySelectorAll('#secMatch .box-card').forEach(c=>c.classList.remove('active')); el.classList.add('active'); document.getElementById('modeLbl').textContent=m; document.getElementById('subCreate').classList.add('open'); }
+async function createMatch(){
+  const title=document.getElementById('mTitle').value.trim(), time=document.getElementById('mTime').value.trim();
+  if(!title||!time) return toast('Title aur Time daalein!');
+  await api('/api/admin/create-match','POST',{ title, category:MODE, type:document.getElementById('mType').value, time, entryFee:+document.getElementById('mEntry').value||0, prizePool:+document.getElementById('mPrize').value||0, perKill:+document.getElementById('mKill').value||0, maxSlots:+document.getElementById('mSlots').value||48 });
+  toast('Match Published!'); document.getElementById('mTitle').value=''; loadAllData();
+}
 
-        const filteredMatches = selectedAdminMode === 'ALL'
-          ? (data.matches || [])
-          : (data.matches || []).filter(m => (m.mode || 'Battle Royal') === selectedAdminMode);
-
-        document.getElementById('adminMatchesList').innerHTML = filteredMatches.map(m => `
-          <div class="card">
-            <div style="display:flex; justify-content:space-between;">
-              <b>${m.title}</b>
-              <span class="badge bg-gold">${m.mode || 'Battle Royal'}</span>
-            </div>
-            <p style="font-size:12px; color:#94a3b8; margin:4px 0;">Entry: ₹${m.entryFee} • Prize: ₹${m.prizePool} • Slots: ${(m.joinedPlayers||[]).length}/${m.totalSlots || m.slots || 48}</p>
-            <p style="font-size:12px; color:#fbbf24;">⏰ ${m.time || ''}</p>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
-              <input type="text" id="rid_${m.id}" value="${m.roomId || ''}" placeholder="Room ID">
-              <input type="text" id="rpass_${m.id}" value="${m.roomPass || ''}" placeholder="Password">
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-              <button class="btn-green" onclick="updateRoom('${m.id}')">💾 Update ID/Pass</button>
-              <button class="btn-red" onclick="deleteMatch('${m.id}')">🗑️ Delete</button>
-            </div>
-          </div>
-        `).join('') || '<p style="color:#64748b; font-size:13px;">Is mode mein abhi koi match nahi hai.</p>';
-
-        document.getElementById('winUserSelect').innerHTML = (data.users || []).map(u =>
-          `<option value="${u.id}">${u.name} (${u.ffName || 'Player'}) - UID: ${u.ffUid || 'N/A'} | Bal: ₹${u.wallet}</option>`
-        ).join('');
-
-        const pending = (data.transactions || []).filter(t => t.status === 'Pending');
-        document.getElementById('pendingTxnsList').innerHTML = pending.map(t => {
-        const isWith = String(t.type || '').toLowerCase().includes('withdraw');
-        return '<div class="card" style="border-color:#fbbf2455;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-            '<b>' + (t.userName || 'User') + ' (' + (t.type || 'Deposit') + ')</b>' +
-            '<b style="color:#fbbf24;font-size:14px;">' + (isWith ? ('₹' + t.amount) : '📸 PROOF') + '</b>' +
-          '</div>' +
-          '<p style="font-size:11px;color:#94a3b8;margin:4px 0;">Phone: ' + (t.userPhone || 'N/A') + (t.utr ? ' • UTR: ' + t.utr : '') + (t.upiId ? ' • UPI: ' + t.upiId : '') + '</p>' +
-          (t.screenshot ? '<img src="' + t.screenshot + '" onclick="openSsZoom(this.src)" style="width:100%;max-height:180px;object-fit:contain;border-radius:10px;border:1.5px solid #fbbf24;margin:6px 0;background:#09090b;">' : '') +
-          (!isWith ? '<input type="number" id="admDepAmt_' + t.id + '" placeholder="💰 Screenshot dekh kar Amount daalein (₹)" style="margin:6px 0;border:1.5px solid #fbbf24;">' : '') +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">' +
-            '<button type="button" class="btn-green" data-id="' + t.id + '" data-type="' + (t.type || '') + '" data-st="Approved" onclick="runTxnAction(this)" style="margin:0;">✅ Approve</button>' +
-            '<button type="button" class="btn-red" data-id="' + t.id + '" data-type="' + (t.type || '') + '" data-st="Rejected" onclick="runTxnAction(this)" style="margin:0;">❌ Reject</button>' +
-          '</div>' +
-        '</div>';
-      }).join('') || '<p style="color:#64748b; font-size:13px;">Koi pending request nahi hai.</p>';
-
-        document.getElementById('adminHistoryList').innerHTML = (data.transactions || []).slice().reverse().slice(0, 40).map(t => `
-          <div style="background:#0c0c0f; padding:8px 10px; border-radius:8px; margin-bottom:6px; font-size:12px; display:flex; justify-content:space-between;">
-            <div><b>${t.userName}</b> • ${t.type} (₹${t.amount})<br><span style="color:#64748b; font-size:10px;">${t.date || ''}</span></div>
-            <span class="badge ${t.status === 'Approved' ? 'bg-green' : 'bg-gold'}">${t.status}</span>
-          </div>
-        `).join('') || '<p style="color:#64748b; font-size:12px;">No history yet.</p>';
-      } catch (e) {}
-    }
-
-    async function saveSettings() {
-      const upiId = document.getElementById('setUpi').value.trim();
-      const newPass = document.getElementById('setPass').value.trim();
-      const welcomeBonus = document.getElementById('setBonus').value;
-      const referralBonus = document.getElementById('setRefBonus').value;
-      const res = await fetch('/api/admin/settings', {
-        method: 'POST',
-
-        headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
-        body: JSON.stringify({ upiId, adminPass: newPass, welcomeBonus, referralBonus })
-      });
-      const data = await res.json();
-      if (res.ok && newPass) adminPass = newPass;
-      alert(data.message);
-      loadAdminData();
-    }
-
-    async function createMatch() {
-      const title = document.getElementById('mTitle').value.trim();
-      const mode = document.getElementById('mMode').value;
-      const entryFee = Number(document.getElementById('mEntry').value);
-      const prizePool = Number(document.getElementById('mPrize').value);
-      const totalSlots = Number(document.getElementById('mSlots').value) || 48;
-      const map = document.getElementById('mMap').value.trim() || 'Bermuda';
-      const d = document.getElementById('mDate').value;
-      const c = document.getElementById('mClock').value;
-      const time = (d && c) ? (d + ' ' + c) : (d || c || 'Today');
-      const roomId = document.getElementById('mRoomId').value.trim();
-      const roomPass = document.getElementById('mRoomPass').value.trim();
-      if (!title) return alert('Match Title daalein!');
-      const res = await fetch('/api/admin/matches', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
-        body: JSON.stringify({ title, mode, entryFee, prizePool, totalSlots, map, time, roomId, roomPass })
-      });
-      const data = await res.json();
-      alert(data.message);
-      if (res.ok) {
-        document.getElementById('mTitle').value = '';
-        loadAdminData();
-      }
-    }
-
-    async function updateRoom(id) {
-      const roomId = document.getElementById('rid_' + id).value.trim();
-      const roomPass = document.getElementById('rpass_' + id).value.trim();
-      const res = await fetch('/api/admin/update-room', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
-        body: JSON.stringify({ id, roomId, roomPass })
-      });
-      const data = await res.json();
-      alert(data.message || 'Updated!');
-      loadAdminData();
-    }
-
-    async function deleteMatch(id) {
-      const res = await fetch('/api/admin/delete-match', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
-        body: JSON.stringify({ id })
-      });
-      const data = await res.json();
-      alert(data.message || 'Deleted!');
-      loadAdminData();
-    }
-
-    async function givePrize() {
-      const userId = document.getElementById('winUserSelect').value;
-      const amount = Number(document.getElementById('winAmt').value);
-      if (!userId || !amount || amount <= 0) return alert('Sahi Player aur Amount daalein!');
-      const res = await fetch('/api/admin/prize', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
-        body: JSON.stringify({ userId, amount })
-      });
-      const data = await res.json();
-      alert(data.message);
-      if (res.ok) {
-        document.getElementById('winAmt').value = '';
-        loadAdminData();
-      }
-    }
-
-    async function txnAction(id, status) {
-      const res = await fetch('/api/admin/transactions/' + id, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
-        body: JSON.stringify({ status })
-      });
-      const data = await res.json();
-      alert(data.message);
-      loadAdminData();
-    }
-  </script>
-<script>
-// Global Crash Shield & Multi-Effect Premium Sound Engine
-  window.addEventListener('error', function(e) { e.preventDefault(); });
-  window.addEventListener('unhandledrejection', function(e) { e.preventDefault(); });
-
-  (function() {
-    let ctx = null;
-    function getCtx() {
-      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-      if (ctx.state === 'suspended') ctx.resume();
-      return ctx;
-    }
-
-    window.playNavSwipeSound = function() {
-      try {
-        const c = getCtx(), now = c.currentTime;
-        const osc = c.createOscillator(), g = c.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(320, now);
-        osc.frequency.exponentialRampToValueAtTime(640, now + 0.09);
-        g.gain.setValueAtTime(0.14, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
-        osc.connect(g); g.connect(c.destination);
-        osc.start(now); osc.stop(now + 0.1);
-      } catch(e) {}
-    };
-
-    window.playToastSound = function(isErr) {
-      try {
-        const c = getCtx(), now = c.currentTime;
-        const freqs = isErr ? [240, 180] : [587.33, 880];
-        freqs.forEach((f, i) => {
-          const osc = c.createOscillator(), g = c.createGain();
-          osc.type = isErr ? 'sawtooth' : 'triangle';
-          osc.frequency.setValueAtTime(f, now + i * 0.075);
-          g.gain.setValueAtTime(0.16, now + i * 0.075);
-          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.14);
-          osc.connect(g); g.connect(c.destination);
-          osc.start(now + i * 0.075); osc.stop(now + i * 0.075 + 0.15);
-        });
-      } catch(e) {}
-    };
-
-    document.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.nav div, .cat-box')) {
-        window.playNavSwipeSound();
-      }
+function renderMatches(){
+  const ms=DB.matches||[], us=DB.users||[];
+  document.getElementById('matchesList').innerHTML=ms.length?ms.map((m,i)=>{
+    const j=(m.joinedUsers||[]).map(id=>{
+      if(typeof id==='object'&&id) return {n:id.ffName||id.name||'Unknown', u:id.ffUid||id.uid||'N/A'};
+      const f=us.find(x=>String(x.id)===String(id));
+      return {n:f?(f.ffName||f.name||'Unknown'):'Player', u:f?(f.ffUid||'N/A'):'N/A'};
     });
+    const tbl=j.length?'<table><thead><tr><th>#</th><th>Game Name</th><th>UID</th><th>Copy</th></tr></thead><tbody>'+j.map((p,k)=>'<tr><td>'+(k+1)+'</td><td><b>'+p.n+'</b></td><td style="color:#38bdf8;font-family:monospace">'+p.u+'</td><td><button class="btn btn-gold btn-sm" style="padding:3px 7px;font-size:10px" onclick="copyTxt(\''+p.u+'\')">UID</button></td></tr>').join('')+'</tbody></table>':'<span style="font-size:12px;color:var(--muted)">Abhi kisi ne join nahi kiya hai.</span>';
+    return '<div class="item-card"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b style="color:var(--gold)">'+m.title+'</b><span class="badge">'+(m.category||m.type)+'</span></div><div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">⏰ '+m.time+' • Entry: ₹'+m.entryFee+' • Prize: ₹'+m.prizePool+'</div><div class="grid-2"><input id="ri_'+m.id+'" value="'+(m.roomId||'')+'" placeholder="Room ID"><input id="rp_'+m.id+'" value="'+(m.roomPass||'')+'" placeholder="Room Pass"></div><div class="grid-2"><button class="btn btn-green btn-sm" style="width:100%" onclick="updRoom(\''+m.id+'\')">Save ID/Pass</button><button class="btn btn-red btn-sm" style="width:100%" onclick="delMatch(\''+m.id+'\')">Delete</button></div><div class="sub-acc" id="ros_'+i+'"><div class="sub-head" onclick="toggleSub(\'ros_'+i+'\')"><span>👥 Joined Players ('+j.length+') — <b style="color:var(--gold)">UID & Game Name</b></span><span class="sub-arr">▼</span></div><div class="sub-wrap"><div class="sub-body"><div class="sub-in">'+tbl+'</div></div></div></div></div>';
+  }).join(''):'<p style="font-size:12px;color:var(--muted);margin-top:10px;text-align:center;">Koi match live nahi hai.</p>';
+}
 
-    const origAlert = window.alert;
-    window.alert = function(msg) {
-      const isErr = /galat|error|nahi|kam|wrong|denied|fail|minimum/i.test(String(msg || ''));
-      window.playToastSound(isErr);
-      if (origAlert) origAlert(msg);
-    };
-  })();
-</script>
+async function updRoom(id){ await api('/api/admin/update-room','POST',{matchId:id,id,roomId:document.getElementById('ri_'+id).value.trim(),roomPass:document.getElementById('rp_'+id).value.trim()}); toast('ID/Pass Saved!'); loadAllData(); }
+async function delMatch(id){ if(!confirm('Match delete karein?')) return; await api('/api/admin/delete-match','POST',{matchId:id,id}); toast('Deleted'); loadAllData(); }
 
-<script>
-(function(){
-  let ctx = null;
-  document.addEventListener('pointerdown', function(e) {
-    const el = e.target.closest('button, .cat-box, .nav-item, .tab-btn, [onclick]');
-    if (!el) return;
-    try {
-      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-      if (ctx.state === 'suspended') ctx.resume();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(680, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(320, ctx.currentTime + 0.09);
-      gain.gain.setValueAtTime(0.14, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.1);
-    } catch (err) {}
-  }, { passive: true });
-})();
-</script>
+function renderPrize(){
+  const q=document.getElementById('pSearch').value.toLowerCase().trim();
+  const us=(DB.users||[]).filter(u=>!q||(u.name||'').toLowerCase().includes(q)||(u.ffName||'').toLowerCase().includes(q)||(u.ffUid||'').includes(q)||(u.phone||'').includes(q));
+  document.getElementById('pList').innerHTML=us.map(u=>'<div class="p-row '+(WIN_ID===u.id?'selected':'')+'" onclick="WIN_ID=\''+u.id+'\';renderPrize()"><div><b>'+u.name+'</b> ('+(u.ffName||'No FF')+')<div style="font-size:11px;color:var(--muted)">UID: '+(u.ffUid||'N/A')+'</div></div><b style="color:var(--green)">₹'+(u.wallet||0)+'</b></div>').join('');
+}
 
-<div id="nashGlobalAlertModal" class="hidden" style="position:fixed;inset:0;z-index:999999;background:rgba(5,6,10,0.88);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;">
-  <div style="width:100%;max-width:370px;background:linear-gradient(145deg,#1b1c26,#0b0c12);border:2px solid #fbbf24;border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.92),0 0 28px rgba(251,191,36,0.35);animation:nashSlideUp 0.22s ease;">
-    <img src="/logo.png" style="width:54px;height:54px;border-radius:14px;border:2px solid #fbbf24;margin-bottom:10px;box-shadow:0 0 16px rgba(251,191,36,0.45);">
-    <h3 id="nashGlobalAlertTitle" style="color:#fbbf24;font-size:16px;letter-spacing:0.8px;margin-bottom:6px;">NASH SCRIMS</h3>
-    <p id="nashGlobalAlertMsg" style="color:#f8fafc;font-size:13.5px;line-height:1.5;margin-bottom:16px;"></p>
-    <button type="button" onclick="document.getElementById('nashGlobalAlertModal').classList.add('hidden')" style="margin:0;padding:11px;font-size:13px;letter-spacing:0.8px;box-shadow:0 6px 18px rgba(245,158,11,0.35);">✨ OK • GOT IT</button>
-  </div>
-</div>
-<script>
-window.alert = function(msg) {
-  const m = document.getElementById('nashGlobalAlertModal');
-  const txt = document.getElementById('nashGlobalAlertMsg');
-  const ttl = document.getElementById('nashGlobalAlertTitle');
-  if (!m || !txt) return;
-  const s = String(msg || '');
-  if (ttl) ttl.innerText = s.includes('⚠️') || s.includes('⛔') || s.includes('🚫') || s.includes('kam') || s.includes('nahi') || s.includes('daalein') ? '⚠️ NOTICE' : '✨ NASH SCRIMS';
-  txt.innerText = s;
-  m.classList.remove('hidden');
-};
-</script>
+async function sendPrize(){
+  const a=+document.getElementById('pAmt').value||0;
+  if(!WIN_ID||a<=0) return toast('Winner aur sahi Amount chunein!');
+  await api('/api/admin/prize','POST',{userId:WIN_ID,amount:a}); toast('Prize Added!'); document.getElementById('pAmt').value=''; loadAllData();
+}
 
-<div id="ssZoomModal" class="hidden" style="position:fixed;inset:0;z-index:9999999;background:rgba(4,5,9,0.96);backdrop-filter:blur(8px);display:flex;flex-direction:column;">
-  <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#111218;border-bottom:1px solid #fbbf2455;">
-    <b style="color:#fbbf24;font-size:13px;">🔍 PAYMENT SCREENSHOT</b>
-    <div style="display:flex;gap:6px;">
-      <button type="button" onclick="setSsZoom(1)" style="width:auto;margin:0;padding:5px 10px;font-size:11px;background:#27272a;color:#fff;">1x</button>
-      <button type="button" onclick="setSsZoom(2)" style="width:auto;margin:0;padding:5px 10px;font-size:11px;">2x</button>
-      <button type="button" onclick="setSsZoom(3)" style="width:auto;margin:0;padding:5px 10px;font-size:11px;">3x</button>
-      <button type="button" onclick="closeSsZoom()" style="width:auto;margin:0;padding:5px 11px;font-size:11px;background:#ef4444;color:#fff;">✖ Close</button>
-    </div>
-  </div>
-  <div id="ssZoomViewport" style="flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:16px;touch-action:pinch-zoom pan-x pan-y;">
-    <img id="ssZoomImg" src="" style="max-width:95%;max-height:82vh;border-radius:12px;border:2px solid #fbbf24;transform-origin:center center;transition:transform 0.2s ease;">
-  </div>
-</div>
-<script>
-window.openSsZoom = function(src) {
-  const m = document.getElementById('ssZoomModal');
-  const img = document.getElementById('ssZoomImg');
-  if (!m || !img || !src) return;
-  img.src = src;
-  img.style.transform = 'scale(1)';
-  img.style.maxWidth = '95%';
-  img.style.maxHeight = '82vh';
-  m.classList.remove('hidden');
-};
-window.setSsZoom = function(z) {
-  const img = document.getElementById('ssZoomImg');
-  if (!img) return;
-  if (z === 1) {
-    img.style.maxWidth = '95%';
-    img.style.maxHeight = '82vh';
-    img.style.transform = 'scale(1)';
-  } else {
-    img.style.maxWidth = 'none';
-    img.style.maxHeight = 'none';
-    img.style.width = (z * 95) + 'vw';
-    img.style.transform = 'scale(1)';
-  }
-};
-window.closeSsZoom = function() {
-  document.getElementById('ssZoomModal').classList.add('hidden');
-};
-document.addEventListener('click', function(e) {
-  const img = e.target.closest('#pendingTxns img, #pendingList img, .card img');
-  if (!img || !img.src || img.src.endsWith('/logo.png')) return;
-  openSsZoom(img.src);
-});
-</script>
-<script>
-window.runTxnAction = async function(btn) {
-  try {
-    const id = btn.getAttribute('data-id');
-    const status = btn.getAttribute('data-st');
-    const typeStr = btn.getAttribute('data-type') || '';
-    const isWith = typeStr.toLowerCase().includes('withdraw');
-    let amt = 0;
-    if (status === 'Approved' && !isWith) {
-      const inp = document.getElementById('admDepAmt_' + id);
-      amt = Number(inp ? inp.value : 0);
-      if (!amt || amt <= 0) return alert('⚠️ Pehle screenshot dekh kar Amount (₹) daalein!');
-    }
-    let pass = '';
-    try { pass = adminPass || ''; } catch (e) {}
-    if (!pass) pass = localStorage.getItem('nash_admin_pass') || localStorage.getItem('adminPass') || (document.querySelector('#loginBox input, #adminLogin input') || {}).value || '';
-    const res = await fetch('/api/admin/transactions/' + id, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-admin-pass': pass },
-      body: JSON.stringify({ status, amount: amt })
-    });
-    const data = await res.json();
-    alert(data.message || 'Done!');
-    if (res.ok && typeof loadAdminData === 'function') loadAdminData();
-  } catch (err) {
-    alert('Error: ' + err.message);
-  }
-};
-</script>
+function renderTxns(){
+  const tx=DB.transactions||[], p=tx.filter(t=>!t.status||t.status==='Pending'), h=tx.filter(t=>t.status&&t.status!=='Pending').slice().reverse();
+  document.getElementById('bTxn').textContent=p.length;
+  document.getElementById('txnList').innerHTML=p.length?p.map(t=>'<div class="item-card"><div style="display:flex;justify-content:space-between;margin-bottom:5px;"><b>'+t.type+' — ₹'+t.amount+'</b><span class="badge">'+(t.userName||t.userId)+'</span></div><div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">UTR/UPI: '+(t.utr||t.upi||'N/A')+'</div><div class="grid-2"><button class="btn btn-green btn-sm" style="width:100%" onclick="doTxn(\''+t.id+'\',\'Approved\')">Approve</button><button class="btn btn-red btn-sm" style="width:100%" onclick="doTxn(\''+t.id+'\',\'Rejected\')">Reject</button></div></div>').join(''):'<p style="font-size:12px;color:var(--muted)">Koi pending request nahi hai.</p>';
+  document.getElementById('histList').innerHTML=h.length?h.map(t=>'<div class="p-row"><div><b>'+t.type+' ₹'+t.amount+'</b><div style="font-size:11px;color:var(--muted)">'+(t.userName||t.userId)+'</div></div><b style="font-size:11px;color:'+(t.status==='Approved'?'var(--green)':'var(--red)')+'">'+t.status+'</b></div>').join(''):'Koi history nahi hai.';
+}
 
-<script>
-window.selectLuxuryWinner = function(uid) {
-  const sel = document.getElementById('winUserSelect');
-  if (sel) {
-    sel.value = uid;
-    sel.dispatchEvent(new Event('change'));
-  }
-  renderLuxuryWinnerList();
-};
-
-window.renderLuxuryWinnerList = function() {
-  const box = document.getElementById('luxuryWinnerList');
-  const banner = document.getElementById('selectedWinnerBanner');
-  const sel = document.getElementById('winUserSelect');
-  if (!box || !sel) return;
-
-  const q = ((document.getElementById('winnerSearchInp') || {}).value || '').trim().toLowerCase();
-  const regUsers = (typeof latestAnalyticsData !== 'undefined' && latestAnalyticsData.registeredUsers) ? latestAnalyticsData.registeredUsers : [];
-  const opts = Array.from(sel.options || []).filter(o => o.value);
-  const activeId = sel.value || (opts[0] ? opts[0].value : '');
-  if (!sel.value && activeId) sel.value = activeId;
-
-  const players = opts.map(o => {
-    const u = regUsers.find(x => String(x.id) === String(o.value));
-    return u ? u : { id: o.value, name: o.text, ffName: '-', ffUid: '-', phone: '-', wallet: 0, avatarIdx: 0 };
-  });
-
-  const activePlayer = players.find(p => String(p.id) === String(activeId));
-  if (banner && activePlayer) {
-    const av = '/avatars/av' + Math.min(6, Math.max(1, (Number(activePlayer.avatarIdx) || 0) + 1)) + '.webp';
-    banner.innerHTML =
-      '<div style="display:flex;align-items:center;gap:9px;">' +
-        '<img src="' + av + '" style="width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:top center;border:2px solid #34d399;background:#facc15;flex-shrink:0;">' +
-        '<div>' +
-          '<div style="font-size:10px;font-weight:900;color:#34d399;letter-spacing:0.6px;">✅ SELECTED WINNER</div>' +
-          '<b style="font-size:13.5px;color:#fff;">' + activePlayer.name + '</b> <span style="font-size:11px;color:#fbbf24;">(' + (activePlayer.ffName || '-') + ')</span><br>' +
-          '<span style="font-size:10.5px;color:#94a3b8;">🎮 UID: <b style="color:#38bdf8;">' + (activePlayer.ffUid || '-') + '</b> • 📱 ' + (activePlayer.phone || '-') + '</span>' +
-        '</div>' +
-      '</div>' +
-      '<div style="text-align:right;flex-shrink:0;"><span style="font-size:9.5px;color:#94a3b8;display:block;">WALLET</span><b style="color:#fbbf24;font-size:14px;">₹' + (activePlayer.wallet || 0) + '</b></div>';
-  }
-
-  const filtered = players.filter(p => !q ||
-    String(p.name || '').toLowerCase().includes(q) ||
-    String(p.ffName || '').toLowerCase().includes(q) ||
-    String(p.ffUid || '').toLowerCase().includes(q) ||
-    String(p.phone || '').includes(q) ||
-    String(p.id || '').toLowerCase().includes(q)
-  );
-
-  box.innerHTML = filtered.map(p => {
-    const isSel = String(p.id) === String(activeId);
-    const av = '/avatars/av' + Math.min(6, Math.max(1, (Number(p.avatarIdx) || 0) + 1)) + '.webp';
-    return '<table onclick="selectLuxuryWinner(\'' + p.id + '\')" style="width:100%;border-collapse:collapse;cursor:pointer;background:' + (isSel ? 'linear-gradient(135deg,#082f26,#0e131f)' : '#12131b') + ';border:1.5px solid ' + (isSel ? '#34d399' : '#27272a') + ';border-radius:12px;margin-bottom:7px;"><tr>' +
-      '<td style="width:48px;padding:8px 0 8px 9px;vertical-align:middle;"><img src="' + av + '" style="width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:top center;border:1.5px solid #fbbf24;background:#facc15;"></td>' +
-      '<td style="padding:8px;vertical-align:middle;text-align:left;">' +
-        '<b style="color:#fff;font-size:13px;">' + p.name + '</b> <span style="color:#fbbf24;font-size:11px;">(' + (p.ffName || '-') + ')</span><br>' +
-        '<span style="font-size:10.5px;color:#94a3b8;">🎮 UID: <b style="color:#38bdf8;">' + (p.ffUid || '-') + '</b> • 📱 ' + (p.phone || '-') + '</span><br>' +
-        '<span style="font-size:10px;color:#64748b;">🆔 ' + p.id + ' • 🏆 Wins: ' + (p.wins || 0) + ' • 💀 Kills: ' + (p.kills || 0) + '</span>' +
-      '</td>' +
-      '<td style="padding:8px 10px 8px 0;vertical-align:middle;text-align:right;white-space:nowrap;">' +
-        '<b style="color:#34d399;font-size:13px;">₹' + (p.wallet || 0) + '</b><br>' +
-        '<span style="font-size:10px;font-weight:800;color:' + (isSel ? '#34d399' : '#fbbf24') + ';">' + (isSel ? '✅ SELECTED' : 'TAP SELECT') + '</span>' +
-      '</td>' +
-    '</tr></table>';
-  }).join('') || '<p style="color:#64748b;font-size:12px;text-align:center;padding:12px;">Koi player nahi mila.</p>';
-};
-
-setInterval(function() {
-  const sel = document.getElementById('winUserSelect');
-  const box = document.getElementById('luxuryWinnerList');
-  if (sel && box && sel.options.length > 0 && !box.dataset.loaded) {
-    box.dataset.loaded = '1';
-    renderLuxuryWinnerList();
-  }
-}, 600);
-</script>
-
-<script>
-
-window.switchAdmSection = function(sec) {
-  document.querySelectorAll('.nash-tab-btn').forEach(b => {
-    b.classList.toggle('active', b.getAttribute('data-sec') === sec);
-  });
-  document.querySelectorAll('.adm-sec-users').forEach(el => el.style.display = (sec === 'users') ? 'block' : 'none');
-  document.querySelectorAll('.adm-sec-matches').forEach(el => el.style.display = (sec === 'matches') ? 'block' : 'none');
-  document.querySelectorAll('.adm-sec-payments').forEach(el => el.style.display = (sec === 'payments') ? 'block' : 'none');
-  const mView = document.getElementById('admModesView');
-  if (mView) mView.style.display = (sec === 'matches') ? 'block' : 'none';
-  const rBox = document.getElementById('admSecRoster');
-  if (rBox) {
-    rBox.style.display = (sec === 'roster') ? 'block' : 'none';
-    rBox.classList.remove('hidden');
-    if (sec === 'roster' && typeof loadMatchRoster === 'function') loadMatchRoster();
-  }
-};
-
-
-window.loadAdmUidRoster = async function() {
-  const box = document.getElementById('admUidRosterList');
-  if (!box) return;
-  box.innerHTML = '<p style="color:#fbbf24;font-size:12px;text-align:center;padding:14px;">⏳ Loading joined players...</p>';
-  try {
-    const matches = await (await fetch('/api/admin/match-roster?t=' + Date.now())).json();
-    const regUsers = (typeof latestAnalyticsData !== 'undefined' && latestAnalyticsData.registeredUsers) ? latestAnalyticsData.registeredUsers : [];
-    if (!matches || !matches.length) {
-      box.innerHTML = '<p style="color:#64748b;font-size:12px;text-align:center;padding:16px;">Abhi koi match nahi laga hai.</p>';
-      return;
-    }
-    box.innerHTML = matches.map(m => {
-      const joined = Array.isArray(m.players) ? m.players : (Array.isArray(m.joinedUsers) ? m.joinedUsers : []);
-      const rows = joined.length ? joined.map((p, idx) => {
-        const obj = typeof p === 'object' ? p : { id: p };
-        const fullU = regUsers.find(x => String(x.id) === String(obj.id)) || {};
-        const ign = obj.ffName || fullU.ffName || '-';
-        const uid = obj.ffUid || fullU.ffUid || '-';
-        return '<table style="width:100%;border-collapse:collapse;background:#090a10;border:1px solid #fbbf2444;border-radius:10px;margin-top:6px;"><tr>' +
-          '<td style="padding:8px 10px;text-align:left;"><span style="color:#64748b;font-size:11px;font-weight:800;">#' + (idx + 1) + '</span> <b style="color:#fbbf24;font-size:13px;">🎮 ' + ign + '</b></td>' +
-          '<td style="padding:8px 10px;text-align:right;"><span style="background:rgba(56,189,248,0.14);border:1px solid #38bdf866;color:#38bdf8;font-size:11.5px;font-weight:900;padding:3px 8px;border-radius:8px;">🆔 ' + uid + '</span></td>' +
-        '</tr></table>';
-      }).join('') : '<p style="color:#64748b;font-size:11.5px;margin:6px 0 0;">Abhi kisi ne join nahi kiya hai.</p>';
-
-      return '<div style="background:#131520;border:1.5px solid #27272a;border-radius:14px;padding:11px;margin-bottom:10px;">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #27272a;padding-bottom:6px;">' +
-          '<div><b style="color:#fff;font-size:13.5px;">' + m.title + '</b><br><span style="font-size:10.5px;color:#fbbf24;">' + (m.mode || '') + ' • ' + (m.type || '') + ' • ' + (m.time || '') + '</span></div>' +
-          '<span style="background:rgba(16,185,129,0.16);border:1px solid #10b981;color:#34d399;font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;">👥 ' + joined.length + '/' + (m.totalSlots || m.slots || 48) + '</span>' +
-        '</div>' +
-        rows +
-      '</div>';
-    }).join('');
-  } catch (e) {
-    box.innerHTML = '<p style="color:#ef4444;font-size:12px;text-align:center;">Error loading roster!</p>';
-  }
-};
-
-document.addEventListener('DOMContentLoaded', function() { setTimeout(() => switchAdmSection('users'), 120); });
+async function doTxn(id,status){ await api('/api/admin/transactions/'+id,'POST',{status}); toast('Request '+status); loadAllData(); }
+async function saveSet(){ await api('/api/admin/settings','POST',{upiId:document.getElementById('sUpi').value.trim(),whatsapp:document.getElementById('sWa').value.trim(),notice:document.getElementById('sNot').value.trim()}); toast('Settings Saved!'); loadAllData(); }
+if(PASS){ document.getElementById('loginScreen').style.display='none'; loadAllData(); }
 </script>
 </body>
 </html>
