@@ -1270,7 +1270,7 @@ window.addEventListener("load",()=>{const body=document.getElementById("admDashb
           if (headerRow) {
             const thumb = document.createElement('div');
             thumb.className = 'roster-mode-thumb ' + cls;
-            headerRow.style.display = 'flex';
+            headerRow.style.display = 'block'; const topBar = document.createElement('div'); topBar.style.cssText = 'display:flex;align-items:center;gap:10px;margin-bottom:8px;'; headerRow.insertBefore(topBar, headerRow.firstChild); topBar.appendChild(thumb); topBar.appendChild(titleEl); return;
             headerRow.style.alignItems = 'center';
             headerRow.style.gap = '10px';
             headerRow.insertBefore(thumb, headerRow.firstChild);
