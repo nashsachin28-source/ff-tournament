@@ -233,6 +233,33 @@ html, body, #adminMainWrap, .section-box-card, .container { width: 100% !importa
 #nashRoyalToast.err{background:linear-gradient(135deg,#ef4444,#b91c1c);}
 button:active{transform:scale(0.96)!important;transition:transform 0.08s!important;}
 </style>
+
+<style id="finalRoyalPolishCss">
+  /* 1. Login Screen par bhi Admin Panel jaisa Royal Grid Background */
+  #adminLoginScreen {
+    background-color: #090b10 !important;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(251, 191, 36, 0.16), transparent 45%),
+      radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.12), transparent 45%),
+      linear-gradient(rgba(251, 191, 36, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(251, 191, 36, 0.06) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px !important;
+  }
+  /* 2. Roster Card me Title flex:1 taaki 5/48 aur 0/48 ek hi seedhi line me rahein */
+  .r-match-head > div:nth-child(2) {
+    flex: 1 !important;
+    min-width: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  .r-match-head > div:nth-child(2) > span:last-child {
+    flex-shrink: 0 !important;
+    margin-left: auto !important;
+  }
+</style>
+
 </head>
 <body style="min-height:100vh !important;background-color:#07080d !important;background-image:radial-gradient(circle at 22% 18%,rgba(251,191,36,0.28) 0%,transparent 48%),radial-gradient(circle at 82% 28%,rgba(14,165,233,0.22) 0%,transparent 50%),radial-gradient(circle at 50% 82%,rgba(16,185,129,0.18) 0%,transparent 52%),linear-gradient(rgba(255,255,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.04) 1px,transparent 1px) !important;background-size:100% 100%,100% 100%,100% 100%,34px 34px,34px 34px !important;">
 
@@ -1269,7 +1296,43 @@ window.addEventListener("load",()=>{const body=document.getElementById("admDashb
 
 
 
-<script id="trueModeThumbJs">window._mc=[];const _f=window.fetch;window.fetch=async function(...a){const r=await _f.apply(this,a);try{if(String(a[0]).includes("/api/admin/data"))r.clone().json().then(d=>{if(d&&d.matches)window._mc=d.matches;}).catch(()=>{});}catch(e){}return r;};function setTrueThumbs(){const b=document.getElementById("admUidRosterList");if(!b)return;b.querySelectorAll(":scope > div").forEach((c,i)=>{if(c.classList.contains("r-match-card"))return;c.classList.add("r-match-card");const m=window._mc[i]||{},cat=(m.category||m.mode||"Battle Royale").toLowerCase();let cls="rm-br";if(cat.includes("clash"))cls="rm-cs";else if(cat.includes("lone"))cls="rm-lw";else if(cat.includes("custom"))cls="rm-cu";const t=c.querySelector("div > div:first-child")||c.firstElementChild;if(!t)return;const bar=document.createElement("div");bar.className="r-match-head";bar.style.cssText="display:flex;align-items:center;gap:10px;";const th=document.createElement("div");th.className="roster-mode-thumb "+cls;const arr=document.createElement("span");arr.className="r-acc-arrow";arr.textContent="▼";c.insertBefore(bar,c.firstChild);bar.appendChild(th);bar.appendChild(t);bar.appendChild(arr);const wrap=document.createElement("div");wrap.className="r-players-wrap";const body=document.createElement("div");body.className="r-players-body";const inner=document.createElement("div");inner.className="r-players-inner";while(bar.nextSibling)inner.appendChild(bar.nextSibling);body.appendChild(inner);wrap.appendChild(body);c.appendChild(wrap);bar.onclick=()=>c.classList.toggle("open");});}window.addEventListener("load",()=>{const b=document.getElementById("admUidRosterList");if(b)new MutationObserver(setTrueThumbs).observe(b,{childList:true});});</script>
+<script id="trueModeThumbJs">window._mc=[];const _f=window.fetch;window.fetch=async function(...a){const r=await _f.apply(this,a);try{if(String(a[0]).includes("/api/admin/data"))r.clone().json().then(d=>{if(d&&d.matches)window._mc=d.matches;}).catch(()=>{});}catch(e){}return r;};function setTrueThumbs(){
+  const b=document.getElementById("admUidRosterList");
+  if(!b)return;
+  b.querySelectorAll(":scope > div").forEach((c,i)=>{
+    if(c.classList.contains("r-match-card"))return;
+    c.classList.add("r-match-card");
+    const t=c.querySelector("div > div:first-child")||c.firstElementChild;
+    if(!t)return;
+    const cardTitle=(t.querySelector("b,strong")?.textContent || t.textContent || "").trim().toLowerCase();
+    const m=(window._mc||[]).find(x=>x.title && cardTitle.includes(x.title.trim().toLowerCase())) || (window._mc||[])[i] || {};
+    const cat=(m.type || m.category || m.mode || "").toLowerCase();
+    let cls="rm-br";
+    if(cat.includes("clash") || cat==="cs") cls="rm-cs";
+    else if(cat.includes("lone") || cat==="lw") cls="rm-lw";
+    else if(cat.includes("custom")) cls="rm-cu";
+
+    const bar=document.createElement("div");
+    bar.className="r-match-head";
+    bar.style.cssText="display:flex;align-items:center;gap:10px;width:100%;";
+    const th=document.createElement("div");
+    th.className="roster-mode-thumb "+cls;
+    const arr=document.createElement("span");
+    arr.className="r-acc-arrow";
+    arr.textContent="▼";
+    c.insertBefore(bar,c.firstChild);
+    bar.appendChild(th);
+    bar.appendChild(t);
+    bar.appendChild(arr);
+
+    const wrap=document.createElement("div");wrap.className="r-players-wrap";
+    const body=document.createElement("div");body.className="r-players-body";
+    const inner=document.createElement("div");inner.className="r-players-inner";
+    while(bar.nextSibling)inner.appendChild(bar.nextSibling);
+    body.appendChild(inner);wrap.appendChild(body);c.appendChild(wrap);
+    bar.onclick=()=>c.classList.toggle("open");
+  });
+}window.addEventListener("load",()=>{const b=document.getElementById("admUidRosterList");if(b)new MutationObserver(setTrueThumbs).observe(b,{childList:true});});</script>
 <script id="instantPosterClickFix">document.addEventListener("click",function(e){const card=e.target.closest("[onclick*=\"openAdminMode\"]");if(card){setTimeout(()=>{const mv=document.getElementById("admModesView"),im=document.getElementById("admInsideModeView");if(mv){mv.classList.add("hidden");mv.style.display="none";}if(im){im.classList.remove("hidden");im.style.display="block";}},10);}},true);</script>
 <script id="royalInstantFeedbackJs">
 function showRoyalToast(msg,isErr=false){
