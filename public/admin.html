@@ -1319,5 +1319,68 @@ window.addEventListener("DOMContentLoaded",()=>{const se=document.getElementById
   });
 </script>
 
+
+<script id="ultimateTabFix">
+  function activateTab100(sec) {
+    const tabs = {
+      users: document.getElementById('admNavUsers'),
+      matches: document.getElementById('admNavMatches'),
+      roster: document.getElementById('admNavRoster'),
+      payments: document.getElementById('admNavPayments')
+    };
+    Object.keys(tabs).forEach(k => {
+      if (!tabs[k]) return;
+      tabs[k].style.background = (k === sec) ? 'linear-gradient(135deg,#fbbf24,#d97706)' : '#161824';
+      tabs[k].style.color = (k === sec) ? '#09090b' : '#94a3b8';
+      tabs[k].style.border = (k === sec) ? 'none' : '1px solid #27272a';
+    });
+
+    // 1. Users Tab
+    const uCard = document.getElementById('liveStatsAccCard');
+    if (uCard) uCard.style.display = (sec === 'users') ? 'block' : 'none';
+
+    // 2. Matches Tab (4 Posters + Inside Mode View)
+    const mView = document.getElementById('admModesView');
+    const inView = document.getElementById('admInsideModeView');
+    if (sec === 'matches') {
+      if (inView && !inView.classList.contains('hidden')) {
+        if (mView) mView.style.display = 'none';
+        inView.style.display = 'block';
+      } else {
+        if (mView) {
+          mView.classList.remove('hidden');
+          mView.style.display = 'block';
+          mView.querySelectorAll('.adm-sec-matches').forEach(x => x.style.display = 'block');
+        }
+        if (inView) inView.style.display = 'none';
+      }
+    } else {
+      if (mView) mView.style.display = 'none';
+      if (inView) inView.style.display = 'none';
+    }
+
+    // 3. Roster Tab
+    const rBox = document.getElementById('admSecRoster');
+    if (rBox) {
+      rBox.classList.remove('hidden');
+      rBox.style.display = (sec === 'roster') ? 'block' : 'none';
+      if (sec === 'roster' && typeof loadAdmUidRoster === 'function') loadAdmUidRoster();
+    }
+
+    // 4. Payments Tab (Winner Prize + Pending Deposit/Withdraw)
+    const winCard = document.getElementById('winUserSelect')?.closest('.sub-acc-card, .card');
+    const penCard = document.getElementById('pendingTxnsList')?.closest('.sub-acc-card, .card') ||
+                    Array.from(document.querySelectorAll('.sub-acc-card')).find(c => c.textContent.includes('Pending Deposit'));
+    if (winCard) winCard.style.display = (sec === 'payments') ? 'block' : 'none';
+    if (penCard) penCard.style.display = (sec === 'payments') ? 'block' : 'none';
+  }
+
+  window.switchAdmSection = activateTab100;
+  window.addEventListener('load', () => {
+    window.switchAdmSection = activateTab100;
+    activateTab100('users');
+  });
+</script>
+
 </body>
 </html>
