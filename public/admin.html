@@ -217,6 +217,16 @@ html, body, #adminMainWrap, .section-box-card, .container { width: 100% !importa
   .rm-cu { background-position: 100% 100%; }
 </style>
 
+<style id="rosterCardAccCss">
+.r-match-head{cursor:pointer;user-select:none;transition:0.2s;}
+.r-match-head:active{transform:scale(0.99);}
+.r-acc-arrow{width:24px;height:24px;border-radius:50%;background:rgba(251,191,36,0.16);color:#fbbf24;display:inline-flex;align-items:center;justify-content:center;font-size:10px;margin-left:6px;transition:transform 0.3s ease;}
+.r-match-card.open .r-acc-arrow{transform:rotate(180deg);background:#fbbf24;color:#000;}
+.r-players-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows 0.32s cubic-bezier(0.4,0,0.2,1);}
+.r-match-card.open .r-players-wrap{grid-template-rows:1fr;}
+.r-players-body{overflow:hidden;}
+.r-players-inner{padding-top:8px;margin-top:8px;border-top:1px solid rgba(251,191,36,0.2);}
+</style>
 </head>
 <body style="min-height:100vh !important;background-color:#07080d !important;background-image:radial-gradient(circle at 22% 18%,rgba(251,191,36,0.28) 0%,transparent 48%),radial-gradient(circle at 82% 28%,rgba(14,165,233,0.22) 0%,transparent 50%),radial-gradient(circle at 50% 82%,rgba(16,185,129,0.18) 0%,transparent 52%),linear-gradient(rgba(255,255,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.04) 1px,transparent 1px) !important;background-size:100% 100%,100% 100%,100% 100%,34px 34px,34px 34px !important;">
 
@@ -1253,7 +1263,7 @@ window.addEventListener("load",()=>{const body=document.getElementById("admDashb
 
 
 
-<script id="trueModeThumbJs">window._mc=[];const _f=window.fetch;window.fetch=async function(...a){const r=await _f.apply(this,a);try{if(String(a[0]).includes("/api/admin/data"))r.clone().json().then(d=>{if(d&&d.matches)window._mc=d.matches;}).catch(()=>{});}catch(e){}return r;};function setTrueThumbs(){const b=document.getElementById("admUidRosterList");if(!b)return;b.querySelectorAll(":scope > div").forEach((c,i)=>{if(c.querySelector(".roster-mode-thumb"))return;const m=window._mc[i]||{},cat=(m.category||m.mode||"Battle Royale").toLowerCase();let cls="rm-br";if(cat.includes("clash"))cls="rm-cs";else if(cat.includes("lone"))cls="rm-lw";else if(cat.includes("custom"))cls="rm-cu";const t=c.querySelector("div > div:first-child")||c.firstElementChild;if(!t)return;const bar=document.createElement("div");bar.style.cssText="display:flex;align-items:center;gap:10px;margin-bottom:8px;";const th=document.createElement("div");th.className="roster-mode-thumb "+cls;c.insertBefore(bar,c.firstChild);bar.appendChild(th);bar.appendChild(t);});}window.addEventListener("load",()=>{const b=document.getElementById("admUidRosterList");if(b)new MutationObserver(setTrueThumbs).observe(b,{childList:true});});</script>
+<script id="trueModeThumbJs">window._mc=[];const _f=window.fetch;window.fetch=async function(...a){const r=await _f.apply(this,a);try{if(String(a[0]).includes("/api/admin/data"))r.clone().json().then(d=>{if(d&&d.matches)window._mc=d.matches;}).catch(()=>{});}catch(e){}return r;};function setTrueThumbs(){const b=document.getElementById("admUidRosterList");if(!b)return;b.querySelectorAll(":scope > div").forEach((c,i)=>{if(c.classList.contains("r-match-card"))return;c.classList.add("r-match-card");const m=window._mc[i]||{},cat=(m.category||m.mode||"Battle Royale").toLowerCase();let cls="rm-br";if(cat.includes("clash"))cls="rm-cs";else if(cat.includes("lone"))cls="rm-lw";else if(cat.includes("custom"))cls="rm-cu";const t=c.querySelector("div > div:first-child")||c.firstElementChild;if(!t)return;const bar=document.createElement("div");bar.className="r-match-head";bar.style.cssText="display:flex;align-items:center;gap:10px;";const th=document.createElement("div");th.className="roster-mode-thumb "+cls;const arr=document.createElement("span");arr.className="r-acc-arrow";arr.textContent="▼";c.insertBefore(bar,c.firstChild);bar.appendChild(th);bar.appendChild(t);bar.appendChild(arr);const wrap=document.createElement("div");wrap.className="r-players-wrap";const body=document.createElement("div");body.className="r-players-body";const inner=document.createElement("div");inner.className="r-players-inner";while(bar.nextSibling)inner.appendChild(bar.nextSibling);body.appendChild(inner);wrap.appendChild(body);c.appendChild(wrap);bar.onclick=()=>c.classList.toggle("open");});}window.addEventListener("load",()=>{const b=document.getElementById("admUidRosterList");if(b)new MutationObserver(setTrueThumbs).observe(b,{childList:true});});</script>
 <script id="instantPosterClickFix">document.addEventListener("click",function(e){const card=e.target.closest("[onclick*=\"openAdminMode\"]");if(card){setTimeout(()=>{const mv=document.getElementById("admModesView"),im=document.getElementById("admInsideModeView");if(mv){mv.classList.add("hidden");mv.style.display="none";}if(im){im.classList.remove("hidden");im.style.display="block";}},10);}},true);</script>
 </body>
 </html>
