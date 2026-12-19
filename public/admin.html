@@ -1248,46 +1248,11 @@ const origAlert=window.alert;window.alert=function(msg){const eb=document.getEle
 window.addEventListener("load",()=>{const body=document.getElementById("admDashboardBody");document.querySelectorAll("#admDashboardBody .card").forEach(card=>{if(card.id==="admSecRoster"||card.id==="settingsCard"||card.id==="historyCard")return;const h3=card.querySelector("h3");if(!h3)return;const wc=document.createElement("div");wc.className="sub-acc-card open";if(card.id){wc.id=card.id;card.removeAttribute("id");}const hd=document.createElement("div");hd.className="sub-acc-hd";hd.innerHTML="<h3>"+h3.innerHTML+"</h3><div class=\"sub-acc-arr\">▼</div>";hd.onclick=(e)=>{if(e.target.tagName!=="BUTTON")wc.classList.toggle("open");};const hp=h3.parentElement;if(hp&&hp!==card&&hp.querySelector("button")){const b=hp.querySelector("button");b.style.marginRight="8px";const rb=document.createElement("div");rb.style.cssText="display:flex;align-items:center;";rb.appendChild(b);rb.appendChild(hd.querySelector(".sub-acc-arr"));hd.appendChild(rb);hp.remove();}else{h3.remove();}const bw=document.createElement("div");bw.className="sub-acc-wrap";const bd=document.createElement("div");bd.className="sub-acc-body";const inn=document.createElement("div");inn.className="sub-acc-in";while(card.firstChild)inn.appendChild(card.firstChild);bd.appendChild(inn);bw.appendChild(bd);wc.appendChild(hd);wc.appendChild(bw);card.replaceWith(wc);});const statsBox=document.getElementById("anInstalls")?.closest(".sub-acc-card"),modesView=document.getElementById("admModesView"),insideView=document.getElementById("admInsideModeView"),rosterBox=document.getElementById("admSecRoster"),prizeBox=document.getElementById("winUserSelect")?.closest(".sub-acc-card"),pendingBox=Array.from(document.querySelectorAll(".sub-acc-card")).find(c=>c.textContent.includes("Pending Deposit"));[statsBox,modesView,insideView,rosterBox,prizeBox,pendingBox].forEach(el=>{if(el&&body&&el.parentElement!==body)body.appendChild(el);});const sCard=document.getElementById("settingsCard");if(sCard&&!sCard.querySelector(".close-set-btn")){const sh3=sCard.querySelector("h3");if(sh3){const r=document.createElement("div");r.style.cssText="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;";sh3.parentNode.insertBefore(r,sh3);r.appendChild(sh3);const cb=document.createElement("button");cb.className="close-set-btn";cb.textContent="✕ Close";cb.style.cssText="width:auto;margin:0;padding:5px 11px;font-size:11.5px;background:#ef4444;color:#fff;border-radius:8px;border:none;font-weight:700;";cb.onclick=()=>sCard.classList.add("hidden");r.appendChild(cb);}}const origOpen=window.openAdminMode;window.openAdminMode=function(mode){if(typeof origOpen==="function")origOpen(mode);if(modesView){modesView.classList.add("hidden");modesView.style.display="none";}if(insideView){insideView.classList.remove("hidden");insideView.style.display="block";}};const origClose=window.closeAdminMode;window.closeAdminMode=function(){if(typeof origClose==="function")origClose();if(insideView){insideView.classList.add("hidden");insideView.style.display="none";}if(modesView){modesView.classList.remove("hidden");modesView.style.display="block";}};window.switchAdmSection=function(sec){const navs={users:document.getElementById("admNavUsers"),matches:document.getElementById("admNavMatches"),roster:document.getElementById("admNavRoster"),payments:document.getElementById("admNavPayments")};Object.keys(navs).forEach(k=>{if(!navs[k])return;navs[k].style.background=(k===sec)?"linear-gradient(135deg,#fbbf24,#d97706)":"#161824";navs[k].style.color=(k===sec)?"#09090b":"#94a3b8";navs[k].style.border=(k===sec)?"none":"1px solid #27272a";});if(statsBox)statsBox.style.display=(sec==="users")?"block":"none";if(sec==="matches"){const isInside=insideView&&!insideView.classList.contains("hidden");if(modesView)modesView.style.display=isInside?"none":"block";if(insideView)insideView.style.display=isInside?"block":"none";}else{if(modesView)modesView.style.display="none";if(insideView)insideView.style.display="none";}if(rosterBox){rosterBox.classList.remove("hidden");rosterBox.style.display=(sec==="roster")?"block":"none";if(sec==="roster"&&typeof loadAdmUidRoster==="function")loadAdmUidRoster();}if(prizeBox)prizeBox.style.display=(sec==="payments")?"block":"none";if(pendingBox)pendingBox.style.display=(sec==="payments")?"block":"none";};switchAdmSection("users");});
 </script>
 
-<script id="winnerAndRosterLogoJs">
-  window.addEventListener('load', () => {
-    const origRoster = window.loadAdmUidRoster;
-    window.loadAdmUidRoster = async function() {
-      if (typeof origRoster === 'function') await origRoster();
-      setTimeout(() => {
-        const box = document.getElementById('admUidRosterList');
-        if (!box) return;
-        box.querySelectorAll(':scope > div').forEach(card => {
-          if (card.querySelector('.roster-mode-thumb')) return;
-          const titleEl = card.querySelector('div > div:first-child') || card.firstElementChild;
-          if (!titleEl) return;
-          const txt = (card.textContent || '').toLowerCase();
-          let cls = 'rm-br', tag = 'BATTLE ROYALE';
-          if (txt.includes('clash') || txt.includes('cs')) { cls = 'rm-cs'; tag = 'CLASH SQUAD'; }
-          else if (txt.includes('lone') || txt.includes('lw')) { cls = 'rm-lw'; tag = 'LONE WOLF'; }
-          else if (txt.includes('custom')) { cls = 'rm-cu'; tag = 'CUSTOM'; }
-
-          const headerRow = titleEl.parentElement;
-          if (headerRow) {
-            const thumb = document.createElement('div');
-            thumb.className = 'roster-mode-thumb ' + cls;
-            headerRow.style.display = 'block'; const topBar = document.createElement('div'); topBar.style.cssText = 'display:flex;align-items:center;gap:10px;margin-bottom:8px;'; headerRow.insertBefore(topBar, headerRow.firstChild); topBar.appendChild(thumb); topBar.appendChild(titleEl); return;
-            headerRow.style.alignItems = 'center';
-            headerRow.style.gap = '10px';
-            headerRow.insertBefore(thumb, headerRow.firstChild);
-
-            const badge = document.createElement('span');
-            badge.style.display="none";
-            badge.style.cssText = 'display:inline-block;margin-left:6px;padding:2px 7px;border-radius:6px;font-size:9.5px;font-weight:800;background:rgba(251,191,36,0.18);color:#fbbf24;border:1px solid rgba(251,191,36,0.4);vertical-align:middle;';
-            titleEl.appendChild(badge);
-          }
-        });
-      }, 150);
-    };
-  });
-</script>
 
 
 
 
+
+<script id="trueModeThumbJs">window._mc=[];const _f=window.fetch;window.fetch=async function(...a){const r=await _f.apply(this,a);try{if(String(a[0]).includes("/api/admin/data"))r.clone().json().then(d=>{if(d&&d.matches)window._mc=d.matches;}).catch(()=>{});}catch(e){}return r;};function setTrueThumbs(){const b=document.getElementById("admUidRosterList");if(!b)return;b.querySelectorAll(":scope > div").forEach((c,i)=>{if(c.querySelector(".roster-mode-thumb"))return;const m=window._mc[i]||{},cat=(m.category||m.mode||"Battle Royale").toLowerCase();let cls="rm-br";if(cat.includes("clash"))cls="rm-cs";else if(cat.includes("lone"))cls="rm-lw";else if(cat.includes("custom"))cls="rm-cu";const t=c.querySelector("div > div:first-child")||c.firstElementChild;if(!t)return;const bar=document.createElement("div");bar.style.cssText="display:flex;align-items:center;gap:10px;margin-bottom:8px;";const th=document.createElement("div");th.className="roster-mode-thumb "+cls;c.insertBefore(bar,c.firstChild);bar.appendChild(th);bar.appendChild(t);});}window.addEventListener("load",()=>{const b=document.getElementById("admUidRosterList");if(b)new MutationObserver(setTrueThumbs).observe(b,{childList:true});});</script>
 </body>
 </html>
