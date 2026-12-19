@@ -1382,5 +1382,56 @@ window.addEventListener("DOMContentLoaded",()=>{const se=document.getElementById
   });
 </script>
 
+
+<script id="superTabAndPosterFix">
+  window.addEventListener('load', () => {
+    // 1. Poster Click (BR, CS, LW, Custom) 100% Working
+    const realOpenMode = window.openAdminMode;
+    window.openAdminMode = function(mode) {
+      if (typeof realOpenMode === 'function') realOpenMode(mode);
+      const mv = document.getElementById('admModesView');
+      const im = document.getElementById('admInsideModeView');
+      if (mv) { mv.classList.add('hidden'); mv.style.display = 'none'; }
+      if (im) {
+        im.classList.remove('hidden');
+        im.style.display = 'block';
+        im.querySelectorAll('.hidden, .sub-acc-card, .card').forEach(el => {
+          if (el.id !== 'settingsCard' && el.id !== 'historyCard' && el.id !== 'playerFullInspector' && el.id !== 'blockSetupCard') {
+            el.style.display = 'block';
+          }
+        });
+      }
+    };
+
+    const realCloseMode = window.closeAdminMode;
+    window.closeAdminMode = function() {
+      if (typeof realCloseMode === 'function') realCloseMode();
+      const mv = document.getElementById('admModesView');
+      const im = document.getElementById('admInsideModeView');
+      if (im) { im.classList.add('hidden'); im.style.display = 'none'; }
+      if (mv) { mv.classList.remove('hidden'); mv.style.display = 'block'; }
+    };
+
+    // 2. Payments Tab (Winner Prize + Pending Deposit/Withdraw + Parent Divs) 100% Visible
+    const prevSwitch = window.switchAdmSection;
+    window.switchAdmSection = function(sec) {
+      if (typeof prevSwitch === 'function') prevSwitch(sec);
+      document.querySelectorAll('.adm-sec-payments').forEach(el => {
+        el.classList.remove('hidden');
+        el.style.display = (sec === 'payments') ? 'block' : 'none';
+      });
+      document.querySelectorAll('.sub-acc-card').forEach(card => {
+        const t = card.textContent || '';
+        if (t.includes('Prize Money') || t.includes('Pending Deposit') || card.querySelector('#winUserSelect')) {
+          card.style.display = (sec === 'payments') ? 'block' : 'none';
+          if (card.parentElement && card.parentElement.id !== 'admDashboardBody') {
+            card.parentElement.style.display = (sec === 'payments') ? 'block' : 'none';
+          }
+        }
+      });
+    };
+  });
+</script>
+
 </body>
 </html>
