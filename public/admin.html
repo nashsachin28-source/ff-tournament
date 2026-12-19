@@ -1896,32 +1896,28 @@ setInterval(()=>{
   }
 },250);
 </script>
-<script id="exactModeFilterAndCoinJs">
-window._currentAdminMode = "";
-function filterModeMatchesStrictly() {
-  const modeLabel = (document.getElementById("admCurrentModeTitle")?.textContent || window._currentAdminMode || "").toLowerCase().trim();
-  if (!modeLabel) return;
-  const list = document.getElementById("admModeMatchesList") || Array.from(document.querySelectorAll("#admInsideModeView div")).find(d => d.textContent.includes("Update ID/Pass"))?.parentElement;
-  if (!list) return;
-  Array.from(list.children).forEach(card => {
-    const tagEl = Array.from(card.querySelectorAll("span, div")).find(el => /^(battle royal|battle royale|clash squad|lone wolf|custom)$/i.test(el.textContent.trim()));
-    if (!tagEl) return;
-    const cardMode = tagEl.textContent.trim().toLowerCase();
-    let matchOk = false;
-    if (modeLabel.includes("battle")) matchOk = cardMode.includes("battle");
-    else if (modeLabel.includes("clash")) matchOk = cardMode.includes("clash");
-    else if (modeLabel.includes("lone")) matchOk = cardMode.includes("lone");
-    else if (modeLabel.includes("custom")) matchOk = cardMode.includes("custom");
-    card.style.display = matchOk ? "block" : "none";
-  });
+
+<script id="moveModeMatchesAndCoinJs">
+function relocateModeMatchesUnderPosters() {
+  const modesView = document.getElementById("admModesView");
+  const insideView = document.getElementById("admInsideModeView");
+  if (!modesView || !insideView) return;
+  const h3 = Array.from(insideView.querySelectorAll("h3")).find(x => x.textContent.includes("MODE MATCHES"));
+  if (!h3) return;
+  const matchSection = h3.closest(".sub-acc-card") || h3.parentElement;
+  if (matchSection && matchSection.parentElement !== modesView) {
+    matchSection.style.marginTop = "14px";
+    matchSection.style.display = "block";
+    modesView.appendChild(matchSection);
+  }
+  // Saare matches visible rakhein
+  const list = document.getElementById("admModeMatchesList") || matchSection;
+  if (list) {
+    Array.from(list.querySelectorAll("div")).forEach(d => {
+      if (d.style.display === "none" && d.textContent.includes("Update ID/Pass")) d.style.display = "block";
+    });
+  }
 }
-const _prevOpenMode = window.openAdminMode;
-window.openAdminMode = function(mode) {
-  window._currentAdminMode = mode || "";
-  if (typeof _prevOpenMode === "function") _prevOpenMode(mode);
-  setTimeout(filterModeMatchesStrictly, 40);
-  setTimeout(filterModeMatchesStrictly, 250);
-};
 function addEntryCoinToRoster() {
   const box = document.getElementById("admUidRosterList");
   if (!box) return;
@@ -1942,7 +1938,8 @@ function addEntryCoinToRoster() {
   });
 }
 window.addEventListener("load", () => {
-  setInterval(filterModeMatchesStrictly, 350);
+  relocateModeMatchesUnderPosters();
+  setInterval(relocateModeMatchesUnderPosters, 400);
   setInterval(addEntryCoinToRoster, 350);
 });
 </script>
