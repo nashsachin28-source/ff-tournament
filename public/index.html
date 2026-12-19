@@ -1440,5 +1440,39 @@ window.saveProfileDirectNow = async function() {
   }
 };
 </script>
+<script id="nashWallet3TabsJs">
+window.addEventListener("load", () => {
+  const qrBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent.includes("GENERATE PAYMENT QR"));
+  const addCard = qrBtn ? qrBtn.closest(".card") : null;
+  const wdH3 = Array.from(document.querySelectorAll("h3")).find(h => h.textContent.includes("Withdraw Winnings"));
+  const wdCard = wdH3 ? wdH3.closest(".card") : null;
+  const histH3 = Array.from(document.querySelectorAll("h3")).find(h => h.textContent.includes("Transaction History"));
+  const histCard = histH3 ? histH3.closest(".card") : null;
+  if (!addCard || !wdCard || !histCard) return;
+  const bar = document.createElement("div");
+  bar.id = "wallet3SubTabs";
+  bar.style.cssText = "display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;";
+  bar.innerHTML = "<button id=\"wTabAdd\" type=\"button\" style=\"margin:0;padding:11px 4px;border-radius:12px;font-weight:800;font-size:12.5px;cursor:pointer;border:none;background:linear-gradient(135deg,#fbbf24,#d97706);color:#09090b;\">💰 Add Coin</button>" +
+    "<button id=\"wTabWd\" type=\"button\" style=\"margin:0;padding:11px 4px;border-radius:12px;font-weight:800;font-size:12.5px;cursor:pointer;border:1px solid #27272a;background:#161824;color:#94a3b8;\">🏦 Withdraw</button>" +
+    "<button id=\"wTabHist\" type=\"button\" style=\"margin:0;padding:11px 4px;border-radius:12px;font-weight:800;font-size:12.5px;cursor:pointer;border:1px solid #27272a;background:#161824;color:#94a3b8;\">📜 History</button>";
+  addCard.parentNode.insertBefore(bar, addCard);
+  window.switchWalletSubTab = function(tab) {
+    const btns = { add: document.getElementById("wTabAdd"), wd: document.getElementById("wTabWd"), hist: document.getElementById("wTabHist") };
+    Object.keys(btns).forEach(k => {
+      if (!btns[k]) return;
+      btns[k].style.background = (k === tab) ? "linear-gradient(135deg,#fbbf24,#d97706)" : "#161824";
+      btns[k].style.color = (k === tab) ? "#09090b" : "#94a3b8";
+      btns[k].style.border = (k === tab) ? "none" : "1px solid #27272a";
+    });
+    addCard.style.display = (tab === "add") ? "block" : "none";
+    wdCard.style.display = (tab === "wd") ? "block" : "none";
+    histCard.style.display = (tab === "hist") ? "block" : "none";
+  };
+  document.getElementById("wTabAdd").onclick = () => switchWalletSubTab("add");
+  document.getElementById("wTabWd").onclick = () => switchWalletSubTab("wd");
+  document.getElementById("wTabHist").onclick = () => switchWalletSubTab("hist");
+  switchWalletSubTab("add");
+});
+</script>
 </body>
 </html>
