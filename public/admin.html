@@ -171,25 +171,51 @@
   #loginBox, #adminLogin { background: transparent !important; }
 </style>
 
-<style id="royalAccordionCss">
-  .nash-acc { background: linear-gradient(145deg,#181822,#0f111a); border: 1.5px solid rgba(251,191,36,0.45); border-radius: 16px; margin-bottom: 13px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.45); transition: border-color 0.25s ease; }
-  .nash-acc.open { border-color: #fbbf24; box-shadow: 0 10px 28px rgba(251,191,36,0.18); }
-  .nash-acc-hd { padding: 15px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; background: linear-gradient(180deg, rgba(251,191,36,0.08), transparent); }
-  .nash-acc-title { font-weight: 800; font-size: 14.5px; color: #fbbf24; display: flex; align-items: center; gap: 8px; }
-  .nash-acc-arr { width: 28px; height: 28px; border-radius: 50%; background: rgba(251,191,36,0.15); color: #fbbf24; display: flex; align-items: center; justify-content: center; font-size: 11px; transition: transform 0.32s cubic-bezier(0.4,0,0.2,1); flex-shrink: 0; }
-  .nash-acc.open .nash-acc-arr { transform: rotate(180deg); background: #fbbf24; color: #09090b; }
-  .nash-acc-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s cubic-bezier(0.4,0,0.2,1); }
-  .nash-acc.open .nash-acc-wrap { grid-template-rows: 1fr; }
-  .nash-acc-body { overflow: hidden; }
-  .nash-acc-in { padding: 12px 14px 15px; border-top: 1px solid rgba(251,191,36,0.2); }
-  .nash-acc-in > .card { border: none !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; margin-bottom: 0 !important; }
-  .match-uid-box { margin-top: 10px; background: #0c0c0f; border: 1px solid rgba(251,191,36,0.35); border-radius: 12px; overflow: hidden; }
-  .match-uid-hd { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 12.5px; font-weight: 700; color: #fbbf24; }
-  .match-uid-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; }
-  .match-uid-box.open .match-uid-wrap { grid-template-rows: 1fr; }
-  .match-uid-box.open .m-arr { transform: rotate(180deg); }
-  .match-uid-body { overflow: hidden; }
-  .match-uid-in { padding: 8px 12px 10px; border-top: 1px solid rgba(255,255,255,0.07); }
+<style id="perfectAdminFix">
+  .nash-top-tabs, [class*="nash-tab-btn"] { display: none !important; }
+  #adminLoginScreen {
+    position: fixed !important; inset: 0 !important; z-index: 99999 !important;
+    background: radial-gradient(circle at top, #181822, #07080d) !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    padding: 20px !important;
+  }
+  #adminLoginScreen.hidden { display: none !important; }
+  #loginErrBox {
+    display: none; background: rgba(239, 68, 68, 0.18); border: 1.5px solid #ef4444;
+    color: #fca5a5; padding: 10px 12px; border-radius: 10px; font-size: 13px;
+    font-weight: 700; margin-top: 10px; text-align: center;
+  }
+  /* Smooth Accordion inside each Tab */
+  .sub-acc-card {
+    border: 1.5px solid rgba(251,191,36,0.45) !important; border-radius: 16px !important;
+    margin-bottom: 12px !important; overflow: hidden !important;
+    background: linear-gradient(145deg,#16161c,#101014) !important;
+  }
+  .sub-acc-hd {
+    padding: 14px 15px; display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer; user-select: none; background: rgba(251,191,36,0.06);
+  }
+  .sub-acc-hd h3 { margin: 0 !important; font-size: 14.5px !important; color: #fbbf24 !important; }
+  .sub-acc-arr {
+    width: 26px; height: 26px; border-radius: 50%; background: rgba(251,191,36,0.16);
+    color: #fbbf24; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; transition: transform 0.3s ease;
+  }
+  .sub-acc-card.open .sub-acc-arr { transform: rotate(180deg); background: #fbbf24; color: #000; }
+  .sub-acc-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.32s cubic-bezier(0.4,0,0.2,1); }
+  .sub-acc-card.open .sub-acc-wrap { grid-template-rows: 1fr; }
+  .sub-acc-body { overflow: hidden; }
+  .sub-acc-in { padding: 12px 14px 14px; border-top: 1px solid rgba(251,191,36,0.18); }
+
+  /* Player Detail Modal (Niche nahi, seedha samne popup me khulega) */
+  #admPlayerDetailCard:not(.hidden) {
+    position: fixed !important; inset: 14px !important; z-index: 9999 !important;
+    margin: auto !important; max-width: 480px !important; max-height: 85vh !important;
+    overflow-y: auto !important; box-shadow: 0 0 0 100vmax rgba(0,0,0,0.82), 0 15px 40px rgba(0,0,0,0.9) !important;
+    border: 2px solid #fbbf24 !important; border-radius: 18px !important;
+    animation: popIn 0.25s ease !important;
+  }
+  @keyframes popIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 </style>
 
 </head>
@@ -249,7 +275,7 @@
       <h2 style="color:#fbbf24; font-size:21px; letter-spacing:1px; margin-bottom:4px;">NASH ADMIN PRO</h2>
       <p style="color:#94a3b8; font-size:12px; margin-bottom:18px;">🔐 Owner Security Verification Required</p>
       <input type="password" id="admLoginPassInput" placeholder="Enter Admin Password" onkeydown="if(event.key==='Enter') unlockAdminPanel()">
-      <button type="button" onclick="unlockAdminPanel()" style="margin-top:12px; font-size:15px;">🔓 UNLOCK ADMIN PANEL</button>
+      <button type="button" onclick="unlockAdminPanel()" style="margin-top:12px; font-size:15px;">🔓 UNLOCK ADMIN PANEL</button><div id="loginErrBox">❌ Galat Admin Password!</div>
     </div>
   </div>
 
@@ -1218,34 +1244,79 @@ window.loadAdmUidRoster = async function() {
 document.addEventListener('DOMContentLoaded', function() { setTimeout(() => switchAdmSection('users'), 120); });
 </script>
 
-<script id="royalAccordionJs">
-  function toggleNashAcc(hd) {
-    const box = hd.closest('.nash-acc');
-    const wasOpen = box.classList.contains('open');
-    document.querySelectorAll('.nash-acc').forEach(x => x.classList.remove('open'));
-    if (!wasOpen) box.classList.add('open');
-  }
-  function initRoyalAccordions() {
-    const nav = document.getElementById('admSectionNav');
-    if (nav) nav.style.display = 'none';
-    const roster = document.getElementById('admSecRoster');
-    if (roster) roster.classList.remove('hidden');
+<script id="perfectAdminJs">
+  // Login error box update
+  const origAlert = window.alert;
+  window.alert = function(msg) {
+    const errBox = document.getElementById('loginErrBox');
+    const loginScr = document.getElementById('adminLoginScreen');
+    if (errBox && loginScr && !loginScr.classList.contains('hidden') && String(msg).toLowerCase().includes('password')) {
+      errBox.textContent = '⚠️ ' + msg;
+      errBox.style.display = 'block';
+      return;
+    }
+    if (origAlert) origAlert(msg);
+  };
 
-    document.querySelectorAll('.card').forEach(card => {
-      if (card.closest('#loginBox') || card.closest('#adminLogin') || card.closest('.nash-acc')) return;
+  // Har tab ke andar wale cards ko smooth accordion banana (bina tabs ko mix kiye)
+  function initCleanAccordions() {
+    document.querySelectorAll('#admDashboardBody .card').forEach((card, idx) => {
+      if (card.id === 'admSecRoster' || card.id === 'admPlayerDetailCard') return;
       const h3 = card.querySelector('h3');
       if (!h3) return;
-      const titleText = h3.innerHTML;
-      h3.style.display = 'none';
 
-      const acc = document.createElement('div');
-      acc.className = 'nash-acc';
-      acc.innerHTML = '<div class="nash-acc-hd" onclick="toggleNashAcc(this)"><div class="nash-acc-title">' + titleText + '</div><div class="nash-acc-arr">▼</div></div><div class="nash-acc-wrap"><div class="nash-acc-body"><div class="nash-acc-in"></div></div></div>';
-      card.parentNode.insertBefore(acc, card);
-      acc.querySelector('.nash-acc-in').appendChild(card);
+      // Wrapper banayein
+      const wrapCard = document.createElement('div');
+      wrapCard.className = 'sub-acc-card open';
+      if (card.id) { wrapCard.id = card.id; card.removeAttribute('id'); }
+      if (card.classList.contains('hidden')) { wrapCard.classList.add('hidden'); card.classList.remove('hidden'); }
+
+      const hd = document.createElement('div');
+      hd.className = 'sub-acc-hd';
+      hd.innerHTML = '<h3>' + h3.innerHTML + '</h3><div class="sub-acc-arr">▼</div>';
+      hd.onclick = function(e) {
+        if (e.target.tagName === 'BUTTON') return;
+        wrapCard.classList.toggle('open');
+      };
+
+      // Agar h3 ke bagal me Refresh button tha toh header me rakhein
+      const h3Parent = h3.parentElement;
+      if (h3Parent && h3Parent !== card && h3Parent.querySelector('button')) {
+        const btn = h3Parent.querySelector('button');
+        btn.style.marginRight = '8px';
+        const rightBox = document.createElement('div');
+        rightBox.style.display = 'flex';
+        rightBox.style.alignItems = 'center';
+        rightBox.appendChild(btn);
+        rightBox.appendChild(hd.querySelector('.sub-acc-arr'));
+        hd.appendChild(rightBox);
+        h3Parent.remove();
+      } else {
+        h3.remove();
+      }
+
+      const bodyWrap = document.createElement('div');
+      bodyWrap.className = 'sub-acc-wrap';
+      const body = document.createElement('div');
+      body.className = 'sub-acc-body';
+      const inner = document.createElement('div');
+      inner.className = 'sub-acc-in';
+
+      while (card.firstChild) inner.appendChild(card.firstChild);
+      body.appendChild(inner);
+      bodyWrap.appendChild(body);
+      wrapCard.appendChild(hd);
+      wrapCard.appendChild(bodyWrap);
+      card.replaceWith(wrapCard);
     });
+
+    // Default Users tab active karein taaki sab apne-apne section me rahein
+    if (typeof switchAdmSection === 'function') {
+      switchAdmSection('users');
+    }
   }
-  window.addEventListener('DOMContentLoaded', initRoyalAccordions);
+
+  window.addEventListener('DOMContentLoaded', initCleanAccordions);
 </script>
 
 </body>
