@@ -1566,5 +1566,62 @@ document.addEventListener("click",function(e){
   });
 </script>
 
+<script id="instantWinnerUsersJs">
+window._nashUsersCache=[];
+window._selectedWinUid="";
+const _fWin=window.fetch;
+window.fetch=async function(...a){
+  const r=await _fWin.apply(this,a);
+  try{
+    if(String(a[0]).includes("/api/admin/data")){
+      r.clone().json().then(d=>{
+        if(d&&Array.isArray(d.users)){
+          window._nashUsersCache=d.users;
+          renderInstantWinners();
+        }
+      }).catch(()=>{});
+    }
+  }catch(e){}
+  return r;
+};
+window.pickWinUser=function(id,name,ffName){
+  window._selectedWinUid=id;
+  const sel=document.getElementById("winUserSelect");
+  if(sel){
+    if(!Array.from(sel.options).some(o=>o.value===id)){
+      const opt=document.createElement("option");opt.value=id;opt.textContent=name+" ("+(ffName||"")+")";sel.appendChild(opt);
+    }
+    sel.value=id;
+  }
+  const box=Array.from(document.querySelectorAll("#winUsersList, .sub-acc-in div")).find(el=>el.textContent.includes("Neeche search karke")||el.id==="winSelectedBanner");
+  const topHint=document.querySelector("[id*=winSelected]")||Array.from(document.querySelectorAll(".sub-acc-in div")).find(d=>d.textContent.includes("Neeche search karke Winner"));
+  if(topHint) topHint.innerHTML="✅ Selected Winner: <b style="color:#10b981;">"+name+(ffName?" ("+ffName+")":"")+"</b>";
+  renderInstantWinners();
+};
+window.renderInstantWinners=function(){
+  const listEl=document.getElementById("winUsersList")||Array.from(document.querySelectorAll(".sub-acc-in div")).find(d=>d.textContent.includes("Koi player nahi mila"));
+  if(!listEl)return;
+  const inp=Array.from(document.querySelectorAll(".sub-acc-in input")).find(i=>(i.placeholder||"").toLowerCase().includes("search"));
+  const q=(inp?inp.value:"").toLowerCase().trim();
+  const users=(window._nashUsersCache||[]).filter(u=>!q||(u.name||"").toLowerCase().includes(q)||(u.ffName||"").toLowerCase().includes(q)||(u.ffUid||"").toLowerCase().includes(q)||(u.phone||"").includes(q));
+  if(!users.length){listEl.innerHTML="<p style="color:#94a3b8;font-size:12.5px;text-align:center;margin:10px 0;">Koi player nahi mila.</p>";return;}
+  listEl.innerHTML=users.map(u=>{
+    const sel=window._selectedWinUid===u.id;
+    const safeN=(u.name||"Player").replace(/'/g,"");
+    const safeF=(u.ffName||"").replace(/'/g,"");
+    return "<div onclick="pickWinUser('"+u.id+"','"+safeN+"','"+safeF+"')" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:7px;border-radius:12px;cursor:pointer;background:"+(sel?"linear-gradient(135deg,rgba(16,185,129,0.28),rgba(6,78,59,0.55))":"#0d0f17")+";border:"+(sel?"2px solid #10b981":"1px solid rgba(251,191,36,0.25)")+";">"+
+      "<div><div style="font-weight:800;font-size:13.5px;color:#fff;">"+(u.name||"Player")+(u.ffName?" <span style="color:#fbbf24;">("+u.ffName+")</span>":"")+"</div>"+
+      "<div style="font-size:11px;color:#94a3b8;margin-top:2px;">UID: <span style="color:#38bdf8;font-family:monospace;">"+(u.ffUid||"N/A")+"</span> • 📱 "+(u.phone||"")+"</div></div>"+
+      "<div style="text-align:right;"><div style="font-weight:800;color:#10b981;font-size:13.5px;">₹"+(u.wallet||0)+"</div>"+
+      "<div style="font-size:10px;font-weight:800;color:"+(sel?"#10b981":"#fbbf24")+";">"+(sel?"✅ SELECTED":"TAP")+"</div></div>"+
+    "</div>";
+  }).join("");
+};
+window.addEventListener("load",()=>{
+  const inp=Array.from(document.querySelectorAll(".sub-acc-in input")).find(i=>(i.placeholder||"").toLowerCase().includes("search"));
+  if(inp) inp.addEventListener("input",renderInstantWinners);
+  setInterval(()=>{if(window._nashUsersCache.length)renderInstantWinners();},1000);
+});
+</script>
 </body>
 </html>
