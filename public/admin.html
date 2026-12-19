@@ -1284,5 +1284,40 @@ window.addEventListener("DOMContentLoaded",()=>{const se=document.getElementById
   };
 </script>
 
+
+<style id="royalGridBgFix">
+  /* Outer wrappers ko transparent karein taaki poori screen par Royal Grid Background dikhe */
+  #adminMainWrap, .section-box-card, .container, #admDashboardBody, #admHistoryFullView {
+    background: transparent !important;
+    background-color: transparent !important;
+    min-height: 100vh !important;
+  }
+  /* Header aur Tab Bar ko premium glass look dein */
+  .header {
+    background: rgba(18, 20, 30, 0.88) !important;
+    backdrop-filter: blur(12px) !important;
+    border-bottom: 1.5px solid rgba(251, 191, 36, 0.35) !important;
+  }
+  #settingsCard:not(.hidden) {
+    background: linear-gradient(145deg, #161824, #0d0f17) !important;
+  }
+</style>
+<script id="paymentsTabFix">
+  window.addEventListener('DOMContentLoaded', () => {
+    // Payments tab ke dono cards (Winner Prize + Pending Deposit/Withdraw) ko pakad kar show karwana
+    document.querySelectorAll('.sub-acc-card').forEach(card => {
+      const txt = card.textContent || '';
+      if (txt.includes('Prize Money') || txt.includes('Deposit') || txt.includes('Withdraw') || card.querySelector('#winUserSelect')) {
+        card.classList.add('adm-sec-payments');
+      }
+    });
+    // Agar abhi Payments tab active ho toh turant dikhayein
+    const payNav = document.getElementById('admNavPayments');
+    if (payNav && payNav.style.color === 'rgb(9, 9, 11)') {
+      switchAdmSection('payments');
+    }
+  });
+</script>
+
 </body>
 </html>
