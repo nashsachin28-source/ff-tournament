@@ -495,6 +495,21 @@ app.post('/api/admin/prize', (req, res) => {
   res.json({ message: '🏆 ₹' + amount + ' Prize ' + u.name + ' ke wallet mein add ho gaya!' });
 });
 
+app.post('/api/admin/cut-money', (req, res) => {
+  const db = readDB();
+  if ((req.headers['x-admin-pass'] || '') !== db.settings.adminPass) return res.status(401).json({ message: 'Unauthorized' });
+  const userId = req.body.userId, amount = Number(req.body.amount);
+  if (!userId || !amount || amount <= 0) return res.status(400).json({ message: 'Sahi Player aur Amount daalein!' });
+  const u = (db.users || []).find(x => String(x.id) === String(userId));
+  if (!u) return res.status(404).json({ message: 'Player nahi mila!' });
+  const oldBal = Number(u.wallet) || 0;
+  if (amount > oldBal) return res.status(400).json({ message: 'Player ke wallet mein sirf ₹' + oldBal + ' hai!' });
+  u.wallet = oldBal - amount;
+  if (!db.transactions) db.transactions = [];
+  db.transactions.push({ id: 'TXN-' + Date.now(), userId: u.id, userName: u.name, userPhone: u.phone, type: 'Admin Cut', amount, status: 'Approved', date: new Date().toLocaleString() });
+  writeDB(db);
+  res.json({ message: '💸 ₹' + amount + ' ' + u.name + ' ke wallet se cut ho gaya!' });
+});
 app.post('/api/admin/matches', (req, res) => {
   const db = readDB();
   if ((req.headers['x-admin-pass'] || '') !== db.settings.adminPass) return res.status(401).json({ message: 'Unauthorized' });
