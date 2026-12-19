@@ -1821,5 +1821,51 @@ window.addEventListener("load", () => {
   });
 </script>
 
+
+<script id="royalSelectedBannersSyncJs">
+  function renderVipSelectedBanner(targetEl, u, isCut) {
+    if (!targetEl || !u) return;
+    const accent = isCut ? '#ef4444' : '#10b981';
+    const bgGrad = isCut
+      ? 'linear-gradient(135deg, rgba(239,68,68,0.28), rgba(245,158,11,0.16))'
+      : 'linear-gradient(135deg, rgba(16,185,129,0.28), rgba(245,158,11,0.16))';
+    const av = u.avatar || '/logo.png';
+    targetEl.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;border-radius:14px;margin-bottom:10px;background:' + bgGrad + ';border:2px solid ' + accent + ';box-shadow:0 0 18px ' + (isCut ? 'rgba(239,68,68,0.4)' : 'rgba(16,185,129,0.4)') + ';';
+    targetEl.innerHTML =
+      '<img src="' + av + '" onerror="this.src=\'/logo.png\'" style="width:46px;height:46px;border-radius:50%;border:2px solid ' + accent + ';object-fit:cover;flex-shrink:0;">' +
+      '<div style="flex:1;min-width:0;">' +
+        '<div style="display:inline-block;padding:2px 7px;border-radius:6px;background:' + accent + ';color:#fff;font-size:9.5px;font-weight:900;letter-spacing:0.4px;margin-bottom:3px;">' + (isCut ? '✅ SELECTED PLAYER' : '✅ SELECTED WINNER') + '</div>' +
+        '<div style="font-weight:800;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (u.name || 'Player') + (u.ffName ? ' <span style="color:#fbbf24;">(' + u.ffName + ')</span>' : '') + '</div>' +
+        '<div style="font-size:11px;color:#cbd5e1;margin-top:2px;">🎮 UID: <span style="color:#38bdf8;font-family:monospace;">' + (u.ffUid || 'N/A') + '</span> • 📱 ' + (u.phone || '') + '</div>' +
+      '</div>' +
+      '<div style="text-align:right;background:rgba(0,0,0,0.45);padding:6px 10px;border-radius:10px;border:1px solid rgba(251,191,36,0.35);flex-shrink:0;">' +
+        '<div style="font-size:9.5px;color:#94a3b8;font-weight:800;">WALLET</div>' +
+        '<div style="font-size:15px;font-weight:900;color:#10b981;">₹' + (u.wallet || 0) + '</div>' +
+      '</div>';
+  }
+
+  const origPickCut = window.pickCutUser;
+  window.pickCutUser = function(id, name, ffName, bal) {
+    if (typeof origPickCut === 'function') origPickCut(id, name, ffName, bal);
+    const u = (window._nashUsersCache || []).find(x => String(x.id) === String(id)) || { id, name, ffName, wallet: bal };
+    renderVipSelectedBanner(document.getElementById('cutSelectedBanner'), u, true);
+  };
+
+  setInterval(() => {
+    const selId = document.getElementById('winUserSelect')?.value;
+    if (selId && window._nashUsersCache) {
+      const u = window._nashUsersCache.find(x => String(x.id) === String(selId));
+      const winBanner = Array.from(document.querySelectorAll('#winUsersList')?.[0]?.parentElement?.children || [])[0];
+      if (u && winBanner && !winBanner.dataset.vipDone) {
+        renderVipSelectedBanner(winBanner, u, false);
+        winBanner.dataset.vipDone = selId;
+      } else if (u && winBanner && winBanner.dataset.vipDone !== selId) {
+        renderVipSelectedBanner(winBanner, u, false);
+        winBanner.dataset.vipDone = selId;
+      }
+    }
+  }, 250);
+</script>
+
 </body>
 </html>
