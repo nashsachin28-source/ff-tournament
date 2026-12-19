@@ -1896,5 +1896,55 @@ setInterval(()=>{
   }
 },250);
 </script>
+<script id="exactModeFilterAndCoinJs">
+window._currentAdminMode = "";
+function filterModeMatchesStrictly() {
+  const modeLabel = (document.getElementById("admCurrentModeTitle")?.textContent || window._currentAdminMode || "").toLowerCase().trim();
+  if (!modeLabel) return;
+  const list = document.getElementById("admModeMatchesList") || Array.from(document.querySelectorAll("#admInsideModeView div")).find(d => d.textContent.includes("Update ID/Pass"))?.parentElement;
+  if (!list) return;
+  Array.from(list.children).forEach(card => {
+    const tagEl = Array.from(card.querySelectorAll("span, div")).find(el => /^(battle royal|battle royale|clash squad|lone wolf|custom)$/i.test(el.textContent.trim()));
+    if (!tagEl) return;
+    const cardMode = tagEl.textContent.trim().toLowerCase();
+    let matchOk = false;
+    if (modeLabel.includes("battle")) matchOk = cardMode.includes("battle");
+    else if (modeLabel.includes("clash")) matchOk = cardMode.includes("clash");
+    else if (modeLabel.includes("lone")) matchOk = cardMode.includes("lone");
+    else if (modeLabel.includes("custom")) matchOk = cardMode.includes("custom");
+    card.style.display = matchOk ? "block" : "none";
+  });
+}
+const _prevOpenMode = window.openAdminMode;
+window.openAdminMode = function(mode) {
+  window._currentAdminMode = mode || "";
+  if (typeof _prevOpenMode === "function") _prevOpenMode(mode);
+  setTimeout(filterModeMatchesStrictly, 40);
+  setTimeout(filterModeMatchesStrictly, 250);
+};
+function addEntryCoinToRoster() {
+  const box = document.getElementById("admUidRosterList");
+  if (!box) return;
+  box.querySelectorAll(".r-match-card").forEach((c, i) => {
+    if (c.querySelector(".r-coin-pill")) return;
+    const titleBox = c.querySelector(".r-match-head > div:nth-child(2)");
+    if (!titleBox) return;
+    const rawTitle = (titleBox.querySelector("b,strong")?.textContent || titleBox.textContent || "").trim().toLowerCase();
+    const m = (window._mc || []).find(x => x.title && rawTitle.includes(x.title.trim().toLowerCase())) || (window._mc || [])[i];
+    const fee = m ? (m.entryFee ?? m.entry ?? m.fee ?? 0) : 0;
+    const pill = document.createElement("span");
+    pill.className = "r-coin-pill";
+    pill.textContent = "🪙 ₹" + fee;
+    pill.style.cssText = "display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:10px;font-size:11px;font-weight:900;background:rgba(251,191,36,0.18);color:#fbbf24;border:1px solid rgba(251,191,36,0.45);flex-shrink:0;white-space:nowrap;";
+    const joinBadge = titleBox.querySelector("span:last-child");
+    if (joinBadge) titleBox.insertBefore(pill, joinBadge);
+    else titleBox.appendChild(pill);
+  });
+}
+window.addEventListener("load", () => {
+  setInterval(filterModeMatchesStrictly, 350);
+  setInterval(addEntryCoinToRoster, 350);
+});
+</script>
 </body>
 </html>
