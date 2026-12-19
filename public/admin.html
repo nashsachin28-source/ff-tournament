@@ -1433,5 +1433,25 @@ window.addEventListener("DOMContentLoaded",()=>{const se=document.getElementById
   });
 </script>
 
+
+<script id="exactTabSeparation">
+  window.addEventListener('load', () => {
+    const body = document.getElementById('admDashboardBody');
+    const mv = document.getElementById('admModesView');
+    const im = document.getElementById('admInsideModeView');
+    // admModesView aur admInsideModeView ko seedha admDashboardBody me rakhein taaki kisi aur tab me na dikhein
+    if (body && mv && mv.parentElement !== body) body.appendChild(mv);
+    if (body && im && im.parentElement !== body) body.appendChild(im);
+
+    const oldSw = window.switchAdmSection;
+    window.switchAdmSection = function(sec) {
+      if (typeof oldSw === 'function') oldSw(sec);
+      if (mv) mv.style.display = (sec === 'matches' && (!im || im.classList.contains('hidden'))) ? 'block' : 'none';
+      if (im) im.style.display = (sec === 'matches' && !im.classList.contains('hidden')) ? 'block' : 'none';
+    };
+    window.switchAdmSection('users');
+  });
+</script>
+
 </body>
 </html>
