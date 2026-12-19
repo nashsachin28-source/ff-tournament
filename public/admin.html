@@ -195,6 +195,28 @@ html, body, #adminMainWrap, .section-box-card, .container { width: 100% !importa
 #admUidRosterList td:last-child span { white-space: nowrap !important; font-size: 11.5px !important; padding: 4px 9px !important; }
 #settingsCard:not(.hidden), #playerFullInspector:not(.hidden), #blockSetupCard:not(.hidden) { position: fixed !important; inset: 14px !important; z-index: 9999 !important; margin: auto !important; max-width: 500px !important; max-height: 85vh !important; overflow-y: auto !important; border: 2px solid #fbbf24 !important; border-radius: 18px !important; box-shadow: 0 0 0 100vmax rgba(0,0,0,0.85), 0 15px 40px rgba(0,0,0,0.95) !important; background: linear-gradient(145deg,#161824,#0d0f17) !important; display: block !important; padding: 16px !important; }
 </style>
+
+<style id="winnerAndRosterLogoCss">
+  /* 1. Selected Winner Card ko ekdam Royal Highlight dena */
+  #winUsersList > div[style*="10b981"], #winUsersList > div[style*="34d399"], #winUsersList > div[style*="rgba(16, 185, 129"] {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(6, 78, 59, 0.55)) !important;
+    border: 2.5px solid #10b981 !important;
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.45), inset 0 0 12px rgba(16, 185, 129, 0.25) !important;
+    transform: scale(1.015) !important;
+    transition: all 0.22s ease !important;
+  }
+  /* 2. Roster Match Header me Mode Poster Mini Logo */
+  .roster-mode-thumb {
+    width: 44px; height: 44px; border-radius: 10px; border: 1.5px solid #fbbf24;
+    background-image: url('/modes.png'); background-size: 200% 200%; flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+  }
+  .rm-br { background-position: 0% 0%; }
+  .rm-cs { background-position: 100% 0%; }
+  .rm-lw { background-position: 0% 100%; }
+  .rm-cu { background-position: 100% 100%; }
+</style>
+
 </head>
 <body style="min-height:100vh !important;background-color:#07080d !important;background-image:radial-gradient(circle at 22% 18%,rgba(251,191,36,0.28) 0%,transparent 48%),radial-gradient(circle at 82% 28%,rgba(14,165,233,0.22) 0%,transparent 50%),radial-gradient(circle at 50% 82%,rgba(16,185,129,0.18) 0%,transparent 52%),linear-gradient(rgba(255,255,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.04) 1px,transparent 1px) !important;background-size:100% 100%,100% 100%,100% 100%,34px 34px,34px 34px !important;">
 
@@ -1225,5 +1247,44 @@ function playErrorSound(){try{const c=new(window.AudioContext||window.webkitAudi
 const origAlert=window.alert;window.alert=function(msg){const eb=document.getElementById("loginErrBox"),ls=document.getElementById("adminLoginScreen");if(eb&&ls&&!ls.classList.contains("hidden")&&String(msg).toLowerCase().includes("password")){playErrorSound();eb.textContent="⚠️ "+msg;eb.style.display="block";return;}if(prevAlert)prevAlert(msg);};
 window.addEventListener("load",()=>{const body=document.getElementById("admDashboardBody");document.querySelectorAll("#admDashboardBody .card").forEach(card=>{if(card.id==="admSecRoster"||card.id==="settingsCard"||card.id==="historyCard")return;const h3=card.querySelector("h3");if(!h3)return;const wc=document.createElement("div");wc.className="sub-acc-card open";if(card.id){wc.id=card.id;card.removeAttribute("id");}const hd=document.createElement("div");hd.className="sub-acc-hd";hd.innerHTML="<h3>"+h3.innerHTML+"</h3><div class=\"sub-acc-arr\">▼</div>";hd.onclick=(e)=>{if(e.target.tagName!=="BUTTON")wc.classList.toggle("open");};const hp=h3.parentElement;if(hp&&hp!==card&&hp.querySelector("button")){const b=hp.querySelector("button");b.style.marginRight="8px";const rb=document.createElement("div");rb.style.cssText="display:flex;align-items:center;";rb.appendChild(b);rb.appendChild(hd.querySelector(".sub-acc-arr"));hd.appendChild(rb);hp.remove();}else{h3.remove();}const bw=document.createElement("div");bw.className="sub-acc-wrap";const bd=document.createElement("div");bd.className="sub-acc-body";const inn=document.createElement("div");inn.className="sub-acc-in";while(card.firstChild)inn.appendChild(card.firstChild);bd.appendChild(inn);bw.appendChild(bd);wc.appendChild(hd);wc.appendChild(bw);card.replaceWith(wc);});const statsBox=document.getElementById("anInstalls")?.closest(".sub-acc-card"),modesView=document.getElementById("admModesView"),insideView=document.getElementById("admInsideModeView"),rosterBox=document.getElementById("admSecRoster"),prizeBox=document.getElementById("winUserSelect")?.closest(".sub-acc-card"),pendingBox=Array.from(document.querySelectorAll(".sub-acc-card")).find(c=>c.textContent.includes("Pending Deposit"));[statsBox,modesView,insideView,rosterBox,prizeBox,pendingBox].forEach(el=>{if(el&&body&&el.parentElement!==body)body.appendChild(el);});const sCard=document.getElementById("settingsCard");if(sCard&&!sCard.querySelector(".close-set-btn")){const sh3=sCard.querySelector("h3");if(sh3){const r=document.createElement("div");r.style.cssText="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;";sh3.parentNode.insertBefore(r,sh3);r.appendChild(sh3);const cb=document.createElement("button");cb.className="close-set-btn";cb.textContent="✕ Close";cb.style.cssText="width:auto;margin:0;padding:5px 11px;font-size:11.5px;background:#ef4444;color:#fff;border-radius:8px;border:none;font-weight:700;";cb.onclick=()=>sCard.classList.add("hidden");r.appendChild(cb);}}const origOpen=window.openAdminMode;window.openAdminMode=function(mode){if(typeof origOpen==="function")origOpen(mode);if(modesView){modesView.classList.add("hidden");modesView.style.display="none";}if(insideView){insideView.classList.remove("hidden");insideView.style.display="block";}};const origClose=window.closeAdminMode;window.closeAdminMode=function(){if(typeof origClose==="function")origClose();if(insideView){insideView.classList.add("hidden");insideView.style.display="none";}if(modesView){modesView.classList.remove("hidden");modesView.style.display="block";}};window.switchAdmSection=function(sec){const navs={users:document.getElementById("admNavUsers"),matches:document.getElementById("admNavMatches"),roster:document.getElementById("admNavRoster"),payments:document.getElementById("admNavPayments")};Object.keys(navs).forEach(k=>{if(!navs[k])return;navs[k].style.background=(k===sec)?"linear-gradient(135deg,#fbbf24,#d97706)":"#161824";navs[k].style.color=(k===sec)?"#09090b":"#94a3b8";navs[k].style.border=(k===sec)?"none":"1px solid #27272a";});if(statsBox)statsBox.style.display=(sec==="users")?"block":"none";if(sec==="matches"){const isInside=insideView&&!insideView.classList.contains("hidden");if(modesView)modesView.style.display=isInside?"none":"block";if(insideView)insideView.style.display=isInside?"block":"none";}else{if(modesView)modesView.style.display="none";if(insideView)insideView.style.display="none";}if(rosterBox){rosterBox.classList.remove("hidden");rosterBox.style.display=(sec==="roster")?"block":"none";if(sec==="roster"&&typeof loadAdmUidRoster==="function")loadAdmUidRoster();}if(prizeBox)prizeBox.style.display=(sec==="payments")?"block":"none";if(pendingBox)pendingBox.style.display=(sec==="payments")?"block":"none";};switchAdmSection("users");});
 </script>
+
+<script id="winnerAndRosterLogoJs">
+  window.addEventListener('load', () => {
+    const origRoster = window.loadAdmUidRoster;
+    window.loadAdmUidRoster = async function() {
+      if (typeof origRoster === 'function') await origRoster();
+      setTimeout(() => {
+        const box = document.getElementById('admUidRosterList');
+        if (!box) return;
+        box.querySelectorAll(':scope > div').forEach(card => {
+          if (card.querySelector('.roster-mode-thumb')) return;
+          const titleEl = card.querySelector('div > div:first-child') || card.firstElementChild;
+          if (!titleEl) return;
+          const txt = (card.textContent || '').toLowerCase();
+          let cls = 'rm-br', tag = 'BATTLE ROYALE';
+          if (txt.includes('clash') || txt.includes('cs')) { cls = 'rm-cs'; tag = 'CLASH SQUAD'; }
+          else if (txt.includes('lone') || txt.includes('lw')) { cls = 'rm-lw'; tag = 'LONE WOLF'; }
+          else if (txt.includes('custom')) { cls = 'rm-cu'; tag = 'CUSTOM'; }
+
+          const headerRow = titleEl.parentElement;
+          if (headerRow) {
+            const thumb = document.createElement('div');
+            thumb.className = 'roster-mode-thumb ' + cls;
+            headerRow.style.display = 'flex';
+            headerRow.style.alignItems = 'center';
+            headerRow.style.gap = '10px';
+            headerRow.insertBefore(thumb, headerRow.firstChild);
+
+            const badge = document.createElement('span');
+            badge.textContent = tag;
+            badge.style.cssText = 'display:inline-block;margin-left:6px;padding:2px 7px;border-radius:6px;font-size:9.5px;font-weight:800;background:rgba(251,191,36,0.18);color:#fbbf24;border:1px solid rgba(251,191,36,0.4);vertical-align:middle;';
+            titleEl.appendChild(badge);
+          }
+        });
+      }, 150);
+    };
+  });
+</script>
+
 </body>
 </html>
