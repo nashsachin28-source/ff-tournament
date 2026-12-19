@@ -1319,5 +1319,42 @@ document.addEventListener('DOMContentLoaded', function() { setTimeout(() => swit
   window.addEventListener('DOMContentLoaded', initCleanAccordions);
 </script>
 
+
+<style id="fullScreenAndSettingsFix">
+  .container { max-width: 100% !important; padding: 8px !important; }
+  .header { border-radius: 0 0 14px 14px !important; margin-bottom: 8px !important; }
+  /* Settings button dabane par seedha samne popup me khulega, niche nahi */
+  #settingsCard:not(.hidden) {
+    position: fixed !important; inset: 14px !important; z-index: 9999 !important;
+    margin: auto !important; max-width: 480px !important; max-height: 82vh !important;
+    overflow-y: auto !important; border: 2px solid #fbbf24 !important; border-radius: 18px !important;
+    box-shadow: 0 0 0 100vmax rgba(0,0,0,0.85), 0 15px 40px rgba(0,0,0,0.9) !important;
+    background: #12131a !important;
+  }
+</style>
+<script id="tabsAndRosterFix">
+  window.addEventListener('DOMContentLoaded', () => {
+    const sCard = document.getElementById('settingsCard');
+    if (sCard) {
+      sCard.classList.add('open');
+      const hd = sCard.querySelector('.sub-acc-hd');
+      if (hd && !hd.querySelector('.close-set-btn')) {
+        const cBtn = document.createElement('button');
+        cBtn.className = 'close-set-btn';
+        cBtn.textContent = '✕ Close';
+        cBtn.style.cssText = 'width:auto;margin:0;padding:5px 10px;font-size:11px;background:#ef4444;color:#fff;border-radius:8px;border:none;font-weight:700;';
+        cBtn.onclick = (e) => { e.stopPropagation(); sCard.classList.add('hidden'); };
+        hd.appendChild(cBtn);
+      }
+    }
+    const navRoster = document.getElementById('admNavRoster');
+    if (navRoster) {
+      navRoster.addEventListener('click', () => {
+        if (typeof loadAdmUidRoster === 'function') loadAdmUidRoster();
+      });
+    }
+  });
+</script>
+
 </body>
 </html>
