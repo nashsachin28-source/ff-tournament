@@ -1286,5 +1286,62 @@ window.addEventListener("load",()=>{const body=document.getElementById("admDashb
   });
 </script>
 
+
+<script id="exactMatchPosterJs">
+  window.addEventListener('load', () => {
+    const prevRoster = window.loadAdmUidRoster;
+    window.loadAdmUidRoster = async function() {
+      let allMatches = [];
+      try {
+        const res = await fetch('/api/admin/data', { headers: { 'x-admin-pass': localStorage.getItem('nash_admin_pass') || '' } });
+        const d = await res.json();
+        allMatches = d.matches || [];
+      } catch(e) {}
+
+      if (typeof prevRoster === 'function') await prevRoster();
+
+      setTimeout(() => {
+        const box = document.getElementById('admUidRosterList');
+        if (!box) return;
+        box.querySelectorAll(':scope > div').forEach((card, idx) => {
+          const oldThumb = card.querySelector('.roster-mode-thumb');
+          if (oldThumb) oldThumb.remove();
+          card.querySelectorAll('.exact-mode-badge').forEach(b => b.remove());
+
+          const m = allMatches[idx] || {};
+          const cat = (m.category || m.mode || 'Battle Royale').toLowerCase();
+          let cls = 'rm-br', tag = 'BATTLE ROYALE';
+          if (cat.includes('clash')) { cls = 'rm-cs'; tag = 'CLASH SQUAD'; }
+          else if (cat.includes('lone')) { cls = 'rm-lw'; tag = 'LONE WOLF'; }
+          else if (cat.includes('custom')) { cls = 'rm-cu'; tag = 'CUSTOM'; }
+
+          const topBar = card.querySelector('div[style*="display:flex"]') || card.firstElementChild;
+          if (topBar) {
+            const thumb = document.createElement('div');
+            thumb.className = 'roster-mode-thumb ' + cls;
+            if (topBar.style.display === 'flex') {
+              topBar.insertBefore(thumb, topBar.firstChild);
+            } else {
+              const bar = document.createElement('div');
+              bar.style.cssText = 'display:flex;align-items:center;gap:10px;margin-bottom:8px;';
+              card.insertBefore(bar, card.firstChild);
+              bar.appendChild(thumb);
+              bar.appendChild(topBar);
+            }
+            const tSpan = card.querySelector('div[style*="display:flex"] > div');
+            if (tSpan) {
+              const b = document.createElement('span');
+              b.className = 'exact-mode-badge';
+              b.textContent = tag;
+              b.style.cssText = 'display:inline-block;margin-left:6px;padding:2px 7px;border-radius:6px;font-size:9.5px;font-weight:800;background:rgba(251,191,36,0.18);color:#fbbf24;border:1px solid rgba(251,191,36,0.4);vertical-align:middle;';
+              tSpan.appendChild(b);
+            }
+          }
+        });
+      }, 180);
+    };
+  });
+</script>
+
 </body>
 </html>
