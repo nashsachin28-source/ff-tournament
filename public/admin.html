@@ -170,68 +170,31 @@
 
   #loginBox, #adminLogin { background: transparent !important; }
 </style>
-<style id="finalRoyalAdminCss">
+<style id="cleanFinalCss">
 .nash-top-tabs, .nash-tab-btn { display: none !important; }
-html, body { width: 100% !important; max-width: 100% !important; min-height: 100vh !important; overflow-x: hidden !important; margin: 0 !important; padding: 0 !important; }
-#adminMainWrap, .container { width: 100% !important; max-width: 100% !important; padding: 0 !important; margin: 0 !important; border-radius: 0 !important; }
-#admDashboardBody, #admHistoryFullView { width: 100% !important; max-width: 100% !important; padding: 10px 10px 60px !important; margin: 0 !important; }
-.header { border-radius: 0 !important; margin: 0 !important; width: 100% !important; padding: 12px 14px !important; }
-#adminLoginScreen { position: fixed !important; inset: 0 !important; z-index: 99999 !important; background: radial-gradient(circle at top, #181822, #07080d) !important; display: flex !important; align-items: center !important; justify-content: center !important; padding: 20px !important; margin: 0 !important; }
+html, body, #adminMainWrap, .section-box-card, .container { width: 100% !important; max-width: 100vw !important; margin: 0 !important; padding: 0 !important; background: transparent !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; }
+#admDashboardBody, #admHistoryFullView { width: 100% !important; max-width: 100% !important; padding: 10px 10px 70px !important; margin: 0 !important; background: transparent !important; }
+.header { border-radius: 0 !important; margin: 0 !important; width: 100% !important; padding: 12px 14px !important; background: rgba(18, 20, 30, 0.9) !important; backdrop-filter: blur(12px) !important; border-bottom: 1.5px solid rgba(251, 191, 36, 0.35) !important; }
+#adminLoginScreen { position: fixed !important; inset: 0 !important; z-index: 99999 !important; background: radial-gradient(circle at top, #181822, #07080d) !important; display: flex !important; align-items: center !important; justify-content: center !important; padding: 20px !important; }
 #adminLoginScreen.hidden { display: none !important; }
-#loginErrBox { display: none; background: rgba(239,68,68,0.22); border: 1.5px solid #ef4444; color: #fca5a5; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 800; margin-top: 12px; text-align: center; }
+#loginErrBox { display: none; background: rgba(239,68,68,0.22); border: 1.5px solid #ef4444; color: #fca5a5; padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 800; margin-top: 12px; text-align: center; }
 .sub-acc-card { border: 1.5px solid rgba(251,191,36,0.45) !important; border-radius: 16px !important; margin-bottom: 12px !important; overflow: hidden !important; background: linear-gradient(145deg,#16161c,#101014) !important; }
 .sub-acc-hd { padding: 14px 15px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; background: rgba(251,191,36,0.06); }
 .sub-acc-hd h3 { margin: 0 !important; font-size: 14.5px !important; color: #fbbf24 !important; }
-.sub-acc-arr { width: 26px; height: 26px; border-radius: 50%; background: rgba(251,191,36,0.16); color: #fbbf24; display: flex; align-items: center; justify-content: center; font-size: 11px; transition: transform 0.3s ease; flex-shrink: 0; }
+.sub-acc-arr { width: 26px; height: 26px; border-radius: 50%; background: rgba(251,191,36,0.16); color: #fbbf24; display: flex; align-items: center; justify-content: center; font-size: 11px; transition: transform 0.3s ease; }
 .sub-acc-card.open .sub-acc-arr { transform: rotate(180deg); background: #fbbf24; color: #000; }
-.sub-acc-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.32s cubic-bezier(0.4,0,0.2,1); }
+.sub-acc-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; }
 .sub-acc-card.open .sub-acc-wrap { grid-template-rows: 1fr; }
 .sub-acc-body { overflow: hidden; }
 .sub-acc-in { padding: 12px 14px 14px; border-top: 1px solid rgba(251,191,36,0.18); }
-#settingsCard:not(.hidden), #playerFullInspector:not(.hidden), #blockSetupCard:not(.hidden) { position: fixed !important; inset: 14px !important; z-index: 9999 !important; margin: auto !important; max-width: 500px !important; max-height: 85vh !important; overflow-y: auto !important; border: 2px solid #fbbf24 !important; border-radius: 18px !important; box-shadow: 0 0 0 100vmax rgba(0,0,0,0.85), 0 15px 40px rgba(0,0,0,0.95) !important; background: #12131a !important; display: block !important; padding: 16px !important; }
+#admUidRosterList table { width: 100% !important; border-collapse: separate !important; border-spacing: 0 6px !important; margin: 0 !important; background: transparent !important; border: none !important; }
+#admUidRosterList tr { display: flex !important; justify-content: space-between !important; align-items: center !important; background: linear-gradient(145deg,#161824,#0d0f17) !important; border: 1px solid rgba(251,191,36,0.3) !important; border-radius: 12px !important; padding: 9px 11px !important; gap: 8px !important; }
+#admUidRosterList td { padding: 0 !important; border: none !important; display: flex !important; align-items: center !important; }
+#admUidRosterList td:first-child { flex: 1 !important; min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; font-size: 13px !important; }
+#admUidRosterList td:last-child { flex-shrink: 0 !important; }
+#admUidRosterList td:last-child span { white-space: nowrap !important; font-size: 11.5px !important; padding: 4px 9px !important; }
+#settingsCard:not(.hidden), #playerFullInspector:not(.hidden), #blockSetupCard:not(.hidden) { position: fixed !important; inset: 14px !important; z-index: 9999 !important; margin: auto !important; max-width: 500px !important; max-height: 85vh !important; overflow-y: auto !important; border: 2px solid #fbbf24 !important; border-radius: 18px !important; box-shadow: 0 0 0 100vmax rgba(0,0,0,0.85), 0 15px 40px rgba(0,0,0,0.95) !important; background: linear-gradient(145deg,#161824,#0d0f17) !important; display: block !important; padding: 16px !important; }
 </style>
-
-<style id="royalPolishCss">
-  /* 1. 100% Full Screen Mobile Edge-to-Edge */
-  html, body, #adminMainWrap, .section-box-card, .container {
-    width: 100% !important; max-width: 100vw !important;
-    margin: 0 !important; padding: 0 !important;
-    border-radius: 0 !important; border-left: none !important; border-right: none !important;
-    box-shadow: none !important;
-  }
-  #admDashboardBody, #admHistoryFullView {
-    width: 100% !important; max-width: 100% !important;
-    padding: 10px 10px 70px !important; margin: 0 !important;
-  }
-
-  /* 2. Poster click karne par Create Match & Mode Matches 100% dikhe */
-  #admInsideModeView:not(.hidden) { display: block !important; width: 100% !important; }
-  #admModesView.hidden { display: none !important; }
-
-  /* 3. Roster Tab Royal Premium Clean Boxes (Bina khichadi ke) */
-  #admUidRosterList table {
-    width: 100% !important; border-collapse: separate !important; border-spacing: 0 6px !important;
-    margin: 0 !important; background: transparent !important; border: none !important;
-  }
-  #admUidRosterList tr {
-    display: flex !important; justify-content: space-between !important; align-items: center !important;
-    background: linear-gradient(145deg, #161824, #0d0f17) !important;
-    border: 1px solid rgba(251,191,36,0.3) !important; border-radius: 12px !important;
-    padding: 9px 11px !important; gap: 8px !important;
-  }
-  #admUidRosterList td {
-    padding: 0 !important; border: none !important; display: flex !important; align-items: center !important;
-  }
-  #admUidRosterList td:first-child {
-    flex: 1 !important; min-width: 0 !important; overflow: hidden !important;
-    text-overflow: ellipsis !important; white-space: nowrap !important; font-size: 13px !important;
-  }
-  #admUidRosterList td:last-child { flex-shrink: 0 !important; }
-  #admUidRosterList td:last-child span {
-    white-space: nowrap !important; font-size: 11.5px !important; padding: 4px 9px !important;
-  }
-</style>
-
 </head>
 <body style="min-height:100vh !important;background-color:#07080d !important;background-image:radial-gradient(circle at 22% 18%,rgba(251,191,36,0.28) 0%,transparent 48%),radial-gradient(circle at 82% 28%,rgba(14,165,233,0.22) 0%,transparent 50%),radial-gradient(circle at 50% 82%,rgba(16,185,129,0.18) 0%,transparent 52%),linear-gradient(rgba(255,255,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.04) 1px,transparent 1px) !important;background-size:100% 100%,100% 100%,100% 100%,34px 34px,34px 34px !important;">
 
@@ -1257,201 +1220,10 @@ window.loadAdmUidRoster = async function() {
 
 document.addEventListener('DOMContentLoaded', function() { setTimeout(() => switchAdmSection('users'), 120); });
 </script>
-<script id="finalRoyalAdminJs">
+<script id="cleanFinalJs">
 function playErrorSound(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.type="sawtooth";o.frequency.setValueAtTime(190,c.currentTime);o.frequency.exponentialRampToValueAtTime(95,c.currentTime+0.28);g.gain.setValueAtTime(0.35,c.currentTime);g.gain.exponentialRampToValueAtTime(0.01,c.currentTime+0.3);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+0.3);}catch(e){}}
-const prevAlert=window.alert;window.alert=function(msg){const eb=document.getElementById("loginErrBox"),ls=document.getElementById("adminLoginScreen");if(eb&&ls&&!ls.classList.contains("hidden")&&String(msg).toLowerCase().includes("password")){playErrorSound();eb.textContent="⚠️ "+msg;eb.style.display="block";return;}if(prevAlert)prevAlert(msg);};
-window.switchAdmSection=function(sec){const tabs={users:document.getElementById("admNavUsers"),matches:document.getElementById("admNavMatches"),roster:document.getElementById("admNavRoster"),payments:document.getElementById("admNavPayments")};Object.keys(tabs).forEach(k=>{if(!tabs[k])return;tabs[k].style.background=(k===sec)?"linear-gradient(135deg,#fbbf24,#d97706)":"#161824";tabs[k].style.color=(k===sec)?"#09090b":"#94a3b8";tabs[k].style.border=(k===sec)?"none":"1px solid #27272a";});const sc=document.getElementById("liveStatsAccCard");if(sc)sc.style.display=(sec==="users")?"block":"none";const mv=document.getElementById("admModesView"),im=document.getElementById("admInsideModeView");if(sec==="matches"){if(im&&!im.classList.contains("hidden")){if(mv)mv.style.display="none";im.style.display="block";}else{if(mv)mv.style.display="block";if(im)im.style.display="none";}}else{if(mv)mv.style.display="none";if(im)im.style.display="none";}const rb=document.getElementById("admSecRoster");if(rb){rb.classList.remove("hidden");rb.style.display=(sec==="roster")?"block":"none";if(sec==="roster"&&typeof loadAdmUidRoster==="function")loadAdmUidRoster();}document.querySelectorAll(".adm-sec-payments").forEach(el=>{el.style.display=(sec==="payments")?"block":"none";});};
-window.addEventListener("DOMContentLoaded",()=>{const se=document.getElementById("anInstalls");if(se&&se.closest(".card"))se.closest(".card").id="liveStatsAccCard";const wb=document.getElementById("winAmt");if(wb&&wb.closest(".card"))wb.closest(".card").classList.add("adm-sec-payments");const tb=document.getElementById("pendingTxnsList");if(tb&&tb.closest(".card"))tb.closest(".card").classList.add("adm-sec-payments");document.querySelectorAll("#admDashboardBody .card").forEach(card=>{if(card.id==="admSecRoster"||card.id==="settingsCard"||card.id==="historyCard")return;const h3=card.querySelector("h3");if(!h3)return;const wc=document.createElement("div");wc.className="sub-acc-card open";card.classList.forEach(c=>{if(c!=="card")wc.classList.add(c);});if(card.id){wc.id=card.id;card.removeAttribute("id");}const hd=document.createElement("div");hd.className="sub-acc-hd";hd.innerHTML="<h3>"+h3.innerHTML+"</h3><div class=\"sub-acc-arr\">▼</div>";hd.onclick=function(e){if(e.target.tagName==="BUTTON")return;wc.classList.toggle("open");};const hp=h3.parentElement;if(hp&&hp!==card&&hp.querySelector("button")){const b=hp.querySelector("button");b.style.marginRight="8px";const rb=document.createElement("div");rb.style.cssText="display:flex;align-items:center;";rb.appendChild(b);rb.appendChild(hd.querySelector(".sub-acc-arr"));hd.appendChild(rb);hp.remove();}else{h3.remove();}const bw=document.createElement("div");bw.className="sub-acc-wrap";const bd=document.createElement("div");bd.className="sub-acc-body";const inn=document.createElement("div");inn.className="sub-acc-in";while(card.firstChild)inn.appendChild(card.firstChild);bd.appendChild(inn);bw.appendChild(bd);wc.appendChild(hd);wc.appendChild(bw);card.replaceWith(wc);});const sCard=document.getElementById("settingsCard");if(sCard){const sh3=sCard.querySelector("h3");if(sh3&&!sCard.querySelector(".close-set-btn")){const r=document.createElement("div");r.style.cssText="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;";sh3.parentNode.insertBefore(r,sh3);r.appendChild(sh3);const cb=document.createElement("button");cb.className="close-set-btn";cb.textContent="✕ Close";cb.style.cssText="width:auto;margin:0;padding:5px 11px;font-size:11.5px;background:#ef4444;color:#fff;border-radius:8px;border:none;font-weight:700;";cb.onclick=()=>sCard.classList.add("hidden");r.appendChild(cb);}}switchAdmSection("users");});
+const origAlert=window.alert;window.alert=function(msg){const eb=document.getElementById("loginErrBox"),ls=document.getElementById("adminLoginScreen");if(eb&&ls&&!ls.classList.contains("hidden")&&String(msg).toLowerCase().includes("password")){playErrorSound();eb.textContent="⚠️ "+msg;eb.style.display="block";return;}if(prevAlert)prevAlert(msg);};
+window.addEventListener("load",()=>{const body=document.getElementById("admDashboardBody");document.querySelectorAll("#admDashboardBody .card").forEach(card=>{if(card.id==="admSecRoster"||card.id==="settingsCard"||card.id==="historyCard")return;const h3=card.querySelector("h3");if(!h3)return;const wc=document.createElement("div");wc.className="sub-acc-card open";if(card.id){wc.id=card.id;card.removeAttribute("id");}const hd=document.createElement("div");hd.className="sub-acc-hd";hd.innerHTML="<h3>"+h3.innerHTML+"</h3><div class=\"sub-acc-arr\">▼</div>";hd.onclick=(e)=>{if(e.target.tagName!=="BUTTON")wc.classList.toggle("open");};const hp=h3.parentElement;if(hp&&hp!==card&&hp.querySelector("button")){const b=hp.querySelector("button");b.style.marginRight="8px";const rb=document.createElement("div");rb.style.cssText="display:flex;align-items:center;";rb.appendChild(b);rb.appendChild(hd.querySelector(".sub-acc-arr"));hd.appendChild(rb);hp.remove();}else{h3.remove();}const bw=document.createElement("div");bw.className="sub-acc-wrap";const bd=document.createElement("div");bd.className="sub-acc-body";const inn=document.createElement("div");inn.className="sub-acc-in";while(card.firstChild)inn.appendChild(card.firstChild);bd.appendChild(inn);bw.appendChild(bd);wc.appendChild(hd);wc.appendChild(bw);card.replaceWith(wc);});const statsBox=document.getElementById("anInstalls")?.closest(".sub-acc-card"),modesView=document.getElementById("admModesView"),insideView=document.getElementById("admInsideModeView"),rosterBox=document.getElementById("admSecRoster"),prizeBox=document.getElementById("winUserSelect")?.closest(".sub-acc-card"),pendingBox=Array.from(document.querySelectorAll(".sub-acc-card")).find(c=>c.textContent.includes("Pending Deposit"));[statsBox,modesView,insideView,rosterBox,prizeBox,pendingBox].forEach(el=>{if(el&&body&&el.parentElement!==body)body.appendChild(el);});const sCard=document.getElementById("settingsCard");if(sCard&&!sCard.querySelector(".close-set-btn")){const sh3=sCard.querySelector("h3");if(sh3){const r=document.createElement("div");r.style.cssText="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;";sh3.parentNode.insertBefore(r,sh3);r.appendChild(sh3);const cb=document.createElement("button");cb.className="close-set-btn";cb.textContent="✕ Close";cb.style.cssText="width:auto;margin:0;padding:5px 11px;font-size:11.5px;background:#ef4444;color:#fff;border-radius:8px;border:none;font-weight:700;";cb.onclick=()=>sCard.classList.add("hidden");r.appendChild(cb);}}const origOpen=window.openAdminMode;window.openAdminMode=function(mode){if(typeof origOpen==="function")origOpen(mode);if(modesView){modesView.classList.add("hidden");modesView.style.display="none";}if(insideView){insideView.classList.remove("hidden");insideView.style.display="block";}};const origClose=window.closeAdminMode;window.closeAdminMode=function(){if(typeof origClose==="function")origClose();if(insideView){insideView.classList.add("hidden");insideView.style.display="none";}if(modesView){modesView.classList.remove("hidden");modesView.style.display="block";}};window.switchAdmSection=function(sec){const navs={users:document.getElementById("admNavUsers"),matches:document.getElementById("admNavMatches"),roster:document.getElementById("admNavRoster"),payments:document.getElementById("admNavPayments")};Object.keys(navs).forEach(k=>{if(!navs[k])return;navs[k].style.background=(k===sec)?"linear-gradient(135deg,#fbbf24,#d97706)":"#161824";navs[k].style.color=(k===sec)?"#09090b":"#94a3b8";navs[k].style.border=(k===sec)?"none":"1px solid #27272a";});if(statsBox)statsBox.style.display=(sec==="users")?"block":"none";if(sec==="matches"){const isInside=insideView&&!insideView.classList.contains("hidden");if(modesView)modesView.style.display=isInside?"none":"block";if(insideView)insideView.style.display=isInside?"block":"none";}else{if(modesView)modesView.style.display="none";if(insideView)insideView.style.display="none";}if(rosterBox){rosterBox.classList.remove("hidden");rosterBox.style.display=(sec==="roster")?"block":"none";if(sec==="roster"&&typeof loadAdmUidRoster==="function")loadAdmUidRoster();}if(prizeBox)prizeBox.style.display=(sec==="payments")?"block":"none";if(pendingBox)pendingBox.style.display=(sec==="payments")?"block":"none";};switchAdmSection("users");});
 </script>
-
-<script id="royalPolishJs">
-  // Poster click aur All Modes button ko 100% smooth chalana
-  const origOpenMode = window.openAdminMode;
-  window.openAdminMode = function(mode) {
-    if (typeof origOpenMode === 'function') origOpenMode(mode);
-    const mv = document.getElementById('admModesView');
-    const im = document.getElementById('admInsideModeView');
-    if (mv) { mv.classList.add('hidden'); mv.style.display = 'none'; }
-    if (im) { im.classList.remove('hidden'); im.style.display = 'block'; }
-  };
-  const origCloseMode = window.closeAdminMode;
-  window.closeAdminMode = function() {
-    if (typeof origCloseMode === 'function') origCloseMode();
-    const mv = document.getElementById('admModesView');
-    const im = document.getElementById('admInsideModeView');
-    if (im) { im.classList.add('hidden'); im.style.display = 'none'; }
-    if (mv) { mv.classList.remove('hidden'); mv.style.display = 'block'; }
-  };
-</script>
-
-
-<style id="royalGridBgFix">
-  /* Outer wrappers ko transparent karein taaki poori screen par Royal Grid Background dikhe */
-  #adminMainWrap, .section-box-card, .container, #admDashboardBody, #admHistoryFullView {
-    background: transparent !important;
-    background-color: transparent !important;
-    min-height: 100vh !important;
-  }
-  /* Header aur Tab Bar ko premium glass look dein */
-  .header {
-    background: rgba(18, 20, 30, 0.88) !important;
-    backdrop-filter: blur(12px) !important;
-    border-bottom: 1.5px solid rgba(251, 191, 36, 0.35) !important;
-  }
-  #settingsCard:not(.hidden) {
-    background: linear-gradient(145deg, #161824, #0d0f17) !important;
-  }
-</style>
-<script id="paymentsTabFix">
-  window.addEventListener('DOMContentLoaded', () => {
-    // Payments tab ke dono cards (Winner Prize + Pending Deposit/Withdraw) ko pakad kar show karwana
-    document.querySelectorAll('.sub-acc-card').forEach(card => {
-      const txt = card.textContent || '';
-      if (txt.includes('Prize Money') || txt.includes('Deposit') || txt.includes('Withdraw') || card.querySelector('#winUserSelect')) {
-        card.classList.add('adm-sec-payments');
-      }
-    });
-    // Agar abhi Payments tab active ho toh turant dikhayein
-    const payNav = document.getElementById('admNavPayments');
-    if (payNav && payNav.style.color === 'rgb(9, 9, 11)') {
-      switchAdmSection('payments');
-    }
-  });
-</script>
-
-
-<script id="ultimateTabFix">
-  function activateTab100(sec) {
-    const tabs = {
-      users: document.getElementById('admNavUsers'),
-      matches: document.getElementById('admNavMatches'),
-      roster: document.getElementById('admNavRoster'),
-      payments: document.getElementById('admNavPayments')
-    };
-    Object.keys(tabs).forEach(k => {
-      if (!tabs[k]) return;
-      tabs[k].style.background = (k === sec) ? 'linear-gradient(135deg,#fbbf24,#d97706)' : '#161824';
-      tabs[k].style.color = (k === sec) ? '#09090b' : '#94a3b8';
-      tabs[k].style.border = (k === sec) ? 'none' : '1px solid #27272a';
-    });
-
-    // 1. Users Tab
-    const uCard = document.getElementById('liveStatsAccCard');
-    if (uCard) uCard.style.display = (sec === 'users') ? 'block' : 'none';
-
-    // 2. Matches Tab (4 Posters + Inside Mode View)
-    const mView = document.getElementById('admModesView');
-    const inView = document.getElementById('admInsideModeView');
-    if (sec === 'matches') {
-      if (inView && !inView.classList.contains('hidden')) {
-        if (mView) mView.style.display = 'none';
-        inView.style.display = 'block';
-      } else {
-        if (mView) {
-          mView.classList.remove('hidden');
-          mView.style.display = 'block';
-          mView.querySelectorAll('.adm-sec-matches').forEach(x => x.style.display = 'block');
-        }
-        if (inView) inView.style.display = 'none';
-      }
-    } else {
-      if (mView) mView.style.display = 'none';
-      if (inView) inView.style.display = 'none';
-    }
-
-    // 3. Roster Tab
-    const rBox = document.getElementById('admSecRoster');
-    if (rBox) {
-      rBox.classList.remove('hidden');
-      rBox.style.display = (sec === 'roster') ? 'block' : 'none';
-      if (sec === 'roster' && typeof loadAdmUidRoster === 'function') loadAdmUidRoster();
-    }
-
-    // 4. Payments Tab (Winner Prize + Pending Deposit/Withdraw)
-    const winCard = document.getElementById('winUserSelect')?.closest('.sub-acc-card, .card');
-    const penCard = document.getElementById('pendingTxnsList')?.closest('.sub-acc-card, .card') ||
-                    Array.from(document.querySelectorAll('.sub-acc-card')).find(c => c.textContent.includes('Pending Deposit'));
-    if (winCard) winCard.style.display = (sec === 'payments') ? 'block' : 'none';
-    if (penCard) penCard.style.display = (sec === 'payments') ? 'block' : 'none';
-  }
-
-  window.switchAdmSection = activateTab100;
-  window.addEventListener('load', () => {
-    window.switchAdmSection = activateTab100;
-    activateTab100('users');
-  });
-</script>
-
-
-<script id="superTabAndPosterFix">
-  window.addEventListener('load', () => {
-    // 1. Poster Click (BR, CS, LW, Custom) 100% Working
-    const realOpenMode = window.openAdminMode;
-    window.openAdminMode = function(mode) {
-      if (typeof realOpenMode === 'function') realOpenMode(mode);
-      const mv = document.getElementById('admModesView');
-      const im = document.getElementById('admInsideModeView');
-      if (mv) { mv.classList.add('hidden'); mv.style.display = 'none'; }
-      if (im) {
-        im.classList.remove('hidden');
-        im.style.display = 'block';
-        im.querySelectorAll('.hidden, .sub-acc-card, .card').forEach(el => {
-          if (el.id !== 'settingsCard' && el.id !== 'historyCard' && el.id !== 'playerFullInspector' && el.id !== 'blockSetupCard') {
-            el.style.display = 'block';
-          }
-        });
-      }
-    };
-
-    const realCloseMode = window.closeAdminMode;
-    window.closeAdminMode = function() {
-      if (typeof realCloseMode === 'function') realCloseMode();
-      const mv = document.getElementById('admModesView');
-      const im = document.getElementById('admInsideModeView');
-      if (im) { im.classList.add('hidden'); im.style.display = 'none'; }
-      if (mv) { mv.classList.remove('hidden'); mv.style.display = 'block'; }
-    };
-
-    // 2. Payments Tab (Winner Prize + Pending Deposit/Withdraw + Parent Divs) 100% Visible
-    const prevSwitch = window.switchAdmSection;
-    window.switchAdmSection = function(sec) {
-      if (typeof prevSwitch === 'function') prevSwitch(sec);
-      document.querySelectorAll('.adm-sec-payments').forEach(el => {
-        el.classList.remove('hidden');
-        el.style.display = (sec === 'payments') ? 'block' : 'none';
-      });
-      document.querySelectorAll('.sub-acc-card').forEach(card => {
-        const t = card.textContent || '';
-        if (t.includes('Prize Money') || t.includes('Pending Deposit') || card.querySelector('#winUserSelect')) {
-          card.style.display = (sec === 'payments') ? 'block' : 'none';
-          if (card.parentElement && card.parentElement.id !== 'admDashboardBody') {
-            card.parentElement.style.display = (sec === 'payments') ? 'block' : 'none';
-          }
-        }
-      });
-    };
-  });
-</script>
-
-
-<script id="exactTabSeparation">
-  window.addEventListener('load', () => {
-    const body = document.getElementById('admDashboardBody');
-    const mv = document.getElementById('admModesView');
-    const im = document.getElementById('admInsideModeView');
-    // admModesView aur admInsideModeView ko seedha admDashboardBody me rakhein taaki kisi aur tab me na dikhein
-    if (body && mv && mv.parentElement !== body) body.appendChild(mv);
-    if (body && im && im.parentElement !== body) body.appendChild(im);
-
-    const oldSw = window.switchAdmSection;
-    window.switchAdmSection = function(sec) {
-      if (typeof oldSw === 'function') oldSw(sec);
-      if (mv) mv.style.display = (sec === 'matches' && (!im || im.classList.contains('hidden'))) ? 'block' : 'none';
-      if (im) im.style.display = (sec === 'matches' && !im.classList.contains('hidden')) ? 'block' : 'none';
-    };
-    window.switchAdmSection('users');
-  });
-</script>
-
 </body>
 </html>
