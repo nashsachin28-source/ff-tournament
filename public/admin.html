@@ -260,6 +260,25 @@ button:active{transform:scale(0.96)!important;transition:transform 0.08s!importa
   }
 </style>
 
+
+<style id="royalSelectGlowCss">
+  /* Send Prize aur Cut Money dono me Selected Card ka Royal Highlight */
+  .nash-selected-card {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.32), rgba(245, 158, 11, 0.22)) !important;
+    border: 2.5px solid #10b981 !important;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.55), inset 0 0 14px rgba(16, 185, 129, 0.25) !important;
+    transform: scale(1.015) !important;
+    transition: all 0.2s ease !important;
+  }
+  .nash-cut-selected-card {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.35), rgba(245, 158, 11, 0.22)) !important;
+    border: 2.5px solid #ef4444 !important;
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.55), inset 0 0 14px rgba(239, 68, 68, 0.25) !important;
+    transform: scale(1.015) !important;
+    transition: all 0.2s ease !important;
+  }
+</style>
+
 </head>
 <body style="min-height:100vh !important;background-color:#07080d !important;background-image:radial-gradient(circle at 22% 18%,rgba(251,191,36,0.28) 0%,transparent 48%),radial-gradient(circle at 82% 28%,rgba(14,165,233,0.22) 0%,transparent 50%),radial-gradient(circle at 50% 82%,rgba(16,185,129,0.18) 0%,transparent 52%),linear-gradient(rgba(255,255,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.04) 1px,transparent 1px) !important;background-size:100% 100%,100% 100%,100% 100%,34px 34px,34px 34px !important;">
 
@@ -1704,5 +1723,87 @@ window.addEventListener("load", () => {
   setInterval(() => { const pCount = (window._nashTxnsCache || []).filter(t => !t.status || t.status === "Pending").length; const bp = document.getElementById("btnSubPending"); if (bp) bp.innerHTML = pCount > 0 ? "⏳ Pending <span style=\"background:#ef4444;color:#fff;padding:2px 7px;border-radius:10px;font-size:11px;margin-left:4px;\">" + pCount + "</span>" : "⏳ Pending"; }, 500);
 });
 </script>
+
+<script id="royalCutAndSelectSyncJs">
+  // 1. Cut Money me bhi saare players (Avatar + UID + Phone + Wallet) load karwana
+  async function ensureAllUsersLoaded() {
+    if (window._nashUsersCache && window._nashUsersCache.length > 0) return window._nashUsersCache;
+    if (typeof allUsers !== 'undefined' && Array.isArray(allUsers) && allUsers.length > 0) {
+      window._nashUsersCache = allUsers;
+      return allUsers;
+    }
+    try {
+      const pass = localStorage.getItem('nash_admin_pass') || '';
+      const res = await fetch('/api/admin/data?t=' + Date.now(), { headers: { 'x-admin-pass': pass } });
+      const d = await res.json();
+      if (d && Array.isArray(d.users)) {
+        window._nashUsersCache = d.users;
+        return d.users;
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  window.renderCutUsersList = async function() {
+    const listEl = document.getElementById('cutUsersListBox');
+    if (!listEl) return;
+    const all = await ensureAllUsersLoaded();
+    const q = (document.getElementById('cutSearchInput')?.value || '').toLowerCase().trim();
+    const users = all.filter(u =>
+      !q ||
+      (u.name || '').toLowerCase().includes(q) ||
+      (u.ffName || '').toLowerCase().includes(q) ||
+      (u.ffUid || '').toLowerCase().includes(q) ||
+      (u.phone || '').includes(q)
+    );
+    if (!users.length) {
+      listEl.innerHTML = '<p style="color:#94a3b8;font-size:12.5px;text-align:center;margin:10px 0;">Koi player nahi mila.</p>';
+      return;
+    }
+    listEl.innerHTML = users.map(u => {
+      const sel = String(window._cutSelectedUid) === String(u.id);
+      const sN = (u.name || 'Player').replace(/'/g, '');
+      const sF = (u.ffName || '').replace(/'/g, '');
+      const av = u.avatar || '/logo.png';
+      return '<div onclick="pickCutUser(\'' + u.id + '\',\'' + sN + '\',\'' + sF + '\',' + (u.wallet || 0) + ')" class="' + (sel ? 'nash-cut-selected-card' : '') + '" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;margin-bottom:8px;border-radius:14px;cursor:pointer;background:#0d0f17;border:1px solid rgba(251,191,36,0.28);">' +
+        '<img src="' + av + '" onerror="this.src=\'/logo.png\'" style="width:42px;height:42px;border-radius:50%;border:1.5px solid #fbbf24;object-fit:cover;flex-shrink:0;">' +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-weight:800;font-size:13.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (u.name || 'Player') + (u.ffName ? ' <span style="color:#fbbf24;">(' + u.ffName + ')</span>' : '') + '</div>' +
+          '<div style="font-size:11px;color:#94a3b8;margin-top:2px;">🎮 UID: <span style="color:#38bdf8;font-family:monospace;">' + (u.ffUid || 'N/A') + '</span> • 📱 ' + (u.phone || '') + '</div>' +
+        '</div>' +
+        '<div style="text-align:right;flex-shrink:0;">' +
+          '<div style="font-weight:800;color:#10b981;font-size:14px;">₹' + (u.wallet || 0) + '</div>' +
+          '<div style="margin-top:3px;padding:2px 7px;border-radius:6px;font-size:10px;font-weight:900;' + (sel ? 'background:#ef4444;color:#fff;box-shadow:0 0 10px #ef4444;' : 'color:#fbbf24;') + '">' + (sel ? '✅ SELECTED' : 'TAP SELECT') + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  };
+
+  // 2. Send Prize me bhi jo player select ho usko chamakta Royal Highlight dena
+  function highlightSendPrizeSelected() {
+    const prizeBox = document.getElementById('winUserSelect')?.closest('.sub-acc-card');
+    if (!prizeBox) return;
+    prizeBox.querySelectorAll('div[onclick*="selectWinUser"], div[onclick*="pickWinUser"]').forEach(card => {
+      const txt = card.textContent || '';
+      const isSel = txt.includes('SELECTED') || card.style.borderColor.includes('16, 185, 129') || card.style.borderColor.includes('10b981');
+      if (isSel) {
+        card.classList.add('nash-selected-card');
+        const tapEl = Array.from(card.querySelectorAll('div, span')).find(el => el.textContent.trim() === 'TAP SELECT' || el.textContent.trim() === 'SELECTED');
+        if (tapEl) {
+          tapEl.textContent = '✅ SELECTED';
+          tapEl.style.cssText = 'margin-top:3px;padding:2px 7px;border-radius:6px;font-size:10px;font-weight:900;background:#10b981;color:#fff;box-shadow:0 0 10px #10b981;display:inline-block;';
+        }
+      } else {
+        card.classList.remove('nash-selected-card');
+      }
+    });
+  }
+
+  window.addEventListener('load', () => {
+    ensureAllUsersLoaded().then(() => renderCutUsersList());
+    setInterval(highlightSendPrizeSelected, 300);
+  });
+</script>
+
 </body>
 </html>
