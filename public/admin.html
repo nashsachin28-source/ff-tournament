@@ -171,21 +171,33 @@
   #loginBox, #adminLogin { background: transparent !important; }
 </style>
 
-<style id="perfectAdminFix">
-  .nash-top-tabs, [class*="nash-tab-btn"] { display: none !important; }
+<style id="finalRoyalAdminCss">
+  .nash-top-tabs, .nash-tab-btn { display: none !important; }
+  html, body { width: 100% !important; max-width: 100% !important; overflow-x: hidden !important; margin: 0 !important; padding: 0 !important; }
+  .container { width: 100% !important; max-width: 100% !important; padding: 8px 10px 40px !important; margin: 0 !important; }
+  .header { border-radius: 0 0 14px 14px !important; margin: 0 0 8px 0 !important; width: 100% !important; }
+
+  /* Full Screen Login Lock */
   #adminLoginScreen {
     position: fixed !important; inset: 0 !important; z-index: 99999 !important;
     background: radial-gradient(circle at top, #181822, #07080d) !important;
     display: flex !important; align-items: center !important; justify-content: center !important;
-    padding: 20px !important;
+    padding: 20px !important; margin: 0 !important;
   }
   #adminLoginScreen.hidden { display: none !important; }
   #loginErrBox {
-    display: none; background: rgba(239, 68, 68, 0.18); border: 1.5px solid #ef4444;
+    display: none; background: rgba(239, 68, 68, 0.2); border: 1.5px solid #ef4444;
     color: #fca5a5; padding: 10px 12px; border-radius: 10px; font-size: 13px;
-    font-weight: 700; margin-top: 10px; text-align: center;
+    font-weight: 800; margin-top: 12px; text-align: center;
+    animation: shakeErr 0.35s ease;
   }
-  /* Smooth Accordion inside each Tab */
+  @keyframes shakeErr {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* Smooth Accordion inside each tab */
   .sub-acc-card {
     border: 1.5px solid rgba(251,191,36,0.45) !important; border-radius: 16px !important;
     margin-bottom: 12px !important; overflow: hidden !important;
@@ -199,7 +211,7 @@
   .sub-acc-arr {
     width: 26px; height: 26px; border-radius: 50%; background: rgba(251,191,36,0.16);
     color: #fbbf24; display: flex; align-items: center; justify-content: center;
-    font-size: 11px; transition: transform 0.3s ease;
+    font-size: 11px; transition: transform 0.3s ease; flex-shrink: 0;
   }
   .sub-acc-card.open .sub-acc-arr { transform: rotate(180deg); background: #fbbf24; color: #000; }
   .sub-acc-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.32s cubic-bezier(0.4,0,0.2,1); }
@@ -207,15 +219,14 @@
   .sub-acc-body { overflow: hidden; }
   .sub-acc-in { padding: 12px 14px 14px; border-top: 1px solid rgba(251,191,36,0.18); }
 
-  /* Player Detail Modal (Niche nahi, seedha samne popup me khulega) */
-  #admPlayerDetailCard:not(.hidden) {
-    position: fixed !important; inset: 14px !important; z-index: 9999 !important;
-    margin: auto !important; max-width: 480px !important; max-height: 85vh !important;
-    overflow-y: auto !important; box-shadow: 0 0 0 100vmax rgba(0,0,0,0.82), 0 15px 40px rgba(0,0,0,0.9) !important;
-    border: 2px solid #fbbf24 !important; border-radius: 18px !important;
-    animation: popIn 0.25s ease !important;
+  /* Settings & Player Detail Modal (Niche nahi, seedha samne popup me khulega) */
+  #settingsCard:not(.hidden), #admPlayerDetailCard:not(.hidden) {
+    position: fixed !important; inset: 12px !important; z-index: 9999 !important;
+    margin: auto !important; max-width: 500px !important; max-height: 85vh !important;
+    overflow-y: auto !important; border: 2px solid #fbbf24 !important; border-radius: 18px !important;
+    box-shadow: 0 0 0 100vmax rgba(0,0,0,0.85), 0 15px 40px rgba(0,0,0,0.95) !important;
+    background: #12131a !important; display: block !important;
   }
-  @keyframes popIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 </style>
 
 </head>
@@ -275,7 +286,7 @@
       <h2 style="color:#fbbf24; font-size:21px; letter-spacing:1px; margin-bottom:4px;">NASH ADMIN PRO</h2>
       <p style="color:#94a3b8; font-size:12px; margin-bottom:18px;">🔐 Owner Security Verification Required</p>
       <input type="password" id="admLoginPassInput" placeholder="Enter Admin Password" onkeydown="if(event.key==='Enter') unlockAdminPanel()">
-      <button type="button" onclick="unlockAdminPanel()" style="margin-top:12px; font-size:15px;">🔓 UNLOCK ADMIN PANEL</button><div id="loginErrBox">❌ Galat Admin Password!</div>
+      <button type="button" onclick="unlockAdminPanel()" style="margin-top:12px; font-size:15px;">🔓 UNLOCK ADMIN PANEL</button><div id="loginErrBox">⚠️ Galat Admin Password!</div>
     </div>
   </div>
 
@@ -1244,32 +1255,55 @@ window.loadAdmUidRoster = async function() {
 document.addEventListener('DOMContentLoaded', function() { setTimeout(() => switchAdmSection('users'), 120); });
 </script>
 
-<script id="perfectAdminJs">
-  // Login error box update
-  const origAlert = window.alert;
+<script id="finalRoyalAdminJs">
+  // Realistic Wrong Password Error Sound Effect (Web Audio API)
+  function playErrorSound() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(190, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(95, ctx.currentTime + 0.28);
+      gain.gain.setValueAtTime(0.35, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.3);
+    } catch (e) {}
+  }
+
+  // Wrong Password Alert Override
+  const prevAlert = window.alert;
   window.alert = function(msg) {
     const errBox = document.getElementById('loginErrBox');
     const loginScr = document.getElementById('adminLoginScreen');
     if (errBox && loginScr && !loginScr.classList.contains('hidden') && String(msg).toLowerCase().includes('password')) {
+      playErrorSound();
       errBox.textContent = '⚠️ ' + msg;
+      errBox.style.display = 'none';
+      void errBox.offsetWidth;
       errBox.style.display = 'block';
       return;
     }
-    if (origAlert) origAlert(msg);
+    if (prevAlert) prevAlert(msg);
   };
 
-  // Har tab ke andar wale cards ko smooth accordion banana (bina tabs ko mix kiye)
-  function initCleanAccordions() {
-    document.querySelectorAll('#admDashboardBody .card').forEach((card, idx) => {
-      if (card.id === 'admSecRoster' || card.id === 'admPlayerDetailCard') return;
+  window.addEventListener('DOMContentLoaded', () => {
+    // 1. Har card ko smooth accordion me badalein AUR uski purani section classes (.adm-sec-*) safe rakhein
+    document.querySelectorAll('#admDashboardBody .card').forEach(card => {
+      if (card.id === 'admSecRoster' || card.id === 'admPlayerDetailCard' || card.id === 'settingsCard') return;
       const h3 = card.querySelector('h3');
       if (!h3) return;
 
-      // Wrapper banayein
       const wrapCard = document.createElement('div');
       wrapCard.className = 'sub-acc-card open';
+      // Purani saari classes (.adm-sec-users, .adm-sec-matches, .adm-sec-payments) copy karein
+      card.classList.forEach(cls => {
+        if (cls !== 'card') wrapCard.classList.add(cls);
+      });
       if (card.id) { wrapCard.id = card.id; card.removeAttribute('id'); }
-      if (card.classList.contains('hidden')) { wrapCard.classList.add('hidden'); card.classList.remove('hidden'); }
 
       const hd = document.createElement('div');
       hd.className = 'sub-acc-hd';
@@ -1279,7 +1313,6 @@ document.addEventListener('DOMContentLoaded', function() { setTimeout(() => swit
         wrapCard.classList.toggle('open');
       };
 
-      // Agar h3 ke bagal me Refresh button tha toh header me rakhein
       const h3Parent = h3.parentElement;
       if (h3Parent && h3Parent !== card && h3Parent.querySelector('button')) {
         const btn = h3Parent.querySelector('button');
@@ -1310,48 +1343,35 @@ document.addEventListener('DOMContentLoaded', function() { setTimeout(() => swit
       card.replaceWith(wrapCard);
     });
 
-    // Default Users tab active karein taaki sab apne-apne section me rahein
-    if (typeof switchAdmSection === 'function') {
-      switchAdmSection('users');
-    }
-  }
-
-  window.addEventListener('DOMContentLoaded', initCleanAccordions);
-</script>
-
-
-<style id="fullScreenAndSettingsFix">
-  .container { max-width: 100% !important; padding: 8px !important; }
-  .header { border-radius: 0 0 14px 14px !important; margin-bottom: 8px !important; }
-  /* Settings button dabane par seedha samne popup me khulega, niche nahi */
-  #settingsCard:not(.hidden) {
-    position: fixed !important; inset: 14px !important; z-index: 9999 !important;
-    margin: auto !important; max-width: 480px !important; max-height: 82vh !important;
-    overflow-y: auto !important; border: 2px solid #fbbf24 !important; border-radius: 18px !important;
-    box-shadow: 0 0 0 100vmax rgba(0,0,0,0.85), 0 15px 40px rgba(0,0,0,0.9) !important;
-    background: #12131a !important;
-  }
-</style>
-<script id="tabsAndRosterFix">
-  window.addEventListener('DOMContentLoaded', () => {
+    // 2. Settings popup me Close button lagayein
     const sCard = document.getElementById('settingsCard');
     if (sCard) {
-      sCard.classList.add('open');
-      const hd = sCard.querySelector('.sub-acc-hd');
-      if (hd && !hd.querySelector('.close-set-btn')) {
+      const sh3 = sCard.querySelector('h3');
+      if (sh3 && !sCard.querySelector('.close-set-btn')) {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;';
+        sh3.parentNode.insertBefore(row, sh3);
+        row.appendChild(sh3);
         const cBtn = document.createElement('button');
         cBtn.className = 'close-set-btn';
         cBtn.textContent = '✕ Close';
-        cBtn.style.cssText = 'width:auto;margin:0;padding:5px 10px;font-size:11px;background:#ef4444;color:#fff;border-radius:8px;border:none;font-weight:700;';
-        cBtn.onclick = (e) => { e.stopPropagation(); sCard.classList.add('hidden'); };
-        hd.appendChild(cBtn);
+        cBtn.style.cssText = 'width:auto;margin:0;padding:5px 11px;font-size:11.5px;background:#ef4444;color:#fff;border-radius:8px;border:none;font-weight:700;';
+        cBtn.onclick = () => sCard.classList.add('hidden');
+        row.appendChild(cBtn);
       }
     }
+
+    // 3. Roster tab click par Joined UIDs & Game Name auto-load karwayein
     const navRoster = document.getElementById('admNavRoster');
     if (navRoster) {
       navRoster.addEventListener('click', () => {
         if (typeof loadAdmUidRoster === 'function') loadAdmUidRoster();
       });
+    }
+
+    // 4. Default Users tab active karein
+    if (typeof switchAdmSection === 'function') {
+      switchAdmSection('users');
     }
   });
 </script>
