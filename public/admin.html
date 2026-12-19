@@ -1867,5 +1867,34 @@ window.addEventListener("load", () => {
   }, 250);
 </script>
 
+<script id="sendPrizeExactGreenGlowJs">
+setInterval(()=>{
+  const prizeBox=document.getElementById("winUserSelect")?.closest(".sub-acc-card");
+  if(!prizeBox)return;
+  const topBanner=prizeBox.querySelector("#winUsersList")?.parentElement?.firstElementChild;
+  if(topBanner && topBanner.textContent.includes("SELECTED")){
+    topBanner.style.background="linear-gradient(135deg, rgba(16, 185, 129, 0.32), rgba(245, 158, 11, 0.16))";
+    topBanner.style.border="2px solid #10b981";
+    topBanner.style.boxShadow="0 0 20px rgba(16, 185, 129, 0.45), inset 0 0 12px rgba(16, 185, 129, 0.22)";
+    topBanner.style.borderRadius="14px";
+    const badge=topBanner.querySelector("div > div:first-child");
+    if(badge){badge.style.background="#10b981";badge.style.color="#fff";badge.style.padding="2px 7px";badge.style.borderRadius="6px";badge.style.display="inline-block";}
+  }
+  const list=document.getElementById("winUsersList");
+  if(list){
+    Array.from(list.children).forEach(card=>{
+      const isSel=card.textContent.includes("SELECTED");
+      if(isSel){
+        card.style.setProperty("background","linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(245, 158, 11, 0.18))","important");
+        card.style.setProperty("border","2.5px solid #10b981","important");
+        card.style.setProperty("box-shadow","0 0 20px rgba(16, 185, 129, 0.55), inset 0 0 14px rgba(16, 185, 129, 0.25)","important");
+        card.style.setProperty("border-radius","14px","important");
+        const pill=Array.from(card.querySelectorAll("div,span")).find(x=>x.textContent.trim().includes("SELECTED"));
+        if(pill){pill.style.cssText="margin-top:3px;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:900;background:#10b981;color:#fff;box-shadow:0 0 10px #10b981;display:inline-block;";}
+      }
+    });
+  }
+},250);
+</script>
 </body>
 </html>
