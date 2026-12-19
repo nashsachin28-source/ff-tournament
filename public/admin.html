@@ -1419,5 +1419,74 @@ document.addEventListener("click",function(e){
   });
 </script>
 
+
+<script id="nashRealtimeAutoSyncJs">
+  function playNewAlertPing() {
+    try {
+      const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(880, c.currentTime); o.frequency.setValueAtTime(1174, c.currentTime + 0.12);
+      g.gain.setValueAtTime(0.25, c.currentTime); g.gain.exponentialRampToValueAtTime(0.01, c.currentTime + 0.35);
+      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.35);
+    } catch (e) {}
+  }
+
+  window._lastPendingCount = null;
+  window._lastTotalJoined = null;
+
+  async function runRealtimeSync() {
+    const loginScr = document.getElementById('adminLoginScreen');
+    if (loginScr && !loginScr.classList.contains('hidden')) return;
+    if (document.hidden) return;
+    const activeEl = document.activeElement;
+    if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT' || activeEl.tagName === 'TEXTAREA')) return;
+
+    try {
+      const pass = localStorage.getItem('nash_admin_pass') || '';
+      if (!pass) return;
+      const res = await fetch('/api/admin/data?t=' + Date.now(), { headers: { 'x-admin-pass': pass } });
+      if (!res.ok) return;
+      const data = await res.json();
+
+      const txns = data.transactions || [];
+      const pending = txns.filter(t => !t.status || t.status === 'Pending');
+      const matches = data.matches || [];
+      const totalJoined = matches.reduce((s, m) => s + ((m.joinedUsers || m.joinedPlayers || []).length), 0);
+
+      const btnPend = document.getElementById('btnSubPending');
+      if (btnPend) {
+        btnPend.innerHTML = pending.length > 0
+          ? '⏳ Pending Requests <span style="background:#ef4444;color:#fff;padding:2px 7px;border-radius:10px;font-size:11px;margin-left:4px;">' + pending.length + '</span>'
+          : '⏳ Pending Requests';
+      }
+
+      const hasNewTxn = window._lastPendingCount !== null && pending.length > window._lastPendingCount;
+      const hasNewJoin = window._lastTotalJoined !== null && totalJoined > window._lastTotalJoined;
+
+      if (hasNewTxn || hasNewJoin || pending.length !== window._lastPendingCount || totalJoined !== window._lastTotalJoined) {
+        if (hasNewTxn) {
+          playNewAlertPing();
+          if (typeof showRoyalToast === 'function') showRoyalToast('🔔 Nayi Deposit / Withdraw Request Aayi Hai!');
+        } else if (hasNewJoin) {
+          playNewAlertPing();
+          if (typeof showRoyalToast === 'function') showRoyalToast('🎮 Kisi Player ne Match Join Kiya Hai!');
+        }
+
+        if (typeof loadAdminData === 'function') await loadAdminData();
+        const rBox = document.getElementById('admSecRoster');
+        if (rBox && rBox.style.display !== 'none' && typeof loadAdmUidRoster === 'function') {
+          await loadAdmUidRoster();
+        }
+      }
+
+      window._lastPendingCount = pending.length;
+      window._lastTotalJoined = totalJoined;
+    } catch (e) {}
+  }
+
+  window.addEventListener('load', () => {
+    setInterval(runRealtimeSync, 1500);
+  });
+</script>
+
 </body>
 </html>
