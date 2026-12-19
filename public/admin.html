@@ -1897,50 +1897,46 @@ setInterval(()=>{
 },250);
 </script>
 
-<script id="moveModeMatchesAndCoinJs">
-function relocateModeMatchesUnderPosters() {
-  const modesView = document.getElementById("admModesView");
-  const insideView = document.getElementById("admInsideModeView");
-  if (!modesView || !insideView) return;
-  const h3 = Array.from(insideView.querySelectorAll("h3")).find(x => x.textContent.includes("MODE MATCHES"));
-  if (!h3) return;
-  const matchSection = h3.closest(".sub-acc-card") || h3.parentElement;
-  if (matchSection && matchSection.parentElement !== modesView) {
-    matchSection.style.marginTop = "14px";
-    matchSection.style.display = "block";
-    modesView.appendChild(matchSection);
-  }
-  // Saare matches visible rakhein
-  const list = document.getElementById("admModeMatchesList") || matchSection;
-  if (list) {
-    Array.from(list.querySelectorAll("div")).forEach(d => {
-      if (d.style.display === "none" && d.textContent.includes("Update ID/Pass")) d.style.display = "block";
+
+<script id="entryAndPostersListJs">
+function updateRosterEntryAndMatches() {
+  // 1. Roster tab me har match par "Entry: ₹5" dikhana
+  const box = document.getElementById("admUidRosterList");
+  if (box) {
+    box.querySelectorAll(".r-match-card").forEach((c, i) => {
+      if (c.querySelector(".r-entry-tag")) return;
+      const head = c.querySelector(".r-match-head");
+      if (!head) return;
+      const infoCol = head.children[1];
+      if (!infoCol) return;
+      const raw = (infoCol.textContent || "").toLowerCase();
+      const m = (window._mc || []).find(x => x.title && raw.includes(x.title.trim().toLowerCase())) || (window._mc || [])[i];
+      const fee = m ? (m.entryFee ?? m.entry ?? m.fee ?? 0) : 0;
+      const subLine = infoCol.querySelector("div:last-child") || infoCol;
+      const tag = document.createElement("span");
+      tag.className = "r-entry-tag";
+      tag.textContent = " • Entry: ₹" + fee;
+      tag.style.cssText = "color:#fbbf24;font-weight:800;font-size:11.5px;";
+      subLine.appendChild(tag);
     });
   }
-}
-function addEntryCoinToRoster() {
-  const box = document.getElementById("admUidRosterList");
-  if (!box) return;
-  box.querySelectorAll(".r-match-card").forEach((c, i) => {
-    if (c.querySelector(".r-coin-pill")) return;
-    const titleBox = c.querySelector(".r-match-head > div:nth-child(2)");
-    if (!titleBox) return;
-    const rawTitle = (titleBox.querySelector("b,strong")?.textContent || titleBox.textContent || "").trim().toLowerCase();
-    const m = (window._mc || []).find(x => x.title && rawTitle.includes(x.title.trim().toLowerCase())) || (window._mc || [])[i];
-    const fee = m ? (m.entryFee ?? m.entry ?? m.fee ?? 0) : 0;
-    const pill = document.createElement("span");
-    pill.className = "r-coin-pill";
-    pill.textContent = "🪙 ₹" + fee;
-    pill.style.cssText = "display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:10px;font-size:11px;font-weight:900;background:rgba(251,191,36,0.18);color:#fbbf24;border:1px solid rgba(251,191,36,0.45);flex-shrink:0;white-space:nowrap;";
-    const joinBadge = titleBox.querySelector("span:last-child");
-    if (joinBadge) titleBox.insertBefore(pill, joinBadge);
-    else titleBox.appendChild(pill);
-  });
+  // 2. MODE MATCHES box ko 4 Posters ke thik niche dikhana
+  const modesView = document.getElementById("admModesView");
+  const insideView = document.getElementById("admInsideModeView");
+  if (modesView && insideView) {
+    const labelEl = Array.from(insideView.querySelectorAll("div, h3, h4, span")).find(el => el.children.length === 0 && el.textContent.includes("MODE MATCHES"));
+    if (labelEl) {
+      const sec = labelEl.closest(".sub-acc-card") || labelEl.parentElement;
+      if (sec && sec.parentElement !== modesView) {
+        sec.style.marginTop = "14px";
+        sec.style.display = "block";
+        modesView.appendChild(sec);
+      }
+    }
+  }
 }
 window.addEventListener("load", () => {
-  relocateModeMatchesUnderPosters();
-  setInterval(relocateModeMatchesUnderPosters, 400);
-  setInterval(addEntryCoinToRoster, 350);
+  setInterval(updateRosterEntryAndMatches, 300);
 });
 </script>
 </body>
