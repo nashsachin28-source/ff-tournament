@@ -2109,5 +2109,37 @@ function styleCreateFormByMode() {
 }
 window.addEventListener("load", () => setInterval(styleCreateFormByMode, 300));
 </script>
+<script id="nash12HourFormatJs">
+function fmt12Hour(str) {
+  return String(str).replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b(?!\s*[APap][Mm])/g, (_, hStr, mStr) => {
+    let h = parseInt(hStr, 10);
+    const ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    return h + ":" + mStr + " " + ampm;
+  });
+}
+function convertAllTimesTo12Hour() {
+  // 1. Match Time dropdown options ko 12-hour (8:00 PM) me badalein
+  document.querySelectorAll("select option").forEach(opt => {
+    if (/\b([01]?\d|2[0-3]):([0-5]\d)\b(?!\s*[APap][Mm])/.test(opt.textContent)) {
+      opt.textContent = fmt12Hour(opt.textContent);
+    }
+  });
+  // 2. Screen par dikhne wale saare 20:00 jaise time ko 8:00 PM me badalein
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  let node;
+  while ((node = walker.nextNode())) {
+    const p = node.parentElement;
+    if (!p || p.tagName === "SCRIPT" || p.tagName === "STYLE" || p.tagName === "OPTION" || p.tagName === "TEXTAREA") continue;
+    if (/\b([01]?\d|2[0-3]):([0-5]\d)\b(?!\s*[APap][Mm])/.test(node.nodeValue)) {
+      node.nodeValue = fmt12Hour(node.nodeValue);
+    }
+  }
+}
+window.addEventListener("load", () => {
+  convertAllTimesTo12Hour();
+  setInterval(convertAllTimesTo12Hour, 400);
+});
+</script>
 </body>
 </html>
