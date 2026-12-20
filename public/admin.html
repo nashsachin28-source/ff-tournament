@@ -2142,26 +2142,34 @@ window.addEventListener("load", () => {
 });
 </script>
 
-<script id="perfectCutCloneJs">
+
+<script id="exactCutCloneFromPrizeJs">
+function findPrizeCardsContainer() {
+  const prizeCard = document.getElementById("winUserSelect")?.closest(".sub-acc-card");
+  if (!prizeCard) return null;
+  const tapEl = Array.from(prizeCard.querySelectorAll("div, span")).find(el => /tap select|selected/i.test(el.textContent.trim()));
+  return tapEl ? tapEl.closest("div[onclick]")?.parentElement : null;
+}
 window.renderCutUsersList = function() {
-  const prizeList = document.getElementById("winUsersList");
   const cutList = document.getElementById("cutUsersListBox");
-  if (!prizeList || !cutList) return;
+  const prizeContainer = findPrizeCardsContainer();
+  if (!cutList || !prizeContainer) return;
   const q = (document.getElementById("cutSearchInput")?.value || "").toLowerCase().trim();
-  const cards = Array.from(prizeList.children).filter(el => el.tagName === "DIV");
-  if (!cards.length) {
-    cutList.innerHTML = "<p style=\"color:#94a3b8;font-size:12.5px;text-align:center;margin:10px 0;\">Players load ho rahe hain...</p>";
-    return;
-  }
+  const origCards = Array.from(prizeContainer.children).filter(el => el.tagName === "DIV");
   cutList.innerHTML = "";
-  cards.forEach((origCard, idx) => {
+  origCards.forEach((origCard, idx) => {
     const txt = (origCard.textContent || "").toLowerCase();
     if (q && !txt.includes(q)) return;
-    const u = (window._nashUsersCache || [])[idx];
-    const uid = u ? String(u.id) : (origCard.getAttribute("onclick") || "").match(/['"]([a-zA-Z0-9_-]+)['"]/)?.[1] || "";
+    const rawOnclick = origCard.getAttribute("onclick") || "";
+    const mId = rawOnclick.match(/['"]([a-zA-Z0-9_-]+)['"]/);
+    const uid = mId ? mId[1] : ((window._nashUsersCache || [])[idx]?.id || "");
     const clone = origCard.cloneNode(true);
     clone.removeAttribute("onclick");
     clone.classList.remove("nash-selected-card");
+    clone.style.removeProperty("background");
+    clone.style.removeProperty("border");
+    clone.style.removeProperty("box-shadow");
+    clone.style.cssText += ";display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;margin-bottom:8px;border-radius:14px;cursor:pointer;background:#0d0f17;border:1px solid rgba(251,191,36,0.28);";
     const isSel = uid && String(window._cutSelectedUid) === String(uid);
     const pill = Array.from(clone.querySelectorAll("div,span")).find(x => /tap select|selected/i.test(x.textContent.trim()));
     if (isSel) {
@@ -2171,9 +2179,11 @@ window.renderCutUsersList = function() {
       if (pill) { pill.textContent = "TAP SELECT"; pill.style.cssText = "margin-top:3px;font-size:10px;font-weight:800;color:#fbbf24;"; }
     }
     clone.onclick = function() {
-      const nameLine = clone.querySelector("div > div:first-child")?.textContent || "Player";
-      const balTxt = (clone.textContent.match(/₹\s*(\d+)/) || [])[1] || (u ? u.wallet : 0);
-      pickCutUser(uid, nameLine.trim(), "", Number(balTxt));
+      const nameEl = clone.querySelector("div > div:first-child");
+      const nameTxt = nameEl ? nameEl.textContent.trim() : "Player";
+      const balMatch = clone.textContent.match(/₹\s*(\d+)/);
+      const bal = balMatch ? Number(balMatch[1]) : 0;
+      pickCutUser(uid, nameTxt, "", bal);
     };
     cutList.appendChild(clone);
   });
@@ -2182,7 +2192,7 @@ window.addEventListener("load", () => {
   setInterval(() => {
     const cutCard = document.getElementById("cutMoneyAccCard");
     if (cutCard && cutCard.style.display !== "none") renderCutUsersList();
-  }, 400);
+  }, 350);
 });
 </script>
 </body>
