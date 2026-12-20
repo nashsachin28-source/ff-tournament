@@ -1662,5 +1662,45 @@ setInterval(async () => {
   } catch (e) {}
 }, 1000);
 </script>
+<script id="nashLiveUserWalletSyncJs">
+async function syncUserWalletLive() {
+  if (document.hidden) return;
+  try {
+    let cur = null;
+    try { cur = JSON.parse(localStorage.getItem("nash_user") || localStorage.getItem("user") || "null"); } catch (e) {}
+    const uid = cur?.id || localStorage.getItem("nash_user_id") || localStorage.getItem("userId") || "";
+    const phone = cur?.phone || localStorage.getItem("nash_user_phone") || "";
+    if (!uid && !phone) return;
+    const r = await fetch("/api/user/refresh", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: uid, phone: phone }) });
+    let u = null;
+    if (r.ok) { const d = await r.json(); u = d.user || d; }
+    if (!u || typeof u.wallet === "undefined") {
+      const r2 = await fetch("/api/user/" + encodeURIComponent(uid) + "?t=" + Date.now());
+      if (r2.ok) { const d2 = await r2.json(); u = d2.user || d2; }
+    }
+    if (u && typeof u.wallet !== "undefined") {
+      const newBal = Number(u.wallet) || 0;
+      ["userWallet", "walletBal", "headerWallet", "topWallet", "uWallet", "profileWallet"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = "₹" + newBal;
+      });
+      document.querySelectorAll("header span, header div, .header span, .header div").forEach(el => {
+        if (el.children.length === 0 && /^₹\s*\d+/.test(el.textContent.trim())) {
+          el.textContent = "₹" + newBal;
+        }
+      });
+      if (cur && Number(cur.wallet) !== newBal) {
+        cur.wallet = newBal;
+        localStorage.setItem("nash_user", JSON.stringify(cur));
+        if (typeof loadUserData === "function") loadUserData();
+      }
+    }
+  } catch (e) {}
+}
+window.addEventListener("load", () => {
+  syncUserWalletLive();
+  setInterval(syncUserWalletLive, 1200);
+});
+</script>
 </body>
 </html>
