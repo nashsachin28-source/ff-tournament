@@ -309,6 +309,7 @@ app.post('/api/join-match', (req, res) => {
   match.joinedUsers.push(userId);
   db.transactions.push({ id: 'T' + Date.now(), userId: user.id, userName: user.name, userPhone: user.phone, type: 'Match Entry', amount: match.entryFee, status: 'Approved', date: new Date().toLocaleString() });
   writeDB(db);
+  broadcastMatchPush(db.matches[db.matches.length - 1]);
   res.json({ message: 'Match successfully join ho gaya!' });
 });
 
@@ -509,6 +510,33 @@ app.post('/api/admin/cut-money', (req, res) => {
   db.transactions.push({ id: 'TXN-' + Date.now(), userId: u.id, userName: u.name, userPhone: u.phone, type: 'Admin Cut', amount, status: 'Approved', date: new Date().toLocaleString() });
   writeDB(db);
   res.json({ message: '💸 ₹' + amount + ' ' + u.name + ' ke wallet se cut ho gaya!' });
+});
+const webpush = require('web-push');
+const VAPID_PUBLIC = 'BLjIceG987pnDt9F61Xou2dmONmrB8aCUOjdkZZZVGpZj92pAd9IS2kq6eRvD-V7Rdl0z8cod2rVvua6DcIDBqI';
+const VAPID_PRIVATE = '0bCOe0J00eZMr71cG_k7rLbFuY0HoXg6P81Gyo_wGoY';
+webpush.setVapidDetails('mailto:admin@nashscrims.com', VAPID_PUBLIC, VAPID_PRIVATE);
+function broadcastMatchPush(m) {
+  const db = readDB();
+  const subs = db.pushSubs || [];
+  if (!subs.length) return;
+  const modeName = String(m.mode || m.category || 'Tournament').toUpperCase();
+  const payload = JSON.stringify({
+    title: '🔥 NEW ' + modeName + ' MATCH LIVE!',
+    body: (m.title || 'Match') + ' • Entry: ₹' + (m.entryFee || 0) + ' | Prize: ₹' + (m.prizePool || 0) + ' • Time: ' + (m.time || '')
+  });
+  subs.forEach(sub => webpush.sendNotification(sub, payload).catch(() => {}));
+}
+app.get('/api/vapid-key', (req, res) => res.json({ key: VAPID_PUBLIC }));
+app.post('/api/push-subscribe', (req, res) => {
+  const sub = req.body;
+  if (!sub || !sub.endpoint) return res.status(400).json({ ok: false });
+  const db = readDB();
+  if (!db.pushSubs) db.pushSubs = [];
+  if (!db.pushSubs.some(x => x.endpoint === sub.endpoint)) {
+    db.pushSubs.push(sub);
+    writeDB(db);
+  }
+  res.json({ ok: true });
 });
 app.post('/api/admin/matches', (req, res) => {
   const db = readDB();

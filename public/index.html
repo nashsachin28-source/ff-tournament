@@ -1588,5 +1588,35 @@ async function pollAppMatches1s() {
 }
 window.addEventListener("load", () => setInterval(pollAppMatches1s, 250));
 </script>
+<script id="nashWebPushClientJs">
+function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+  return outputArray;
+}
+async function enableNashPushAlerts() {
+  try {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    const reg = await navigator.serviceWorker.register("/sw.js");
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") return;
+    const r = await fetch("/api/vapid-key");
+    const { key } = await r.json();
+    if (!key) return;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(key) });
+    }
+    await fetch("/api/push-subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sub) });
+  } catch (e) {}
+}
+window.addEventListener("load", () => {
+  setTimeout(enableNashPushAlerts, 1500);
+  document.addEventListener("click", () => { if (Notification.permission === "default") enableNashPushAlerts(); }, { once: true });
+});
+</script>
 </body>
 </html>
