@@ -2141,40 +2141,48 @@ window.addEventListener("load", () => {
   setInterval(convertAllTimesTo12Hour, 400);
 });
 </script>
-<script id="perfectCutAndAvatarSyncJs">
-function syncCutListFromPrizeList() {
+
+<script id="perfectCutCloneJs">
+window.renderCutUsersList = function() {
   const prizeList = document.getElementById("winUsersList");
   const cutList = document.getElementById("cutUsersListBox");
   if (!prizeList || !cutList) return;
   const q = (document.getElementById("cutSearchInput")?.value || "").toLowerCase().trim();
-  const users = window._nashUsersCache || [];
-  if (!users.length) return;
-  // Send Prize ke cards se asli avatar URLs nikal lein
-  const avatarMap = {};
-  Array.from(prizeList.children).forEach((card, idx) => {
-    const img = card.querySelector("img");
-    if (img && img.src && users[idx]) avatarMap[String(users[idx].id)] = img.src;
+  const cards = Array.from(prizeList.children).filter(el => el.tagName === "DIV");
+  if (!cards.length) {
+    cutList.innerHTML = "<p style=\"color:#94a3b8;font-size:12.5px;text-align:center;margin:10px 0;\">Players load ho rahe hain...</p>";
+    return;
+  }
+  cutList.innerHTML = "";
+  cards.forEach((origCard, idx) => {
+    const txt = (origCard.textContent || "").toLowerCase();
+    if (q && !txt.includes(q)) return;
+    const u = (window._nashUsersCache || [])[idx];
+    const uid = u ? String(u.id) : (origCard.getAttribute("onclick") || "").match(/['"]([a-zA-Z0-9_-]+)['"]/)?.[1] || "";
+    const clone = origCard.cloneNode(true);
+    clone.removeAttribute("onclick");
+    clone.classList.remove("nash-selected-card");
+    const isSel = uid && String(window._cutSelectedUid) === String(uid);
+    const pill = Array.from(clone.querySelectorAll("div,span")).find(x => /tap select|selected/i.test(x.textContent.trim()));
+    if (isSel) {
+      clone.classList.add("nash-cut-selected-card");
+      if (pill) { pill.textContent = "✅ SELECTED"; pill.style.cssText = "margin-top:3px;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:900;background:#ef4444;color:#fff;box-shadow:0 0 10px #ef4444;display:inline-block;"; }
+    } else {
+      if (pill) { pill.textContent = "TAP SELECT"; pill.style.cssText = "margin-top:3px;font-size:10px;font-weight:800;color:#fbbf24;"; }
+    }
+    clone.onclick = function() {
+      const nameLine = clone.querySelector("div > div:first-child")?.textContent || "Player";
+      const balTxt = (clone.textContent.match(/₹\s*(\d+)/) || [])[1] || (u ? u.wallet : 0);
+      pickCutUser(uid, nameLine.trim(), "", Number(balTxt));
+    };
+    cutList.appendChild(clone);
   });
-  const filtered = users.filter(u => !q || (u.name || "").toLowerCase().includes(q) || (u.ffName || "").toLowerCase().includes(q) || (u.ffUid || "").toLowerCase().includes(q) || (u.phone || "").includes(q));
-  cutList.innerHTML = filtered.map(u => {
-    const sel = String(window._cutSelectedUid) === String(u.id);
-    const av = avatarMap[String(u.id)] || u.pic || u.avatar || u.photo || "/logo.png";
-    const sN = (u.name || "Player").replace(/'/g, "");
-    const sF = (u.ffName || "").replace(/'/g, "");
-    return "<div onclick=\"pickCutUser('" + u.id + "','" + sN + "','" + sF + "'," + (u.wallet || 0) + ")\" class=\"" + (sel ? "nash-cut-selected-card" : "") + "\" style=\"display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;margin-bottom:8px;border-radius:14px;cursor:pointer;background:#0d0f17;border:1px solid rgba(251,191,36,0.28);\">" +
-      "<img src=\"" + av + "\" onerror=\"this.src='/logo.png'\" style=\"width:42px;height:42px;border-radius:50%;border:1.5px solid #fbbf24;object-fit:cover;flex-shrink:0;\">" +
-      "<div style=\"flex:1;min-width:0;\"><div style=\"font-weight:800;font-size:13.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">" + (u.name || "Player") + (u.ffName ? " <span style=\"color:#fbbf24;\">(" + u.ffName + ")</span>" : "") + "</div>" +
-      "<div style=\"font-size:11px;color:#94a3b8;margin-top:2px;\">🎮 UID: <span style=\"color:#38bdf8;font-family:monospace;\">" + (u.ffUid || "N/A") + "</span> • 📱 " + (u.phone || "") + "</div></div>" +
-      "<div style=\"text-align:right;flex-shrink:0;\"><div style=\"font-weight:800;color:#10b981;font-size:14px;\">₹" + (u.wallet || 0) + "</div>" +
-      "<div style=\"margin-top:3px;padding:2px 7px;border-radius:6px;font-size:10px;font-weight:900;" + (sel ? "background:#ef4444;color:#fff;box-shadow:0 0 10px #ef4444;" : "color:#fbbf24;") + "\">" + (sel ? "✅ SELECTED" : "TAP SELECT") + "</div></div></div>";
-  }).join("");
-}
-window.renderCutUsersList = syncCutListFromPrizeList;
+};
 window.addEventListener("load", () => {
   setInterval(() => {
     const cutCard = document.getElementById("cutMoneyAccCard");
-    if (cutCard && cutCard.style.display !== "none") syncCutListFromPrizeList();
-  }, 500);
+    if (cutCard && cutCard.style.display !== "none") renderCutUsersList();
+  }, 400);
 });
 </script>
 </body>

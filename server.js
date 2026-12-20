@@ -565,6 +565,13 @@ app.post('/api/admin/matches', (req, res) => {
 });
 
 
+app.post('/api/user/refresh', (req, res) => {
+  const db = readDB();
+  const { userId, phone } = req.body || {};
+  const u = (db.users || []).find(x => (userId && String(x.id) === String(userId)) || (phone && String(x.phone) === String(phone)));
+  if (!u) return res.status(404).json({ message: 'User not found' });
+  res.json({ user: u });
+});
 app.get('/api/matches', (req, res) => {
   const db = readDB();
   let changed = false;
