@@ -513,14 +513,14 @@ app.post('/api/admin/cut-money', (req, res) => {
 app.post('/api/admin/matches', (req, res) => {
   const db = readDB();
   if ((req.headers['x-admin-pass'] || '') !== db.settings.adminPass) return res.status(401).json({ message: 'Unauthorized' });
-  const { title, mode, entryFee, prizePool, totalSlots, slots, map, time, roomId, roomPass } = req.body;
+  const { title, mode, category, type, entryFee, prizePool, totalSlots, slots, map, time, roomId, roomPass } = req.body;
   if (!title) return res.status(400).json({ message: 'Match Title daalein!' });
   const s = Number(totalSlots || slots) || 48;
   if (!db.matches) db.matches = [];
   db.matches.push({
     id: 'M-' + Date.now(),
     title: String(title).trim(),
-    mode: String(mode || 'Battle Royal').trim(), category: String(mode || 'Battle Royal').trim(),
+    mode: String(mode || category || type || 'Battle Royal').trim(), category: String(mode || category || type || 'Battle Royal').trim(),
     entryFee: Number(entryFee) || 0,
     prizePool: Number(prizePool) || 0,
     totalSlots: s,
