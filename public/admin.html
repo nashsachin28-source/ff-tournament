@@ -2183,5 +2183,49 @@ async function renderCutDirect(){
 window.renderCutUsersList=renderCutDirect;
 window.addEventListener("load",()=>{renderCutDirect();setInterval(()=>{const c=document.getElementById("cutMoneyAccCard");if(c&&c.style.display!=="none")renderCutDirect();},800);});
 </script>
+<script id="nashHideBlockedInPaymentsJs">
+function isUserCurrentlyBlocked(u) {
+  if (!u) return false;
+  if (u.blocked === true || u.isBlocked === true || u.banned === true || String(u.status || "").toLowerCase() === "blocked") return true;
+  const until = Number(u.blockUntil || u.blockedUntil || u.banUntil || 0);
+  if (until && until > Date.now()) return true;
+  return false;
+}
+function filterBlockedFromPayments() {
+  const users = window._allCutUsers || window._nashUsersCache || [];
+  if (!users.length) return;
+  const blockedSet = new Set();
+  users.forEach(u => {
+    if (isUserCurrentlyBlocked(u)) {
+      if (u.id) blockedSet.add(String(u.id));
+      if (u.phone) blockedSet.add(String(u.phone));
+    }
+  });
+  // 1. Cut Money list me blocked players ko hide karein
+  const cutBox = document.getElementById("cutUsersListBox");
+  if (cutBox) {
+    Array.from(cutBox.children).forEach(card => {
+      const txt = card.textContent || "";
+      const isBlk = Array.from(blockedSet).some(key => key.length >= 6 && txt.includes(key));
+      card.style.display = isBlk ? "none" : "flex";
+    });
+  }
+  // 2. Send Prize list me blocked players ko hide karein
+  const prizeCard = document.getElementById("winUserSelect")?.closest(".sub-acc-card");
+  if (prizeCard) {
+    prizeCard.querySelectorAll("div").forEach(card => {
+      if (!card.textContent.includes("UID:")) return;
+      if (card.querySelector("div")?.textContent.includes("UID:")) return;
+      const txt = card.textContent || "";
+      const isBlk = Array.from(blockedSet).some(key => key.length >= 6 && txt.includes(key));
+      if (isBlk) card.style.display = "none";
+      else if (card.style.display === "none") card.style.display = "";
+    });
+  }
+}
+window.addEventListener("load", () => {
+  setInterval(filterBlockedFromPayments, 300);
+});
+</script>
 </body>
 </html>
