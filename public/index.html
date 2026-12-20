@@ -217,6 +217,26 @@
 </style>
   <script src="https://cloudflare.com"></script>
   <link rel="preload" as="image" href="/modes.png">
+<style id="royalModeRulesCss">
+  .nash-rules-box { margin: 10px 0 14px; border-radius: 16px; overflow: hidden; background: linear-gradient(145deg, rgba(22,26,42,0.96), rgba(11,14,24,0.98)); border: 1.5px solid #fbbf24; box-shadow: 0 8px 24px rgba(251,191,36,0.18); }
+  .nash-rules-hd { padding: 13px 15px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; background: linear-gradient(90deg, rgba(251,191,36,0.18), rgba(56,189,248,0.1)); }
+  .nash-rules-arr { width: 26px; height: 26px; border-radius: 50%; background: rgba(251,191,36,0.2); color: #fbbf24; display: flex; align-items: center; justify-content: center; font-size: 11px; transition: transform 0.3s ease; flex-shrink: 0; }
+  .nash-rules-box.open .nash-rules-arr { transform: rotate(180deg); background: #fbbf24; color: #09090b; }
+  .nash-rules-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.32s cubic-bezier(0.4,0,0.2,1); }
+  .nash-rules-box.open .nash-rules-wrap { grid-template-rows: 1fr; }
+  .nash-rules-body { overflow: hidden; }
+  .nash-rules-in { padding: 13px 14px 15px; border-top: 1px solid rgba(251,191,36,0.22); font-size: 12.5px; line-height: 1.65; color: #e2e8f0; }
+  .nr-sec-title { font-weight: 900; font-size: 12.5px; color: #fbbf24; margin: 10px 0 5px; display: flex; align-items: center; gap: 6px; }
+  .nr-sec-title.red { color: #f87171; }
+  .nr-sec-title.green { color: #34d399; }
+  .nr-sec-title.cyan { color: #38bdf8; }
+  .nr-pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .nr-pill { padding: 3px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 800; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: #fff; }
+  .nr-pill.ban { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+  .nr-pill.ok { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.45); color: #6ee7b7; }
+  .nr-list { margin: 0; padding-left: 4px; list-style: none; }
+  .nr-list li { margin-bottom: 5px; color: #cbd5e1; }
+</style>
 </head>
 <body>
 
@@ -1504,6 +1524,32 @@ function convertAllTimesTo12Hour() {
 window.addEventListener("load", () => {
   convertAllTimesTo12Hour();
   setInterval(convertAllTimesTo12Hour, 400);
+});
+</script>
+<script id="royalModeRulesJs">
+const NASH_MODE_RULES = {
+  br: { title: "🔥 BATTLE ROYALE (BR) — RULES", body: "<div class=\"nr-pill-row\"><span class=\"nr-pill\">🎮 Solo / Duo / Squad</span><span class=\"nr-pill\">🔫 Body / Limited / All</span><span class=\"nr-pill\">👤 All Characters</span><span class=\"nr-pill ok\">📊 Level 30+</span></div><div class=\"nr-sec-title\">📌 Important Rules:</div><ul class=\"nr-list\"><li>🕒 Room ID & Pass match se <b>10 min pehle</b> milega.</li><li>⚡ ID & Pass ke <b>10 min ke andar</b> join karna mandatory hai.</li><li>💰 Match ke <b>1 hour ke andar</b> winning prize milega.</li><li>🚫 Hack/Panel/Cheat use karne par account <b>permanently block</b> hoga.</li></ul>" },
+  cs: { title: "⚔️ CLASH SQUAD (CS) — RULES", body: "<div class=\"nr-pill-row\"><span class=\"nr-pill\">🎮 Only 4 VS 4</span><span class=\"nr-pill\">🔫 Body / Limited Only</span><span class=\"nr-pill\">🔄 Rounds: 7</span><span class=\"nr-pill\">👤 Body Char: All Allowed</span></div><div class=\"nr-sec-title red\">🚫 Banned Characters:</div><div class=\"nr-pill-row\"><span class=\"nr-pill ban\">Dimitri</span><span class=\"nr-pill ban\">Sonia</span></div><div class=\"nr-sec-title green\">✅ Allowed Features:</div><div class=\"nr-pill-row\"><span class=\"nr-pill ok\">Zone Pack</span><span class=\"nr-pill ok\">High Ground</span><span class=\"nr-pill ok\">Gloo Break</span><span class=\"nr-pill ok\">Gloo Jump</span></div><div class=\"nr-sec-title\">📌 Important Rules:</div><ul class=\"nr-list\"><li>📊 Minimum ID Level: <b>30+</b></li><li>🕒 Room ID & Pass match se <b>10 min pehle</b> milega.</li><li>⚡ Pass ke <b>10 min ke andar</b> join karna mandatory hai.</li><li>💰 Winning Prize <b>1 hour ke andar</b> mil jayega.</li><li>🚫 Hack/Panel/Cheat = <b>Permanent Block</b>.</li></ul>" },
+  lw: { title: "💀 LONE WOLF (LW) — RULES", body: "<div class=\"nr-pill-row\"><span class=\"nr-pill\">🎮 1 VS 1 / 2 VS 2</span><span class=\"nr-pill\">🔫 LW Type</span><span class=\"nr-pill\">🎯 Limited / Unlimited</span><span class=\"nr-pill\">🔄 Rounds: 9</span></div><div class=\"nr-sec-title red\">🚫 Banned Characters:</div><div class=\"nr-pill-row\"><span class=\"nr-pill ban\">Dimitri</span><span class=\"nr-pill ban\">Sonia</span><span class=\"nr-pill ban\">Ryden</span><span class=\"nr-pill ban\">Orion</span></div><div class=\"nr-sec-title green\">✅ Allowed:</div><div class=\"nr-pill-row\"><span class=\"nr-pill ok\">Gloo Jump</span></div><div class=\"nr-sec-title red\">❌ Not Allowed:</div><div class=\"nr-pill-row\"><span class=\"nr-pill ban\">Zone Pack</span></div><div class=\"nr-sec-title\">📌 Important Rules:</div><ul class=\"nr-list\"><li>📊 Minimum ID Level: <b>30+</b></li><li>🕒 Room ID & Pass match se <b>10 min pehle</b> milega.</li><li>⚡ Pass ke <b>10 min ke andar</b> join karna mandatory hai.</li><li>💰 Winning Prize <b>1 hour ke andar</b> mil jayega.</li><li>🚫 Hack/Panel/Cheat = <b>Permanent Block</b>.</li></ul>" },
+  cu: { title: "🎯 CUSTOM ROOM — RULES", body: "<div class=\"nr-pill-row\"><span class=\"nr-pill\">🎮 1v1 | 2v2 | 3v3 | 4v4 | 5v5 | 6v6</span><span class=\"nr-pill\">🔄 Rounds: 13</span><span class=\"nr-pill\">🎯 Limited / Unlimited</span></div><div class=\"nr-sec-title red\">🚫 Banned Guns:</div><div class=\"nr-pill-row\"><span class=\"nr-pill ban\">Dual Vector</span><span class=\"nr-pill ban\">M82B</span><span class=\"nr-pill ban\">M1887-X</span></div><div class=\"nr-sec-title cyan\">🔫 Gun Rules:</div><ul class=\"nr-list\"><li>• <b>Body:</b> All Guns Allowed</li><li>• <b>Head:</b> Only Desert Eagle, M1887, M1014</li></ul><div class=\"nr-sec-title red\">❌ Not Allowed:</div><div class=\"nr-pill-row\"><span class=\"nr-pill ban\">Review</span><span class=\"nr-pill ban\">High Ground</span><span class=\"nr-pill ban\">Zone Pack</span><span class=\"nr-pill ban\">Gloo Jump</span><span class=\"nr-pill ban\">Gloo Break</span></div><div class=\"nr-sec-title\">⚙️ Other Settings:</div><div class=\"nr-pill-row\"><span class=\"nr-pill\">Gun Attention: OFF</span><span class=\"nr-pill\">Loadout: OFF</span></div><div class=\"nr-sec-title green\">👤 Head Characters Allowed:</div><div class=\"nr-pill-row\"><span class=\"nr-pill ok\">Alok</span><span class=\"nr-pill ok\">Tatsuya</span><span class=\"nr-pill ok\">Wolfrahh</span><span class=\"nr-pill ok\">Kelly</span><span class=\"nr-pill ok\">Caroline</span><span class=\"nr-pill ok\">Luna</span><span class=\"nr-pill\">Body: All Allowed</span></div><div class=\"nr-sec-title red\">🚫 Banned Characters:</div><div class=\"nr-pill-row\"><span class=\"nr-pill ban\">Dimitri</span><span class=\"nr-pill ban\">Sonia</span></div><div class=\"nr-sec-title\">📌 Important Rules:</div><ul class=\"nr-list\"><li>📊 Minimum ID Level: <b>30+</b></li><li>🕒 Room ID & Pass match se <b>10 min pehle</b> milega.</li><li>⚡ Pass ke <b>10 min ke andar</b> join karna mandatory hai.</li><li>💰 Winning Prize <b>1 hour ke andar</b> mil jayega.</li><li>🚫 Hack/Panel/Cheat = <b>Permanent Block</b>.</li></ul>" }
+};
+function renderModeSpecificRules(modeStr) {
+  const m = String(modeStr || "").toLowerCase();
+  let key = m.includes("battle") ? "br" : m.includes("clash") ? "cs" : m.includes("lone") ? "lw" : m.includes("custom") ? "cu" : "";
+  const listEl = document.getElementById("matchesList") || document.getElementById("modeMatchesList") || Array.from(document.querySelectorAll("div")).find(d => d.id && d.id.toLowerCase().includes("matchlist"));
+  const p = listEl ? listEl.parentElement : null; if (!p) return;
+  let box = document.getElementById("nashModeRulesAccordion");
+  if (!key) { if (box) box.style.display = "none"; return; }
+  if (!box) { box = document.createElement("div"); box.id = "nashModeRulesAccordion"; box.className = "nash-rules-box"; p.insertBefore(box, listEl); }
+  const info = NASH_MODE_RULES[key]; box.style.display = "block";
+  box.innerHTML = "<div class=\"nash-rules-hd\" onclick=\"this.parentElement.classList.toggle('open')\"><div style=\"font-weight:900;font-size:13.5px;color:#fbbf24;\">" + info.title + "</div><div class=\"nash-rules-arr\">▼</div></div><div class=\"nash-rules-wrap\"><div class=\"nash-rules-body\"><div class=\"nash-rules-in\">" + info.body + "</div></div></div>";
+}
+window.addEventListener("load", () => {
+  const origOpenMV = window.openModeView;
+  window.openModeView = function(mode) { if (typeof origOpenMV === "function") origOpenMV(mode); renderModeSpecificRules(mode); };
+  const termsSpan = Array.from(document.querySelectorAll("span")).find(s => s.textContent.includes("Terms & Refund Rules"));
+  const bodyEl = termsSpan ? termsSpan.closest("div")?.nextElementSibling : null;
+  if (bodyEl) { bodyEl.innerHTML = "<div style=\"padding:6px 2px;\"><div style=\"font-weight:900;font-size:13.5px;color:#fbbf24;margin-bottom:8px;\">⚠️ GENERAL TOURNAMENT RULES</div><ul style=\"list-style:none;padding:0;margin:0;font-size:12.5px;line-height:1.65;color:#e2e8f0;\"><li style=\"margin-bottom:6px;\">🔹 Sabhi players ka <b>ID Level minimum 30</b> hona chahiye.</li><li style=\"margin-bottom:6px;\">🔹 Room ID & Password milne ke baad <b>time limit ke andar</b> match join karna zaroori hai.</li><li style=\"margin-bottom:6px;\">🔹 Match complete hone ke <b>1 hour ke andar</b> winning prize transfer kar diya jayega.</li><li style=\"margin-bottom:6px;\">🔹 Agar Admin match cancel karta hai, toh <b>100% Entry Fee Refund</b> milegi.</li><li style=\"margin-bottom:6px;\">🔹 Agar koi player time par match join nahi karta, toh opponent ko <b>WINNER</b> declare kiya jayega.</li><li style=\"margin-bottom:8px;\">🔹 Kisi bhi tarah ka <b>Hack, Panel ya Cheat</b> strictly prohibited hai.</li></ul><div style=\"background:rgba(239,68,68,0.18);border:1.5px solid #ef4444;color:#fca5a5;font-weight:900;font-size:12.5px;text-align:center;padding:8px;border-radius:10px;margin-bottom:8px;\">🔴 RULE VIOLATION = ACCOUNT BLOCK</div><div style=\"background:linear-gradient(135deg,rgba(251,191,36,0.2),rgba(16,185,129,0.15));border:1px solid rgba(251,191,36,0.45);border-radius:10px;padding:8px;text-align:center;font-weight:900;font-size:12px;color:#fbbf24;\">👑 PLAY FAIR • PLAY HARD • WIN BIG 👑<br><span style=\"color:#34d399;font-size:11.5px;\">🔥 BEST OF LUCK TO ALL PLAYERS! 🔥</span></div></div>"; }
 });
 </script>
 </body>
