@@ -2143,57 +2143,45 @@ window.addEventListener("load", () => {
 </script>
 
 
-<script id="exactCutCloneFromPrizeJs">
-function findPrizeCardsContainer() {
-  const prizeCard = document.getElementById("winUserSelect")?.closest(".sub-acc-card");
-  if (!prizeCard) return null;
-  const tapEl = Array.from(prizeCard.querySelectorAll("div, span")).find(el => /tap select|selected/i.test(el.textContent.trim()));
-  return tapEl ? tapEl.closest("div[onclick]")?.parentElement : null;
-}
-window.renderCutUsersList = function() {
-  const cutList = document.getElementById("cutUsersListBox");
-  const prizeContainer = findPrizeCardsContainer();
-  if (!cutList || !prizeContainer) return;
-  const q = (document.getElementById("cutSearchInput")?.value || "").toLowerCase().trim();
-  const origCards = Array.from(prizeContainer.children).filter(el => el.tagName === "DIV");
-  cutList.innerHTML = "";
-  origCards.forEach((origCard, idx) => {
-    const txt = (origCard.textContent || "").toLowerCase();
-    if (q && !txt.includes(q)) return;
-    const rawOnclick = origCard.getAttribute("onclick") || "";
-    const mId = rawOnclick.match(/['"]([a-zA-Z0-9_-]+)['"]/);
-    const uid = mId ? mId[1] : ((window._nashUsersCache || [])[idx]?.id || "");
-    const clone = origCard.cloneNode(true);
-    clone.removeAttribute("onclick");
-    clone.classList.remove("nash-selected-card");
-    clone.style.removeProperty("background");
-    clone.style.removeProperty("border");
-    clone.style.removeProperty("box-shadow");
-    clone.style.cssText += ";display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;margin-bottom:8px;border-radius:14px;cursor:pointer;background:#0d0f17;border:1px solid rgba(251,191,36,0.28);";
-    const isSel = uid && String(window._cutSelectedUid) === String(uid);
-    const pill = Array.from(clone.querySelectorAll("div,span")).find(x => /tap select|selected/i.test(x.textContent.trim()));
-    if (isSel) {
-      clone.classList.add("nash-cut-selected-card");
-      if (pill) { pill.textContent = "✅ SELECTED"; pill.style.cssText = "margin-top:3px;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:900;background:#ef4444;color:#fff;box-shadow:0 0 10px #ef4444;display:inline-block;"; }
-    } else {
-      if (pill) { pill.textContent = "TAP SELECT"; pill.style.cssText = "margin-top:3px;font-size:10px;font-weight:800;color:#fbbf24;"; }
-    }
-    clone.onclick = function() {
-      const nameEl = clone.querySelector("div > div:first-child");
-      const nameTxt = nameEl ? nameEl.textContent.trim() : "Player";
-      const balMatch = clone.textContent.match(/₹\s*(\d+)/);
-      const bal = balMatch ? Number(balMatch[1]) : 0;
-      pickCutUser(uid, nameTxt, "", bal);
-    };
-    cutList.appendChild(clone);
-  });
+
+<script id="directApiCutUsersJs">
+window._allCutUsers=[];
+const _fCut=window.fetch;
+window.fetch=async function(...a){
+  const r=await _fCut.apply(this,a);
+  try{if(String(a[0]).includes("/api/admin/data"))r.clone().json().then(d=>{if(d&&Array.isArray(d.users)){window._allCutUsers=d.users;renderCutDirect();}}).catch(()=>{});}catch(e){}
+  return r;
 };
-window.addEventListener("load", () => {
-  setInterval(() => {
-    const cutCard = document.getElementById("cutMoneyAccCard");
-    if (cutCard && cutCard.style.display !== "none") renderCutUsersList();
-  }, 350);
-});
+async function renderCutDirect(){
+  const box=document.getElementById("cutUsersListBox");
+  if(!box)return;
+  if(!window._allCutUsers.length){
+    try{
+      const p=localStorage.getItem("nash_admin_pass")||"";
+      const r=await _fCut("/api/admin/data?t="+Date.now(),{headers:{"x-admin-pass":p}});
+      const d=await r.json();
+      if(d&&Array.isArray(d.users))window._allCutUsers=d.users;
+    }catch(e){}
+  }
+  const prizeCard=document.getElementById("winUserSelect")?.closest(".sub-acc-card");
+  const imgs=prizeCard?Array.from(prizeCard.querySelectorAll("img")).map(i=>i.src):[];
+  const q=(document.getElementById("cutSearchInput")?.value||"").toLowerCase().trim();
+  const list=window._allCutUsers.filter(u=>!q||(u.name||"").toLowerCase().includes(q)||(u.ffName||"").toLowerCase().includes(q)||(u.ffUid||"").toLowerCase().includes(q)||(u.phone||"").includes(q));
+  box.innerHTML=list.map((u,idx)=>{
+    const sel=String(window._cutSelectedUid)===String(u.id);
+    const av=u.avatar||u.pic||u.photo||imgs[idx]||"/logo.png";
+    const sN=(u.name||"Player").replace(/'/g,"");
+    const sF=(u.ffName||"").replace(/'/g,"");
+    return "<div onclick=\"pickCutUser('"+u.id+"','"+sN+"','"+sF+"',"+(u.wallet||0)+")\" class=\""+(sel?"nash-cut-selected-card":"")+"\" style=\"display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;margin-bottom:8px;border-radius:14px;cursor:pointer;background:#0d0f17;border:1px solid rgba(251,191,36,0.28);\">"+
+      "<img src=\""+av+"\" onerror=\"this.src='/logo.png'\" style=\"width:42px;height:42px;border-radius:50%;border:1.5px solid #fbbf24;object-fit:cover;flex-shrink:0;\">"+
+      "<div style=\"flex:1;min-width:0;\"><div style=\"font-weight:800;font-size:13.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">"+(u.name||"Player")+(u.ffName?" <span style=\"color:#fbbf24;\">("+u.ffName+")</span>":"")+"</div>"+
+      "<div style=\"font-size:11px;color:#94a3b8;margin-top:2px;\">🎮 UID: <span style=\"color:#38bdf8;font-family:monospace;\">"+(u.ffUid||"N/A")+"</span> • 📱 "+(u.phone||"")+"</div></div>"+
+      "<div style=\"text-align:right;flex-shrink:0;\"><div style=\"font-weight:800;color:#10b981;font-size:14px;\">₹"+(u.wallet||0)+"</div>"+
+      "<div style=\"margin-top:3px;padding:2px 7px;border-radius:6px;font-size:10px;font-weight:900;"+(sel?"background:#ef4444;color:#fff;box-shadow:0 0 10px #ef4444;":"color:#fbbf24;")+"\">"+(sel?"✅ SELECTED":"TAP SELECT")+"</div></div></div>";
+  }).join("");
+}
+window.renderCutUsersList=renderCutDirect;
+window.addEventListener("load",()=>{renderCutDirect();setInterval(()=>{const c=document.getElementById("cutMoneyAccCard");if(c&&c.style.display!=="none")renderCutDirect();},800);});
 </script>
 </body>
 </html>
